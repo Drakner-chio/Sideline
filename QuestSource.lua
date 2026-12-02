@@ -11,18 +11,20 @@ ns.QuestSource = QuestSource
 QuestSource.CONTRACT = 4
 QuestSource.MAX_POINTS = 6 -- spawn points kept per quest giver list
 
-local INDEX_FIELDS = { "startedBy", "preQuestSingle", "preQuestGroup", "zoneOrSort", "nextQuestInChain", "questLevel" }
+local INDEX_FIELDS = { "startedBy", "preQuestSingle", "preQuestGroup", "zoneOrSort", "nextQuestInChain", "questLevel",
+                       "objectives", "sourceItemId", "requiredSourceItems" }
 
 local lib, xpDB, areaToMap, mapToArea
 local index, byId, successors       -- index: entries with starter points; byId: every quest
 local itemStarts                    -- [itemId] = quest it starts (from the quests' startedBy)
+local itemNeeds                     -- [itemId] = { quests that need it } (objectives, given or required items)
 local building                      -- state while the index is built
 local givers = {}                    -- cache [id .. "s"/"f"] = points
 local names                          -- lower-case names for the search
 
 function QuestSource._Reset()
     lib, xpDB, areaToMap, mapToArea = nil, nil, nil, nil
-    index, byId, successors, building, names, itemStarts = nil, nil, nil, nil, nil, nil
+    index, byId, successors, building, names, itemStarts, itemNeeds = nil, nil, nil, nil, nil, nil, nil
     givers = {}
     QuestSource.problem = nil
 end
@@ -123,7 +125,7 @@ function QuestSource.BuildIndex(budget)
     if index then return true end
     if not QuestSource.Ready() then return false end
     if not building then
-        building = { ids = ns.Call(lib.Quest.GetAllIds) or {}, pos = 0, list = {}, byId = {}, succ = {}, items = {} }
+        building = { ids = ns.Call(lib.Quest.GetAllIds) or {}, pos = 0, list = {}, byId = {}, succ = {}, items = {}, needs = {} }
     end
     local b = building
     local stop = math.min(#b.ids, b.pos + (budget or 250))
@@ -140,6 +142,21 @@ function QuestSource.BuildIndex(budget)
             if type(q.startedBy) == "table" then
                 for _, item in ipairs(q.startedBy[3] or {}) do b.items[item] = b.items[item] or id end
             end
+            -- items the quest needs: to collect, handed over at the start, needed to start it
+            local function need(item)
+                if type(item) == "number" and item > 0 then
+                    local list = b.needs[item]
+                    if not list then list = {}; b.needs[item] = list end
+                    if list[#list] ~= id then list[#list + 1] = id end
+                end
+            end
+            local obj = q.objectives
+            if type(obj) == "table" then
+                for _, o in ipairs(type(obj[3]) == "table" and obj[3] or {}) do need(type(o) == "table" and o[1]) end
+                for _, o in ipairs(type(obj[6]) == "table" and obj[6] or {}) do need(type(o) == "table" and o[3]) end
+            end
+            need(q.sourceItemId)
+            for _, item in ipairs(type(q.requiredSourceItems) == "table" and q.requiredSourceItems or {}) do need(item) end
             givers[id .. "s"] = points
             entry.points = points
             b.byId[id] = entry
@@ -156,7 +173,7 @@ function QuestSource.BuildIndex(budget)
     end
     b.pos = stop
     if b.pos >= #b.ids then
-        index, byId, successors, itemStarts = b.list, b.byId, b.succ, b.items
+        index, byId, successors, itemStarts, itemNeeds = b.list, b.byId, b.succ, b.items, b.needs
         building = nil
         return true
     end
@@ -302,9 +319,17 @@ function QuestSource.Item(itemId)
         class = ns.Num(ns.Call(lib.Item.class, itemId))
     end
     if (not start or start == 0) and itemStarts then start = itemStarts[itemId] end
-    if not related and (not start or start == 0) and class ~= 12 then return nil end
+    -- quests that need it, from both sides: the item's list and the quests' objectives
+    local all, seen = {}, {}
+    for _, q in ipairs(type(related) == "table" and related or {}) do
+        if not seen[q] then seen[q] = true; all[#all + 1] = q end
+    end
+    for _, q in ipairs(itemNeeds and itemNeeds[itemId] or {}) do
+        if not seen[q] then seen[q] = true; all[#all + 1] = q end
+    end
+    if #all == 0 and (not start or start == 0) and class ~= 12 then return nil end
     return {
-        related = type(related) == "table" and related or {},
+        related = all,
         start = (start and start ~= 0) and start or nil,
         questItem = class == 12,
     }

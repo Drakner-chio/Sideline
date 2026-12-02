@@ -848,5 +848,32 @@ test("light accent: dark text without outline on the open tab", function()
     eq(ns.UI.frame.tabs[2].label.lastFlags, "OUTLINE", "others keep EUI's outline")
 end)
 
+test("bags: items known only from the quests' objectives", function()
+    local extra = fakeWorld({
+        quests = {
+            [500] = { name = "Gnollmähnen", level = 44, objectives = { nil, nil, { { 900, nil, 10 } } } },
+            [501] = { name = "Flügel", level = 44, objectives = { nil, nil, { { 901, nil, 2 } } } },
+            [502] = { name = "Kopf", level = 44, sourceItemId = 902 },
+        },
+        steps = {
+            { elements = { { tag = "accept", questId = 100 } } },
+            { elements = { { tag = "accept", questId = 501 } } },
+        },
+        bag = { { 900, 10 }, { 901, 2 }, { 902, 1 } },
+        items = { [900] = { class = 12 }, [901] = { class = 12 }, [902] = { class = 12 } },
+        active = { [500] = true },
+        done = { [502] = true },
+    })
+    local ns = boot(extra)
+    ns.Refresh()
+    ns.UI.Show("bags")
+    local m = ns.UI.lastModel
+    local by = {}
+    for _, r in ipairs(m.rows) do by[r.text:match("Item(%d+)")] = r end
+    has(by["900"].text, "Behalten"); has(by["900"].info, "Gnollmähnen (im Questlog)")
+    has(by["901"].text, "Behalten"); has(by["901"].info, "Flügel (Guide")
+    has(by["902"].text, "Kann weg")
+end)
+
 print(string.format("%d passed, %d failed", passed, failures))
 return failures
