@@ -11,6 +11,7 @@
 - Mini-Guides heißen jetzt nach ihrem Inhalt („Sideline C-3f2a1b“) – auf allen Rechnern und in allen Sprachen gleich, damit Syncline sie als denselben Guide erkennt. RestedXP zeigt als Titel „Sideline: Nachholen (12)“ bzw. „Sideline: Nebenquests (3)“.
 - Fehler behoben: Nach `/reload` oder Login war ein geladener Mini-Guide weg. Die letzten sechs Mini-Guides werden jetzt gespeichert und wieder angemeldet.
 - Gruppenprotokoll 2: Mitglieder brauchen alle Sideline 0.4.0.
+- Der Minimap-Button heißt `SidelineMinimapButton` und wird damit von Button-Sammlern (EllesmereUI, MinimapButtonBag, SexyMap …) eingesammelt.
 - Leere Reiter zeigen Logo, Meldung und einen Hinweis, was zu tun ist, mittig statt einer grauen Zeile oben.
 - Heller Akzent (z. B. EllesmereUI in Pfirsich): Der offene Reiter hat dunkle Schrift ohne Kontur und bleibt lesbar.
 

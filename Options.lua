@@ -42,7 +42,9 @@ end
 local function BuildButton()
     local minimap = _G.Minimap
     if button or not minimap then return end
-    local b = CreateFrame("Button", nil, minimap)
+    -- a global name like Syncline's, so minimap button collectors (EllesmereUI,
+    -- MinimapButtonBag, SexyMap, ...) can find and gather it
+    local b = CreateFrame("Button", "SidelineMinimapButton", minimap)
     b:SetSize(31, 31)
     b:SetFrameStrata("MEDIUM")
     b:SetFrameLevel(8)

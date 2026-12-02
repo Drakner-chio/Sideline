@@ -48,8 +48,9 @@ local api = {
     UnitXP = function() return STUB.xp end,
     UnitXPMax = function() return STUB.xpMax end,
     InCombatLockdown = function() return STUB.combat end,
-    CreateFrame = function(...)
+    CreateFrame = function(kind, name, ...)
         local f = newFrame()
+        f.globalName = name
         STUB.frames[#STUB.frames + 1] = f
         return f
     end,
