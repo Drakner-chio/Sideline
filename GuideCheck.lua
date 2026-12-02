@@ -11,7 +11,8 @@ from: index of the active step
 q = { done(id), active(id), pre(id) -> single, group }
 Returns {
   blocked = { { questId, step, missing = {ids in order} } },  -- ahead, prerequisite missing
-  skipped = { { questId, step, missing } },                     -- passed, never picked up, still needed later
+  skipped = { { questId, step, useStep, missing } },            -- not in the log, the guide still needs it
+                                                                -- (step: where this guide accepts it, if it does)
 } ]]
 function GuideCheck.Run(steps, from, q)
     local result = { blocked = {}, skipped = {} }
@@ -38,22 +39,27 @@ function GuideCheck.Run(steps, from, q)
         end
     end
 
-    -- passed: accepted before the active step, not in the log, not done,
-    -- but the guide still completes or turns it in later
+    -- not picked up: the guide still completes or turns it in from here on, it's
+    -- neither done nor in the log, and the guide doesn't accept it any more.
+    -- Where it was to be accepted doesn't matter: earlier in this guide, in an
+    -- earlier guide (zone guides are split up), or nowhere.
     local laterUse = {}
     for i = from, #steps do
         for _, id in ipairs(steps[i].turnins or {}) do laterUse[id] = laterUse[id] or i end
         for _, id in ipairs(steps[i].completes or {}) do laterUse[id] = laterUse[id] or i end
     end
-    local seen = {}
+    local acceptedAt = {}
     for i = 1, from - 1 do
-        for _, id in ipairs(steps[i].accepts or {}) do
-            if not seen[id] and laterUse[id] and not q.done(id) and not q.active(id) and not acceptedAhead[id] then
-                seen[id] = true
-                result.skipped[#result.skipped + 1] = { questId = id, step = i, missing = ns.Chains.Missing(id, data) }
-            end
+        for _, id in ipairs(steps[i].accepts or {}) do acceptedAt[id] = acceptedAt[id] or i end
+    end
+    local list = {}
+    for id, useStep in pairs(laterUse) do
+        if not q.done(id) and not q.active(id) and not acceptedAhead[id] then
+            list[#list + 1] = { questId = id, step = acceptedAt[id], useStep = useStep, missing = ns.Chains.Missing(id, data) }
         end
     end
+    table.sort(list, function(a, b) return a.useStep < b.useStep end)
+    result.skipped = list
     return result
 end
 

@@ -875,5 +875,39 @@ test("bags: items known only from the quests' objectives", function()
     has(by["902"].text, "Kann weg")
 end)
 
+test("guide check: a quest the guide needs but accepts in an earlier guide", function()
+    local ns = boot()
+    local data = chainData({}, {})
+    data.done = function() return false end
+    data.active = function(id) return id == 41 end
+    local steps = {
+        { accepts = { 40 } },
+        { completes = { 3520 } },            -- active step: needs 3520, accepted nowhere in this guide
+        { completes = { 41 }, turnins = { 40 } },
+        { accepts = { 42 } }, { turnins = { 42 } },
+    }
+    local r = ns.GuideCheck.Run(steps, 2, data)
+    eq(#r.skipped, 2)
+    eq(r.skipped[1].questId, 3520); eq(r.skipped[1].step, nil); eq(r.skipped[1].useStep, 2)
+    eq(r.skipped[2].questId, 40); eq(r.skipped[2].step, 1)
+    eq(table.concat(ns.GuideCheck.CatchUpList(r), ","), "3520,40")
+end)
+
+test("guide check view: not in the log", function()
+    local extra = chainWorld({ steps = {
+        { elements = { { tag = "accept", questId = 100 } } },
+        { elements = { { tag = "xp", level = 6, xp = 0 } } },
+        { elements = { { tag = "complete", questId = 300 } } },
+    } })
+    local ns = boot(extra)
+    ns.Refresh()
+    ns.UI.Show("check")
+    local m = ns.UI.lastModel
+    has(m.message, "1 fehlen im Questlog")
+    has(m.rows[1].text, "Kette 1")
+    has(m.rows[1].text, "Schritt 3")
+    has(m.rows[1].info, "nicht im Questlog")
+end)
+
 print(string.format("%d passed, %d failed", passed, failures))
 return failures

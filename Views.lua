@@ -101,9 +101,10 @@ function Views.check()
     end
     for _, s in ipairs(r.skipped) do
         v.rows[#v.rows + 1] = {
-            text = col(ORANGE, label(s.questId)),
-            info = string.format(L.CHECK_SKIPPED, s.step),
-            tip = { label(s.questId), string.format(L.CHECK_SKIPPED, s.step) },
+            text = col(ORANGE, label(s.questId)) .. col(GREY, "  · " .. string.format(L.CHECK_STEP, s.useStep)),
+            info = s.step and string.format(L.CHECK_SKIPPED, s.step) or L.CHECK_NOT_TAKEN,
+            tip = { label(s.questId), s.step and string.format(L.CHECK_SKIPPED, s.step) or L.CHECK_NOT_TAKEN,
+                    string.format(L.CHECK_NEEDED_AT, s.useStep), L.CHECK_CATCHUP_HINT },
             onClick = function() ns.Diagram.Open(s.questId) end,
         }
     end

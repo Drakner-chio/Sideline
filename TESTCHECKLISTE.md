@@ -44,6 +44,7 @@ Vorher: RestedXP und QuestieDB aktiv, Sideline 0.4.0 installiert. Einmal mit und
 - [ ] Reiter „Guide-Check“: rote Quests (Vorquest fehlt) mit Schritt und fehlenden Quests, orange übersprungene Quests.
 - [ ] „Nachholen“: RestedXP lädt „Sideline N“ mit den fehlenden Quests in sinnvoller Reihenfolge, Wegpunkte auch in anderen Gebieten.
 - [ ] Nach dem letzten Schritt zurück im ursprünglichen Guide an derselben Stelle.
+- [ ] Quest, die Syncline als „Fehlende Quests“ meldet (z. B. Kreischergeister in 44-45 Feralas): steht im Guide-Check orange als „nicht im Questlog“; „Nachholen“ führt zum Questgeber.
 - [ ] Quests für andere Völker/Klassen stehen grau als „nicht für dein Volk/deine Klasse“ da und sind nicht im Nachhol-Guide.
 
 ## 6. Suche, Taschen, Ketten
