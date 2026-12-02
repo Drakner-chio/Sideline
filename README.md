@@ -1,6 +1,10 @@
 # Sideline
 
+![Sideline](docs/images/sideline-1.jpg)
+
 WoW-Forever-Addon rund um RestedXP-Guides: füllt Lücken mit Nebenquests, holt übersprungene Questketten nach, prüft die Taschen und zeigt Questketten als Diagramm. In der Gruppe über [Syncline](https://github.com/Drakner-chio/syncline).
+
+Sieht aus wie Syncline und übernimmt den Look von **EllesmereUI**, **ElvUI** oder dem **RestedXP-Theme**. Minimap-Button, Eintrag im Addon-Menü der Minimap und eine Einstellungsseite (*Optionen → AddOns → Sideline*).
 
 Benötigt: **RestedXP Guides** und das Addon **QuestieDB** (Questdaten über dessen öffentliche API `LibQuestieDB`). Questie selbst ist nicht nötig. Optional: **Syncline** (ab 0.22) für die Gruppe, **TomTom** für Pfeile.
 
@@ -25,6 +29,9 @@ Benötigt: **RestedXP Guides** und das Addon **QuestieDB** (Questdaten über des
 - `/sdl ketten` (`chains`) – Questketten im Gebiet
 - `/sdl <Text>` oder `/sdl suche <Text>` – Questsuche
 - `/sdl auto` – bei neuen Lücken automatisch öffnen an/aus
+- `/sdl minimap` – Minimap-Button an/aus
+- `/sdl look` – eigener Look oder der des Skins
+- `/sdl optionen` (`options`) – Einstellungen
 - `/sdl hilfe` (`help`)
 
 ## Entwicklung
@@ -34,5 +41,7 @@ python3 tests/run_tests.py
 python3 tools/package.py   # baut dist/Sideline-<version>.zip
 ```
 Die Tests laden alle Addon-Dateien in einer WoW-Stub-Umgebung (Lua 5.1) und protokollieren jeden Schreibzugriff auf Globals.
+
+CurseForge: Texte in `docs/curseforge.md`, Einrichtung in `docs/CURSEFORGE-EINRICHTEN.md`, Logo `media/icon-400.png` (Quelle `docs/logo-source/`), Banner `docs/images/` (Quelle `docs/banner-source/`). Release: *Actions → Release → Run workflow*.
 
 Lizenz: MIT

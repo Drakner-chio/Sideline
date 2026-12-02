@@ -1,6 +1,10 @@
 package-as: Sideline
 
-# CurseForge relations (project slugs)
+manual-changelog:
+  filename: CHANGELOG.md
+  markup-type: markdown
+
+# CurseForge relations (project slugs). No comments behind the slugs.
 required-dependencies:
   - questiedb
   - restedxp-guide
@@ -10,5 +14,10 @@ optional-dependencies:
   - tomtom
 
 ignore:
+  - README.md
   - tests
   - tools
+  - docs
+  - .gitignore
+  - .github
+  - media/icon-400.png

@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+@font-face { font-family: Grotesk; src: url("fonts/space-grotesk-latin-wght-normal.woff2"); font-weight: 300 700; }
+@font-face { font-family: Inter; src: url("fonts/inter-latin-wght-normal.woff2"); font-weight: 100 900; }
+:root {
+  --acc: #4fc3f7; --acc-hi: #8fdcff; --acc-dim: #123848; --ink: #eef0f4; --text: #b9bec8; --muted: #8a909b;
+  --faint: #5f6570; --line: #23262c; --edge: #30343b; --panel: #14171b; --field: #0b0d10;
+  --good: #5cd97a; --bad: #db5c5c; --warn: #f2b84d;
+  --shaman: #0070dd; --warrior: #c69b6d; --mage: #3fc7eb; --priest: #ffffff; --hunter: #aad372; --rogue: #fff468;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: #08090b; font-family: Inter, sans-serif; color: var(--text); }
+.wrap { padding: 20px; display: flex; flex-direction: column; gap: 20px; width: 1240px; }
+.banner {
+  width: 1200px; height: 620px; position: relative; overflow: hidden; border-radius: 18px;
+  background: radial-gradient(ellipse at 76% 38%, #10303f 0%, #0d1a22 40%, #0b0c10 74%);
+}
+.banner::after { content: ""; position: absolute; inset: 0; border: 1px solid #1d3642; border-radius: 18px; pointer-events: none; }
+.card { height: 100%; padding: 44px 56px; display: grid; grid-template-columns: 430px 1fr; gap: 44px; position: relative; }
+.brand { position: absolute; top: 38px; left: 56px; display: flex; align-items: center; gap: 12px; }
+.brand img { width: 34px; height: 34px; }
+.brand span { font-family: Grotesk; font-weight: 700; font-size: 22px; color: var(--ink); letter-spacing: .2px; }
+.left { display: flex; flex-direction: column; justify-content: center; gap: 18px; padding-top: 36px; }
+.pill { align-self: flex-start; color: var(--acc); background: rgba(79,195,247,.1); border: 1px solid rgba(79,195,247,.45);
+        border-radius: 999px; padding: 4px 14px; font-family: Grotesk; font-weight: 600; font-size: 13px;
+        letter-spacing: 1.4px; text-transform: uppercase; }
+h2 { margin: 0; font-family: Grotesk; font-weight: 700; font-size: 50px; line-height: 1.04; color: var(--ink); letter-spacing: -1px; }
+h2 em { font-style: normal; color: var(--acc); }
+.lead { margin: 0; font-size: 19px; line-height: 1.5; color: var(--text); }
+.lead b { color: var(--ink); }
+.foot { margin: 2px 0 0; font-size: 13.5px; color: var(--muted); line-height: 1.5; }
+.right { position: relative; display: flex; align-items: center; justify-content: center; }
+
+/* Syncline's own window look */
+.win { background: #0d0e11; border: 1px solid var(--edge); box-shadow: 0 24px 60px rgba(0,0,0,.65); font-size: 13px; color: var(--ink); }
+.win .head { height: 40px; background: #090a0c; border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 9px; padding: 0 12px; }
+.win .head img { width: 20px; height: 20px; }
+.win .head b { font-family: Grotesk; font-size: 15px; color: var(--acc); }
+.win .head i { font-style: normal; color: #9aa0aa; font-size: 13px; }
+.win .head .x { margin-left: auto; color: var(--muted); font-size: 17px; }
+.win .body { padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+.win .bar { display: flex; gap: 6px; padding: 0 12px 12px; }
+.btn { flex: 1; text-align: center; background: #1f2126; border: 1px solid #3d4048; color: var(--ink); font-size: 12px; padding: 5px 10px; white-space: nowrap; }
+.btn.p { background: var(--acc); border-color: var(--acc); color: #06141b; font-weight: 600; }
+.sec { background: var(--panel); border: 1px solid var(--line); padding: 10px 0 8px; position: relative; }
+.sec::before { content: ""; position: absolute; left: 0; top: 10px; width: 2px; height: 14px; background: var(--acc); }
+.sec .t { font-family: Grotesk; font-size: 11px; letter-spacing: 1.3px; text-transform: uppercase; color: var(--muted); padding: 0 12px 8px 14px; }
+.guide { padding: 0 14px; font-size: 15px; color: var(--acc); font-weight: 600; }
+.stepl { padding: 4px 14px 2px; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; }
+.stepl b { color: var(--ink); font-weight: 500; }
+.mrow { display: grid; grid-template-columns: 18px 128px 92px 1fr; align-items: center; height: 24px; padding: 0 12px 0 14px; font-size: 13px; white-space: nowrap; }
+.mrow:nth-child(odd) { background: rgba(255,255,255,.025); }
+.dot { width: 6px; height: 6px; display: inline-block; }
+.lead-tag { color: var(--faint); font-size: 11.5px; margin-left: 6px; }
+.g { color: var(--good); } .b { color: var(--bad); } .m { color: var(--muted); } .f { color: var(--faint); } .w { color: var(--warn); } .a { color: var(--acc); }
+.c-sha { color: var(--shaman); } .c-war { color: var(--warrior); } .c-mag { color: var(--mage); } .c-pri { color: var(--priest); } .c-hun { color: var(--hunter); } .c-rog { color: var(--rogue); }
+
+/* popups */
+.pop { width: 330px; background: rgba(10,12,16,.97); border: 1px solid #4a4f58; box-shadow: 0 18px 44px rgba(0,0,0,.65);
+       padding: 18px 18px 14px; text-align: center; font-size: 14px; line-height: 1.5; color: #ffd100; }
+.pop .q { color: #ffd100; }
+.pop .s { color: #fff; display: block; margin: 8px 0; }
+.pop .btns { display: flex; gap: 10px; justify-content: center; margin-top: 12px; }
+.pop .wb { background: linear-gradient(#8b1010, #4c0606); border: 1px solid #b8913a; color: #ffd100; font-size: 13px; padding: 4px 16px; min-width: 110px; }
+
+/* chat and chips */
+.chatbox { background: rgba(0,0,0,.45); border: 1px solid #22252b; padding: 12px 16px; font-size: 14px; line-height: 1.75; color: #e9e9e9; text-shadow: 0 1px 2px #000; }
+.chatbox img { width: 14px; height: 14px; vertical-align: -2px; margin-right: 4px; }
+.sl { color: var(--acc); } .y { color: #ffd100; }
+.chip { white-space: nowrap; display: inline-flex; align-items: center; gap: 8px; background: rgba(13,16,19,.92); border: 1px solid #2b3036;
+        padding: 8px 12px; font-size: 13px; color: var(--ink); box-shadow: 0 12px 30px rgba(0,0,0,.5); }
+.chip b { color: var(--acc); font-weight: 600; }
+
+/* client tiles (banner 2) */
+.client { position: absolute; width: 300px; background: rgba(16,18,22,.95); border: 1px solid #2b2f37; padding: 12px 14px; box-shadow: 0 14px 34px rgba(0,0,0,.55); }
+.client .tag { position: absolute; right: 12px; top: 12px; font-size: 10px; letter-spacing: 1px; color: var(--acc); border: 1px solid rgba(79,195,247,.45); padding: 1px 6px; }
+.client .n { font-family: Grotesk; font-weight: 700; font-size: 16px; }
+.client .grp { color: var(--muted); font-size: 12px; margin-top: 8px; }
+.client .gd { color: var(--ink); font-size: 14px; font-weight: 600; margin-top: 2px; }
+.client .st { color: var(--faint); font-size: 12px; margin-top: 6px; }
+.idbox { position: absolute; background: var(--acc-dim); border: 1px solid var(--acc); color: var(--acc-hi); font-family: ui-monospace, Menlo, monospace;
+         font-size: 12px; padding: 6px 10px; box-shadow: 0 0 24px rgba(79,195,247,.25); }
+
+/* settings (banner 5) */
+.sw { display: flex; align-items: center; gap: 10px; padding: 5px 14px; font-size: 13px; color: var(--ink); }
+.tog { width: 28px; height: 14px; background: var(--acc); position: relative; flex: none; }
+.tog::after { content: ""; position: absolute; right: 2px; top: 2px; width: 10px; height: 10px; background: #06141b; }
+.tog.off { background: #2a2d33; } .tog.off::after { left: 2px; right: auto; background: #8a909b; }
+.choice { display: flex; gap: 0; margin: 4px 14px 6px; }
+.choice span { flex: 1; text-align: center; font-size: 12px; padding: 4px 0; border: 1px solid #3d4048; color: var(--muted); }
+.choice span.on { background: var(--acc); border-color: var(--acc); color: #06141b; font-weight: 600; }
+.mm { position: absolute; width: 150px; height: 150px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #3b5a3a, #1e2f1d 60%, #121a12);
+      border: 3px solid #6b5a33; box-shadow: 0 10px 30px rgba(0,0,0,.6); }
+.mmbtn { position: absolute; width: 34px; height: 34px; border-radius: 50%; border: 2px solid #b8913a; background: #0d0e11; display: flex; align-items: center; justify-content: center; }
+.mmbtn img { width: 22px; height: 22px; }
+.tt { position: absolute; width: 240px; background: rgba(8,10,14,.95); border: 1px solid #3a3f48; padding: 10px 12px; font-size: 13px; line-height: 1.6; color: var(--ink); box-shadow: 0 14px 34px rgba(0,0,0,.55); }
+.tt .r { display: flex; justify-content: space-between; } .tt .r span:first-child { color: var(--muted); }
+
+/* new window parts (0.14+) */
+.win .head .view { margin-left:auto; font-size:11.5px; color:var(--ink); background:#1f2126; border:1px solid #3d4048; padding:2px 9px; }
+.win .head .view + .x { margin-left:8px; }
+.sec .role { position:absolute; right:12px; top:10px; font-family:Grotesk; font-size:10px; letter-spacing:1.3px; color:var(--faint); }
+.pline { display:flex; align-items:center; gap:10px; padding:10px 14px 2px; }
+.pbar { position:relative; flex:1; height:6px; background:#23262c; }
+.pbar .fill { position:absolute; left:0; top:0; bottom:0; background:#1d5a73; }
+.pbar .mk { position:absolute; top:-2px; width:2px; height:10px; }
+.pbar .mk.ld { width:3px; height:14px; top:-4px; background:#fff; }
+.pct { font-size:11px; color:var(--muted); width:30px; text-align:right; }
+.mhead { display:grid; grid-template-columns: 18px 128px 92px 1fr; padding:0 12px 4px 14px; font-family:Grotesk; font-size:9.5px; letter-spacing:1.2px; color:var(--faint); text-transform:uppercase; }
+.mrow.me { background: rgba(29,90,115,.28) !important; }
+.mrow .cls { border-left:2px solid; padding-left:6px; margin-left:-8px; }
+.crown { vertical-align:-1px; margin-left:5px; }
+.qrow { display:grid; grid-template-columns: 150px 1fr; align-items:center; min-height:24px; padding:0 14px; font-size:12.5px; white-space:nowrap; }
+.qrow > span:first-child { overflow:hidden; text-overflow:ellipsis; }
+.chips { padding:2px 14px 6px; font-size:13px; line-height:1.6; }
+.chips .d { margin-right:3px; }
+.iss { padding:2px 14px; font-size:12.5px; }
+.sign { color:var(--faint); margin-left:6px; font-family:Inter; letter-spacing:0; }
+
+/* RestedXP guide window mock (banner 4): stock or skinned */
+.gw { position:absolute; width:290px; font-family:Inter; }
+.gw .zone { display:flex; align-items:baseline; gap:8px; padding:0 2px 8px; border-bottom:1px solid rgba(255,255,255,.55);
+            font-family:Grotesk; font-weight:700; font-size:21px; color:#fff; text-shadow:0 1px 2px #000; }
+.gw .zone span { margin-left:auto; font-family:Inter; font-weight:600; font-size:13px; color:#fff; }
+.gw .zone span i { font-style:normal; color:#4fc3f7; }
+.gw .gcard { margin-top:10px; background:rgba(0,0,0,.65); border:1px solid rgba(255,255,255,.07); padding:10px 14px 12px; }
+.gw .gcard .lab { font-family:Grotesk; font-weight:700; font-size:11px; letter-spacing:.8px; color:#e8a33d; margin-bottom:6px; }
+.gw .gcard .ins { font-weight:700; font-size:14px; line-height:1.35; color:#fff; }
+.gw .gcard .ins .y { color:#ffd100; } .gw .gcard .ins .gr { color:#3cff4b; }
+.gw .list { margin-top:10px; font-size:12.5px; line-height:1.7; color:#c9c9c9; }
+.gw .list div { display:flex; gap:12px; } .gw .list b { color:#888; font-weight:500; width:14px; }
+.strip { position:absolute; background:rgba(0,0,0,.65); border:1px solid rgba(255,255,255,.07); padding:7px 10px 8px; font-size:12px; color:#eee; line-height:1.55; }
+.strip .sh { display:flex; align-items:center; gap:8px; font-family:Grotesk; font-weight:700; font-size:11px; letter-spacing:.8px; color:#e8a33d; margin-bottom:3px; }
+.strip .sh i { font-style:normal; font-family:Inter; font-weight:400; letter-spacing:0; color:#7a808a; font-size:11px; }
+.strip .sh .cog { margin-left:auto; color:#8a909b; font-size:12px; letter-spacing:0; }
+.strip .bt { display:flex; gap:4px; margin-top:6px; }
+.strip .bt span { flex:1; text-align:center; font-size:11px; padding:2px 0; border:1px solid #3d4048; background:#1f2126; color:#eee; }
+.strip .bt span.p { color:#06141b; font-weight:600; }
+.sk { position:absolute; font-family:Grotesk; font-size:10px; letter-spacing:1.3px; text-transform:uppercase; color:var(--muted); }
+.dock-arrow { position:absolute; font-size:11px; color:var(--acc); font-family:Grotesk; letter-spacing:1px; }
+
+/* small floating panel (banner 5) */
+.panel { position:absolute; background:#0b0d10; border:1px solid #3a3f48; box-shadow:0 18px 40px rgba(0,0,0,.6); padding:10px 0 8px; }
+.panel .t { font-family:Grotesk; font-size:10.5px; letter-spacing:1.3px; color:var(--muted); padding:0 14px 6px; text-transform:uppercase; }
+/* Sideline parts */
+.tabs { display:flex; gap:4px; padding:10px 12px 0; }
+.tabs span { flex:1; text-align:center; background:#1f2126; border:1px solid #3d4048; color:var(--ink); font-size:11.5px; padding:4px 0; }
+.tabs span.on { background:var(--acc); border-color:var(--acc); color:#06141b; font-weight:600; }
+.msg { padding:12px 14px 6px; color:var(--muted); font-size:12.5px; line-height:1.45; }
+.row { padding:5px 14px 6px; }
+.row:nth-child(odd) { background:rgba(255,255,255,.022); }
+.row .n { font-size:13.5px; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.row .i { font-size:11.5px; color:var(--muted); padding-left:8px; margin-top:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.row .st { font-weight:600; margin-right:8px; }
+.sum { padding:10px 14px 0; border-top:1px solid var(--line); margin-top:6px; color:var(--acc); font-size:12.5px; }
+.search { margin:10px 12px 0; background:#14171b; border:1px solid var(--acc); color:var(--ink); padding:6px 10px; font-size:13px; }
+.node { position:absolute; width:150px; height:34px; background:#101418; border:1px solid #3a3f48; border-left:3px solid; padding:3px 8px; font-size:11.5px; line-height:1.25; color:var(--ink); }
+.node.done { border-left-color:var(--good); color:var(--good); background:#0f1a13; }
+.node.open { border-left-color:#eef0f4; }
+.node.locked { border-left-color:#5f6570; color:#7c828c; }
+.node.focus { border-color:#ffd100; border-left-color:#ffd100; }
+.node.active { border-left-color:var(--acc); color:var(--acc); }
+svg.links { position:absolute; inset:0; pointer-events:none; }
+</style>
+<body>
+<div class="wrap">
+
+<!-- 1: gaps -->
+<section class="banner" id="b1"><div class="card">
+  <div class="brand"><img src="../../media/icon-400.png"><span>Sideline</span></div>
+  <div class="left">
+    <div class="pill">Fills RestedXP's gaps</div>
+    <h2>Grind to level 38? <em>Quest instead.</em></h2>
+    <p class="lead">When your RestedXP guide says <b>grind</b>, or the next quest is still red, Sideline finds the side quests nearby that close the gap – sorted by <b>XP per minute</b>. One click turns them into a small RestedXP guide, then you're back in yours.</p>
+    <p class="foot">Made for World of Warcraft: Forever · works with RestedXP Guides and QuestieDB</p>
+  </div>
+  <div class="right">
+    <div class="win" style="width:470px">
+      <div class="head"><img src="../../media/icon-400.png"><b>Sideline</b><i>Gaps</i><span class="x">×</span></div>
+      <div class="tabs"><span class="on">Gaps</span><span>Guide check</span><span>Search</span><span>Bags</span><span>Chains</span></div>
+      <div class="msg">Grind step: <b style="color:var(--ink)">6,240 XP</b> missing to level 38.</div>
+      <div>
+        <div class="row"><div class="n">[37] Hostile Takeover</div><div class="i">3,450 XP · 140 yd · 520 XP/min</div></div>
+        <div class="row"><div class="n">[36] Prospect of Faith</div><div class="i">2,750 XP · 95 yd · 480 XP/min</div></div>
+        <div class="row"><div class="n">[38] Theldurin the Lost</div><div class="i">1,900 XP · 210 yd · 310 XP/min</div></div>
+        <div class="row"><div class="n">[35] Report to Helgrum</div><div class="i">1,150 XP · 60 yd · 290 XP/min</div></div>
+      </div>
+      <div class="sum">Plan: 3 quests, 8,100 of 6,240 XP.</div>
+      <div class="bar" style="padding-top:12px"><span class="btn p">Start mini guide</span><span class="btn">For the group</span><span class="btn">Refresh</span></div>
+    </div>
+  </div>
+</div></section>
+
+<!-- 2: guide check -->
+<section class="banner" id="b2"><div class="card">
+  <div class="brand"><img src="../../media/icon-400.png"><span>Sideline</span></div>
+  <div class="left">
+    <div class="pill">Guide check</div>
+    <h2>Skipped a zone? <em>Catch it up.</em></h2>
+    <p class="lead">Load a guide and Sideline tells you which of its quests you <b>can't pick up yet</b> – and which earlier quests unlock them. One click builds a <b>catch-up guide</b> in the right order, with waypoints across zones, and sends you back to your guide.</p>
+    <p class="foot">Also finds quests you walked past without accepting them.</p>
+  </div>
+  <div class="right">
+    <div class="win" style="width:480px">
+      <div class="head"><img src="../../media/icon-400.png"><b>Sideline</b><i>Guide check</i><span class="x">×</span></div>
+      <div class="tabs"><span>Gaps</span><span class="on">Guide check</span><span>Search</span><span>Bags</span><span>Chains</span></div>
+      <div class="msg">"45-46 Southern Stranglethorn": 4 quests can't be done yet, 0 skipped.</div>
+      <div>
+        <div class="row"><div class="n"><span class="b">Speaking with Gan'zulah</span> <span class="f">· step 1</span></div><div class="i">3 missing first: The Hunt for Yenniku, Headhunting +1 (hover: all)</div></div>
+        <div class="row"><div class="n"><span class="b">Mok'thardin's Enchantment (part 3)</span> <span class="f">· step 2</span></div><div class="i">2 missing first: Mok'thardin's Enchantment (part 1), (part 2)</div></div>
+        <div class="row"><div class="n"><span class="b">Big Game Hunter</span> <span class="f">· step 11</span></div><div class="i">6 missing first: Tiger Mastery (part 1), Tiger Mastery (part 2) +4</div></div>
+        <div class="row"><div class="n"><span class="b">The Fate of Yenniku</span> <span class="f">· step 14</span></div><div class="i">4 missing first: The Hunt for Yenniku, Headhunting +2</div></div>
+      </div>
+      <div class="sum">Catch-up guide: 12 quests (level 32–44, about 9,800 XP for you).</div>
+      <div class="bar" style="padding-top:12px"><span class="btn p">Catch up</span><span class="btn">Catch up (group)</span><span class="btn">Check again</span></div>
+    </div>
+  </div>
+</div></section>
+
+<!-- 3: chains -->
+<section class="banner" id="b3"><div class="card" style="grid-template-columns: 380px 1fr;">
+  <div class="brand"><img src="../../media/icon-400.png"><span>Sideline</span></div>
+  <div class="left">
+    <div class="pill">Quest chains</div>
+    <h2>See the chain. <em>Not one quest.</em></h2>
+    <p class="lead">Every quest chain of your zone as a diagram: <b class="g">done</b>, <b class="a">in your log</b>, <b>can be taken</b> or <b class="m">locked</b>. Click a quest to pin its quest giver on the map – with an arrow if you use TomTom.</p>
+    <p class="foot">Quest search: part of a name or an ID – done? Where in its chain?</p>
+  </div>
+  <div class="right">
+    <div class="win" style="width:600px; position:relative">
+      <div class="head"><img src="../../media/icon-400.png"><b>Sideline</b><i>Chain: The Missing Courier (11 quests)</i><span class="x">×</span></div>
+      <div class="msg" style="padding-bottom:0"><span class="g">done</span> · <span class="a">in log</span> · <span style="color:var(--ink)">can be taken</span> · <span class="f">locked</span></div>
+      <div style="position:relative; height:250px; margin:8px 12px 14px">
+        <svg class="links" width="576" height="250">
+          <g stroke="#5cd97a" stroke-width="1.5" opacity=".75"><line x1="153" y1="17" x2="192" y2="17"/><line x1="345" y1="17" x2="384" y2="17"/></g>
+          <g stroke="#8a909b" stroke-width="1.5" opacity=".55">
+            <line x1="459" y1="34" x2="75" y2="92"/><line x1="153" y1="109" x2="192" y2="109"/><line x1="345" y1="109" x2="384" y2="109"/>
+            <line x1="459" y1="126" x2="75" y2="184"/><line x1="153" y1="201" x2="192" y2="201"/><line x1="345" y1="201" x2="384" y2="201"/></g>
+        </svg>
+        <div class="node done" style="left:0;top:0">[43] The Missing Courier</div>
+        <div class="node done" style="left:192px;top:0">[43] The Missing Courier (part 2)</div>
+        <div class="node active" style="left:384px;top:0">[44] Wreck of the Venture</div>
+        <div class="node open focus" style="left:0;top:92px">[44] The Lost Knife</div>
+        <div class="node locked" style="left:192px;top:92px">[44] Psychometric Reading</div>
+        <div class="node locked" style="left:384px;top:92px">[45] The Ruins of Solarsal</div>
+        <div class="node locked" style="left:0;top:184px">[45] Return to Feathermoon</div>
+        <div class="node locked" style="left:192px;top:184px">[46] Against the Hatecrest</div>
+        <div class="node locked" style="left:384px;top:184px">[47] Against Lord Shalzaru</div>
+      </div>
+    </div>
+    <div class="chip" style="position:absolute; right:40px; bottom:34px"><img src="../../media/icon-400.png" style="width:16px;height:16px"> Map pin: <b>The Lost Knife</b> (46.3, 42.8)</div>
+  </div>
+</div></section>
+
+<!-- 4: bags -->
+<section class="banner" id="b4"><div class="card">
+  <div class="brand"><img src="../../media/icon-400.png"><span>Sideline</span></div>
+  <div class="left">
+    <div class="pill">Bag check</div>
+    <h2>Delete it? <em>Ask first.</em></h2>
+    <p class="lead">For every quest item in your bags: <b class="w">keep</b> – and which quest, which <b>coming RestedXP guide</b> or which group member still needs it – <b class="a">starts a quest</b>, <b>optional</b>, or <b class="g">can go</b>. It reads ahead through the next guides, so it also works after skipping zones.</p>
+    <p class="foot">/sdl bags · or shift-click the minimap button</p>
+  </div>
+  <div class="right">
+    <div class="win" style="width:470px">
+      <div class="head"><img src="../../media/icon-400.png"><b>Sideline</b><i>Bags</i><span class="x">×</span></div>
+      <div class="tabs"><span>Gaps</span><span>Guide check</span><span>Search</span><span class="on">Bags</span><span>Chains</span></div>
+      <div class="msg">9 quest items: 4 keep, 1 starts a quest, 2 optional, 2 can go</div>
+      <div>
+        <div class="row"><div class="n"><span class="st w">Keep</span>OOX-22/FE Distress Beacon</div><div class="i">the guide "44-45 Feralas" uses it</div></div>
+        <div class="row"><div class="n"><span class="st w">Keep</span>Rocket Car Parts</div><div class="i">Thrall still needs it (Rocket Car Parts)</div></div>
+        <div class="row"><div class="n"><span class="st a">Starts a quest</span>Gordunni Scroll</div><div class="i">starts The Gordunni Scroll</div></div>
+        <div class="row"><div class="n"><span class="st" style="color:#d8d8d8">Optional</span>Kodo Hide Bag</div><div class="i">Kodo Roundup is open, but not in your coming guides</div></div>
+        <div class="row"><div class="n"><span class="st g">Can go</span>Thun'grim's Instructions</div><div class="i">its quests are done</div></div>
+      </div>
+      <div class="bar" style="padding-top:12px"><span class="btn">Refresh</span><span style="flex:2"></span></div>
+    </div>
+  </div>
+</div></section>
+
+<!-- 5: group via Syncline -->
+<section class="banner" id="b5"><div class="card">
+  <div class="brand"><img src="../../media/icon-400.png"><span>Sideline</span></div>
+  <div class="left">
+    <div class="pill">With Syncline</div>
+    <h2>One group.<br><em>One plan.</em></h2>
+    <p class="lead">With <b>Syncline</b>, everyone sees who has a gap and who has quests to catch up. The leader fills the gap <b>for everyone</b> – only quests the whole group has nearby – or catches up everyone's missing quests in one guide. One click on <b>Take it</b>.</p>
+    <p class="foot">Shows up as a card in Syncline's group window and a line under your guide.</p>
+  </div>
+  <div class="right" style="flex-direction:column; gap:18px">
+    <div class="win" style="width:460px">
+      <div class="head"><img src="syncline.png"><b>Syncline</b><i>Group</i><span class="x">×</span></div>
+      <div class="body">
+        <div class="sec"><div class="t">Sideline</div>
+          <div class="qrow" style="grid-template-columns:1fr"><span><span class="c-war">Alex</span>: 6,240 XP gap</span></div>
+          <div class="qrow" style="grid-template-columns:1fr"><span><span class="c-sha">Thrall</span>: 4,900 XP gap · 3 quests to catch up</span></div>
+          <div class="qrow" style="grid-template-columns:1fr"><span><span class="c-hun">Rexxar</span>: 2 quests to catch up</span></div>
+          <div class="qrow" style="grid-template-columns:1fr"><span class="a">Fill the gap for everyone</span></div>
+          <div class="qrow" style="grid-template-columns:1fr"><span class="a">Catch up for everyone</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="win" style="width:460px">
+      <div style="display:flex; align-items:center; gap:10px; padding:10px 12px; border-left:2px solid var(--warn); background:var(--panel)">
+        <span class="w" style="flex:1; font-size:13px">Plan from Alex – side quests for the gap</span>
+        <span class="btn p" style="flex:none; padding:5px 18px">Take it</span><span class="btn" style="flex:none; padding:5px 18px">No</span>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<!-- 6: in your look -->
+<section class="banner" id="b6"><div class="card">
+  <div class="brand"><img src="../../media/icon-400.png"><span>Sideline</span></div>
+  <div class="left">
+    <div class="pill">In your look</div>
+    <h2>Your skin. <em>Your colours.</em></h2>
+    <p class="lead">Sideline takes the look of <b>EllesmereUI</b> (with EUI-RestedXP), <b>ElvUI</b> or your <b>RestedXP theme</b> – just like Syncline. Or its own. Minimap button, the minimap's addon menu and a settings page included.</p>
+    <p class="foot">English and German · /sdl help</p>
+  </div>
+  <div class="right">
+    <div class="win" style="width:460px; background:rgba(0,0,0,.86); border-color:rgba(255,255,255,.12)">
+      <div class="head" style="background:rgba(0,0,0,.35); border-color:rgba(255,255,255,.1)"><img src="../../media/icon-400.png"><b style="color:#0dd19e">Sideline</b><i>Search</i><span class="x">×</span></div>
+      <div class="tabs"><span>Gaps</span><span>Guide check</span><span class="on" style="background:#0dd19e;border-color:#0dd19e">Search</span><span>Bags</span><span>Chains</span></div>
+      <div class="search" style="border-color:#0dd19e">headhunt</div>
+      <div class="msg">1 quest found:</div>
+      <div>
+        <div class="row"><div class="n" style="color:#7c828c">[37] Headhunting <span class="f">#582</span></div><div class="i">locked (earlier quest missing) · chain: step 2 of 8</div></div>
+      </div>
+      <div style="height:120px"></div>
+    </div>
+  </div>
+</div></section>
+
+</div>
+</body>
+</html>

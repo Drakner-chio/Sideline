@@ -35,7 +35,8 @@ local function maxFor(l) return ({ [3] = 1400, [4] = 2100, [5] = 2800, [6] = 360
 -- ---------------------------------------------------------------------------
 test("only own globals are written (taint)", function()
     local ns, env, writes = boot()
-    local allowed = { SidelineDB = true, SidelineCharDB = true, SLASH_SIDELINE1 = true, SLASH_SIDELINE2 = true }
+    local allowed = { SidelineDB = true, SidelineCharDB = true, SLASH_SIDELINE1 = true, SLASH_SIDELINE2 = true,
+        Sideline_OnCompartmentClick = true, Sideline_OnCompartmentEnter = true, Sideline_OnCompartmentLeave = true }
     for _, name in ipairs(writes) do
         if not allowed[name] then error("wrote global " .. name) end
     end
@@ -727,6 +728,70 @@ test("singular texts", function()
     ns.Refresh()
     ns.UI.SetSearch("Kette 1")
     eq(ns.UI.lastModel.message, "1 Quest gefunden:")
+end)
+
+-- ---------------------------------------------------------------------------
+-- look, minimap button, settings
+test("look: EllesmereUI, ElvUI, RestedXP theme, own", function()
+    local ns = boot({ EllesmereUI = { ELLESMERE_GREEN = { r = 0.1, g = 0.8, b = 0.6 } },
+                      EUIRestedxPCache = { rxpFlCardA = 90 } })
+    eq(ns.Theme.Style().kind, "eui")
+    ns.Theme.Apply()
+    eq(ns.Theme.C.accent[1], 0.1)
+    eq(ns.Theme.C.win[4], 0.9)
+    ns.db.look = "own"
+    eq(ns.Theme.Style().kind, "own")
+    local elv = { { media = { rgbvaluecolor = { r = 1, g = 0.5, b = 0 }, bordercolor = { 0, 0, 0 } } } }
+    ns = boot({ ElvUI = elv })
+    eq(ns.Theme.Style().kind, "elvui")
+    ns = boot({ RXP = { activeTheme = { background = { 0.1, 0.1, 0.1 }, mapPins = { 0.9, 0.2, 0.2 } } } })
+    eq(ns.Theme.Style().kind, "rxp")
+    eq(ns.Theme.Style().accent[1], 0.9)
+    ns = boot()
+    eq(ns.Theme.Style().kind, "own")
+end)
+
+test("window in the look: tabs as buttons, open tab marked", function()
+    local extra = chainWorld()
+    local ns = boot(extra)
+    ns.Refresh()
+    ns.UI.Show("check")
+    for _, b in ipairs(ns.UI.frame.tabs) do
+        eq(b.primary, b.key == "check", "tab " .. b.key)
+    end
+    ns.UI.Show("search")
+    eq(ns.UI.frame.box.shown, true)
+end)
+
+test("minimap button, clicks, compartment, settings page", function()
+    local registered
+    local extra = chainWorld({ globals = {
+        Minimap = { GetWidth = function() return 140 end },
+        Settings = {
+            RegisterCanvasLayoutCategory = function(panel, name) return { ID = 7, panel = panel, name = name } end,
+            RegisterAddOnCategory = function(cat) registered = cat end,
+            OpenToCategory = function(id) registered.opened = id end,
+        },
+    } })
+    local ns, env = boot(extra)
+    local b = ns.Options.MinimapButton()
+    eq(b ~= nil, true, "button built")
+    eq(b.shown, true)
+    env.SlashCmdList.SIDELINE("minimap")
+    eq(b.shown, false); eq(ns.db.minimapButton, false)
+    env.SlashCmdList.SIDELINE("minimap")
+    eq(b.shown, true)
+    ns.HandleClick("RightButton")
+    eq(ns.UI.tab, "check")
+    env.Sideline_OnCompartmentClick(nil, "LeftButton")
+    eq(ns.UI.IsShown(), false, "left click toggles")
+    eq(registered.name, "Sideline")
+    registered.panel.scripts.OnShow(registered.panel)
+    eq(#ns.Options.switches, 5)
+    ns.Options.switches[5].scripts.OnClick()
+    eq(ns.db.look, "own")
+    env.SlashCmdList.SIDELINE("optionen")
+    eq(registered.opened, 7)
 end)
 
 print(string.format("%d passed, %d failed", passed, failures))

@@ -1,7 +1,8 @@
 local _, ns = ...
 
--- Sideline's window: tabs, a list, buttons. Own frames only (no Blizzard
--- popups, no global frame names). What a tab shows comes from Views.lua.
+-- Sideline's window: tabs, a list, buttons – in Syncline's look, or the look
+-- of your skin (Theme.lua). Own frames only (no Blizzard popups, no global
+-- frame names). What a tab shows comes from Views.lua.
 local UI = {}
 ns.UI = UI
 
@@ -11,94 +12,47 @@ UI.offset = 0
 UI.searchText = ""
 
 local ROWS = 9
-local ROW_H = 30
-local WIDTH, HEIGHT = 440, 470
-
-local ACCENT = { 0.31, 0.76, 0.97 }
-
-local function button(parent, text, w, onClick)
-    local b = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
-    b:SetSize(w or 120, 22)
-    b:SetText(text)
-    b:SetScript("OnClick", onClick)
-    return b
-end
-
-local function tooltip(owner, lines)
-    if not (lines and _G.GameTooltip) then return end
-    local tip = _G.GameTooltip
-    tip:SetOwner(owner, "ANCHOR_RIGHT")
-    for i, line in ipairs(lines) do
-        if i == 1 then tip:AddLine(tostring(line)) else tip:AddLine(tostring(line), 1, 1, 1, true) end
-    end
-    tip:Show()
-end
-
-local function hideTip() if _G.GameTooltip then _G.GameTooltip:Hide() end end
+local ROW_H = 34
+local WIDTH, HEIGHT = 460, 500
+local PAD = 12
 
 function UI.Create()
     if UI.frame then return UI.frame end
-    local L = ns.L
-    local f = CreateFrame("Frame", nil, UIParent, "BackdropTemplate")
-    f:SetSize(WIDTH, HEIGHT)
-    f:SetPoint("CENTER", UIParent, "CENTER", 300, 60)
-    f:SetFrameStrata("MEDIUM")
-    f:SetClampedToScreen(true)
-    f:SetMovable(true)
-    f:EnableMouse(true)
-    f:RegisterForDrag("LeftButton")
-    f:SetScript("OnDragStart", f.StartMoving)
-    f:SetScript("OnDragStop", function(self)
-        self:StopMovingOrSizing()
-        local point, _, rel, x, y = self:GetPoint()
-        ns.db.pos = { point, rel, x, y }
-    end)
-    if f.SetBackdrop then
-        f:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Buttons\\WHITE8x8", edgeSize = 1 })
-        f:SetBackdropColor(0.06, 0.07, 0.09, 0.94)
-        f:SetBackdropBorderColor(ACCENT[1], ACCENT[2], ACCENT[3], 0.8)
-    end
-    if type(ns.db.pos) == "table" then
-        local p = ns.db.pos
-        f:ClearAllPoints()
-        f:SetPoint(p[1] or "CENTER", UIParent, p[2] or "CENTER", p[3] or 0, p[4] or 0)
-    end
+    local T, C, L = ns.Theme, ns.Theme.C, ns.L
+    T.Apply()
+    local f = T.Window(WIDTH, HEIGHT, "pos")
+    f:RestorePosition("CENTER", 300, 60)
 
-    local title = f:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-    title:SetPoint("TOPLEFT", 10, -8)
-    title:SetText(L.TITLE)
-    local close = CreateFrame("Button", nil, f, "UIPanelCloseButton")
-    close:SetPoint("TOPRIGHT", 2, 2)
-
-    -- tabs
+    -- tabs: flat buttons, the open one in the accent colour
     f.tabs = {}
-    local tw = (WIDTH - 20 - 4 * 4) / #UI.TABS
+    local tw = (WIDTH - 2 * PAD - 4 * 4) / #UI.TABS
     for i, key in ipairs(UI.TABS) do
-        local b = button(f, L["TAB_" .. key], tw, function() UI.Show(key) end)
-        b:SetPoint("TOPLEFT", 10 + (i - 1) * (tw + 4), -28)
+        local b = T.FlatButton(f, L["TAB_" .. key], tw, 24)
+        b:SetPoint("TOPLEFT", PAD + (i - 1) * (tw + 4), -40)
+        b:SetScript("OnClick", function() UI.Show(key) end)
         b.key = key
         f.tabs[i] = b
     end
 
     -- plan from the group leader
-    local banner = CreateFrame("Frame", nil, f, "BackdropTemplate")
-    banner:SetSize(WIDTH - 20, 30)
-    banner:SetPoint("TOPLEFT", 10, -54)
-    banner.text = banner:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    banner.text:SetPoint("LEFT", 6, 0)
-    banner.text:SetWidth(WIDTH - 200)
-    banner.text:SetJustifyH("LEFT")
-    banner.yes = button(banner, L.PLAN_TAKE, 80, function() ns.Group.TakePlan() end)
-    banner.yes:SetPoint("RIGHT", -88, 0)
-    banner.no = button(banner, L.PLAN_DECLINE, 80, function() ns.Group.DeclinePlan() end)
-    banner.no:SetPoint("RIGHT", -4, 0)
+    local banner = T.Card(f)
+    banner:SetSize(WIDTH - 2 * PAD, 34)
+    banner.mark:SetColorTexture(C.warn[1], C.warn[2], C.warn[3], 1)
+    banner.text = T.Text(banner, "", 12, C.warn)
+    banner.text:SetPoint("LEFT", 12, 0)
+    banner.text:SetWidth(WIDTH - 2 * PAD - 190)
+    banner.yes = T.FlatButton(banner, L.PLAN_TAKE, 84, 22)
+    banner.yes:SetPrimary(true)
+    banner.yes:SetPoint("RIGHT", -94, 0)
+    banner.yes:SetScript("OnClick", function() ns.Group.TakePlan() end)
+    banner.no = T.FlatButton(banner, L.PLAN_DECLINE, 84, 22)
+    banner.no:SetPoint("RIGHT", -6, 0)
+    banner.no:SetScript("OnClick", function() ns.Group.DeclinePlan() end)
     banner:Hide()
     f.banner = banner
 
     -- search box
-    local box = CreateFrame("EditBox", nil, f, "InputBoxTemplate")
-    box:SetSize(WIDTH - 40, 20)
-    box:SetAutoFocus(false)
+    local box = T.Input(f, WIDTH - 2 * PAD, 26)
     box:SetScript("OnTextChanged", function(self, user)
         if not user then return end
         UI.searchText = self:GetText() or ""
@@ -110,29 +64,32 @@ function UI.Create()
     box:Hide()
     f.box = box
 
-    local status = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    status:SetWidth(WIDTH - 20)
-    status:SetJustifyH("LEFT")
-    f.status = status
+    f.status = T.Text(f, "", 12, C.muted)
+    f.status:SetWidth(WIDTH - 2 * PAD)
 
-    -- list
+    -- list: rows light up on hover
     f.rows = {}
     for i = 1, ROWS do
         local r = CreateFrame("Button", nil, f)
-        r:SetSize(WIDTH - 24, ROW_H)
-        r.name = r:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-        r.name:SetPoint("TOPLEFT", 2, -2)
-        r.name:SetWidth(WIDTH - 28)
-        r.name:SetJustifyH("LEFT")
+        r:SetSize(WIDTH - 2 * PAD, ROW_H - 2)
+        r.hi = r:CreateTexture(nil, "BACKGROUND")
+        r.hi:SetAllPoints()
+        r.hi:SetColorTexture(1, 1, 1, 0.045)
+        r.hi:Hide()
+        r.name = T.Text(r, "", 13)
+        r.name:SetPoint("TOPLEFT", 8, -3)
+        r.name:SetWidth(WIDTH - 2 * PAD - 16)
         r.name:SetWordWrap(false)
-        r.info = r:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
-        r.info:SetPoint("TOPLEFT", r.name, "BOTTOMLEFT", 8, -1)
-        r.info:SetWidth(WIDTH - 36)
-        r.info:SetJustifyH("LEFT")
+        r.info = T.Text(r, "", 11, C.muted)
+        r.info:SetPoint("TOPLEFT", r.name, "BOTTOMLEFT", 8, -2)
+        r.info:SetWidth(WIDTH - 2 * PAD - 24)
         r.info:SetWordWrap(false)
         r:SetScript("OnClick", function(self) if self.onClick then self.onClick() end end)
-        r:SetScript("OnEnter", function(self) tooltip(self, self.tip) end)
-        r:SetScript("OnLeave", hideTip)
+        r:SetScript("OnEnter", function(self)
+            if self.onClick or self.tip then self.hi:Show() end
+            ns.Theme.ShowTip(self, self.tip)
+        end)
+        r:SetScript("OnLeave", function(self) self.hi:Hide(); ns.Theme.HideTip() end)
         f.rows[i] = r
     end
     f:EnableMouseWheel(true)
@@ -141,22 +98,26 @@ function UI.Create()
         UI.Render()
     end)
 
-    local summary = f:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-    summary:SetPoint("BOTTOMLEFT", 10, 36)
-    summary:SetWidth(WIDTH - 20)
-    summary:SetJustifyH("LEFT")
-    f.summary = summary
+    -- footer
+    local line = f:CreateTexture(nil, "BORDER")
+    line:SetPoint("BOTTOMLEFT", 1, 72)
+    line:SetPoint("BOTTOMRIGHT", -1, 72)
+    line:SetHeight(1)
+    line:SetColorTexture(C.line[1], C.line[2], C.line[3], C.line[4] or 1)
+    f.summary = T.Text(f, "", 12, C.accent)
+    f.summary:SetPoint("BOTTOMLEFT", PAD, 48)
+    f.summary:SetWidth(WIDTH - 2 * PAD)
+    f.more = T.Text(f, "", 11, C.faint)
+    f.more:SetPoint("BOTTOMRIGHT", -PAD, 78)
 
     f.buttons = {}
+    local bw = (WIDTH - 2 * PAD - 2 * 6) / 3
     for i = 1, 3 do
-        local b = button(f, "", (WIDTH - 20 - 8) / 3)
-        b:SetPoint("BOTTOMLEFT", 10 + (i - 1) * ((WIDTH - 20 - 8) / 3 + 4), 8)
-        b:SetScript("OnEnter", function(self) tooltip(self, self.tip and { self:GetText() or "", self.tip }) end)
-        b:SetScript("OnLeave", hideTip)
+        local b = T.FlatButton(f, "", bw, 26)
+        b:SetPoint("BOTTOMLEFT", PAD + (i - 1) * (bw + 6), PAD)
         f.buttons[i] = b
     end
 
-    f:Hide()
     UI.frame = f
     return f
 end
@@ -170,44 +131,44 @@ end
 function UI.Render()
     local f = UI.Create()
     local L = ns.L
-    for _, b in ipairs(f.tabs) do
-        if b.LockHighlight then
-            if b.key == UI.tab then b:LockHighlight() else b:UnlockHighlight() end
-        end
-    end
+    f:SetSubtitle(L["TAB_" .. UI.tab])
+    for _, b in ipairs(f.tabs) do b:SetPrimary(b.key == UI.tab) end
     local model = UI.Model()
     UI.lastModel = model
 
-    local y = -58
+    local y = -74
     local plan = ns.Group and ns.Group.PendingPlan()
     if plan then
+        f.banner:ClearAllPoints()
+        f.banner:SetPoint("TOPLEFT", PAD, y)
         f.banner.text:SetText(string.format(L.PLAN_FROM, plan.from) .. " – " .. L["PLAN_" .. plan.kind])
         f.banner:Show()
-        y = y - 34
+        y = y - 40
     else
         f.banner:Hide()
     end
     if model.search then
         f.box:ClearAllPoints()
-        f.box:SetPoint("TOPLEFT", 16, y)
-        if f.box.SetText and (f.box:GetText() or "") ~= UI.searchText then f.box:SetText(UI.searchText) end
+        f.box:SetPoint("TOPLEFT", PAD, y)
+        if (f.box:GetText() or "") ~= UI.searchText then f.box:SetText(UI.searchText) end
         f.box:Show()
-        y = y - 26
+        y = y - 32
     else
         f.box:Hide()
     end
     f.status:ClearAllPoints()
-    f.status:SetPoint("TOPLEFT", 10, y)
+    f.status:SetPoint("TOPLEFT", PAD, y)
     f.status:SetText(model.message or "")
-    y = y - 30
+    y = y - 34
 
     local rows = model.rows or {}
-    local maxOffset = math.max(0, #rows - ROWS)
+    local fit = math.max(1, math.min(ROWS, math.floor((y + HEIGHT - 82) / ROW_H)))
+    local maxOffset = math.max(0, #rows - fit)
     UI.offset = math.min(UI.offset or 0, maxOffset)
     for i, r in ipairs(f.rows) do
-        local row = rows[i + UI.offset]
+        local row = i <= fit and rows[i + UI.offset]
         r:ClearAllPoints()
-        r:SetPoint("TOPLEFT", 12, y - (i - 1) * ROW_H)
+        r:SetPoint("TOPLEFT", PAD, y - (i - 1) * ROW_H)
         if row then
             r.name:SetText(row.text or "")
             r.info:SetText(row.info or "")
@@ -218,8 +179,8 @@ function UI.Render()
             r:Hide()
         end
     end
-    local more = #rows > ROWS and string.format(L.MORE_ROWS, UI.offset + 1, math.min(#rows, UI.offset + ROWS), #rows) or nil
-    f.summary:SetText(model.summary and (more and (model.summary .. "   " .. more) or model.summary) or (more or ""))
+    f.more:SetText(#rows > fit and string.format(L.MORE_ROWS, UI.offset + 1, math.min(#rows, UI.offset + fit), #rows) or "")
+    f.summary:SetText(model.summary or "")
 
     for i, b in ipairs(f.buttons) do
         local spec = model.buttons and model.buttons[i]
@@ -227,7 +188,8 @@ function UI.Render()
             b:SetText(spec.label)
             b:SetScript("OnClick", spec.onClick)
             b.tip = spec.tip
-            if spec.enabled then b:Enable() else b:Disable() end
+            b:SetPrimary(i == 1 and spec.enabled)
+            b:SetUsable(spec.enabled)
             b:Show()
         else
             b:Hide()
@@ -250,10 +212,16 @@ function UI.SetSearch(text)
     UI.offset = 0
     UI.tab = "search"
     UI.Create():Show()
-    if UI.frame and UI.frame.box and UI.frame.box.SetText then UI.frame.box:SetText(UI.searchText) end
+    if UI.frame.box then UI.frame.box:SetText(UI.searchText) end
     UI.Render()
 end
 
 function UI.Hide() if UI.frame then UI.frame:Hide() end end
 function UI.IsShown() return UI.frame ~= nil and UI.frame:IsShown() and true or false end
 function UI.Toggle() if UI.IsShown() then UI.Hide() else UI.Show() end end
+
+-- a new look (skin loaded later, or switched): repaint
+function UI.Restyle()
+    ns.Theme.Apply()
+    if UI.IsShown() then UI.Render() end
+end

@@ -314,6 +314,8 @@ events:SetScript("OnEvent", function(self, event, arg1)
         ns.InitDB()
         L = ns.L
         if ns.Group then ns.Group.Init() end
+        ns.UpdateMinimapButton()
+        ns.Options.Register()
         for _, e in ipairs({ "PLAYER_ENTERING_WORLD", "PLAYER_XP_UPDATE", "PLAYER_LEVEL_UP", "QUEST_LOG_UPDATE",
                              "QUEST_TURNED_IN", "ZONE_CHANGED_NEW_AREA", "PLAYER_REGEN_ENABLED", "BAG_UPDATE_DELAYED" }) do
             self:RegisterEvent(e)
@@ -321,7 +323,11 @@ events:SetScript("OnEvent", function(self, event, arg1)
         return
     end
     if event == "PLAYER_XP_UPDATE" or event == "PLAYER_ENTERING_WORLD" then learnXpMax() end
-    if event == "PLAYER_ENTERING_WORLD" and QS.Ready() then ns.StartIndex() end
+    if event == "PLAYER_ENTERING_WORLD" then
+        if QS.Ready() then ns.StartIndex() end
+        -- skins are loaded by now: take their look
+        ns.UI.Restyle()
+    end
     if event == "BAG_UPDATE_DELAYED" then
         if ns.UI.IsShown() and ns.UI.tab == "bags" then ns.RunBagCheck(); ns.UI.Render() end
         return
@@ -347,6 +353,15 @@ SlashCmdList["SIDELINE"] = function(msg)
     if cmd == "auto" then
         ns.db.autoOpen = not ns.db.autoOpen
         ns.Print(ns.db.autoOpen and L.AUTO_ON or L.AUTO_OFF)
+    elseif cmd == "minimap" then
+        ns.db.minimapButton = not ns.db.minimapButton
+        ns.UpdateMinimapButton()
+    elseif cmd == "options" or cmd == "optionen" or cmd == "settings" or cmd == "einstellungen" then
+        ns.Options.Open()
+    elseif cmd == "look" then
+        ns.db.look = ns.db.look == "own" and "auto" or "own"
+        ns.db.ownLook = ns.db.look == "own"
+        ns.UI.Restyle()
     elseif cmd == "help" or cmd == "hilfe" then
         ns.Print(L.HELP)
     elseif cmd and COMMANDS[cmd] then

@@ -1,17 +1,24 @@
 ## Interface: 16001
-## Title: Sideline
+## Title: |cff4fc3f7Sideline|r
 ## Notes: Fills RestedXP guide gaps with side quests, catches up skipped quest chains, checks your bags. Group play through Syncline.
 ## Notes-deDE: Füllt Lücken in RestedXP-Guides mit Nebenquests, holt übersprungene Questketten nach, prüft die Taschen. Gruppe über Syncline.
-## Author: Drakner
-## Version: 0.3.1
+## Author: Drakner-chio
+## Version: @project-version@
 ## Dependencies: QuestieDB
 ## OptionalDeps: RXPGuides, Syncline, TomTom
+## IconTexture: Interface\AddOns\Sideline\media\Logo
 ## SavedVariables: SidelineDB
 ## SavedVariablesPerCharacter: SidelineCharDB
-## IconTexture: Interface\Icons\INV_Misc_Map_01
+## AddonCompartmentFunc: Sideline_OnCompartmentClick
+## AddonCompartmentFuncOnEnter: Sideline_OnCompartmentEnter
+## AddonCompartmentFuncOnLeave: Sideline_OnCompartmentLeave
+## X-License: MIT
+## X-Website: https://github.com/Drakner-chio/Sideline
+## X-Category: Quests
 
 Locales.lua
 Core.lua
+Theme.lua
 XPMath.lua
 Availability.lua
 Geo.lua
@@ -27,4 +34,5 @@ Views.lua
 UI.lua
 Diagram.lua
 Group.lua
+Options.lua
 Main.lua

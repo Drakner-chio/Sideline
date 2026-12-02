@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.0 – 2026-12-02
+
+- **Neuer Look wie Syncline:** dunkle Fenster mit Haarlinien, flache Knöpfe, Reiter mit Akzentfarbe, Kopfzeile mit Logo. Übernimmt automatisch den Look von **EllesmereUI** (mit EUI-RestedXP), **ElvUI** oder dem **RestedXP-Theme** – Schrift, Hintergrund, Rand und Akzentfarbe. Mit `/sdl look` oder in den Einstellungen auf den eigenen Look umschalten. Auch das Kettendiagramm.
+- **Minimap-Button** (ziehbar; Linksklick Fenster, Rechtsklick Guide-Check, Umschalt + Links Taschen), Eintrag im **Addon-Menü der Minimap** und eine **Einstellungsseite** unter *Optionen → AddOns → Sideline* (Minimap-Button, bei Lücke öffnen, Guide-Check im Chat, Plan des Leiters sofort übernehmen, eigener Look).
+- **Logo** im Spiel (Addon-Liste, Fenster, Minimap) und für CurseForge.
+- Release über GitHub Actions wie bei Syncline (Version eintragen, Workflow lädt zu CurseForge hoch), Tests laufen bei jedem Push.
+- Neue Befehle: `/sdl minimap`, `/sdl look`, `/sdl optionen`.
+
 ## 0.3.1 – 2026-12-02
 
 - **Taschen:** „Kann weg“ nur noch, wenn alle Quests zum Gegenstand erledigt sind. Neu: **„Optional“** für Gegenstände, deren Quest offen ist, aber in deinen kommenden Guides nicht vorkommt (mit Questname; nur löschen, wenn du die Quest nicht mehr machen willst). Gegenstände, die eine Quest starten, werden jetzt auch erkannt, wenn QuestieDB das nur bei der Quest einträgt. Die Kopfzeile zählt je Status („4 behalten, 2 können weg, 8 optional“).

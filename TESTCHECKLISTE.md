@@ -1,6 +1,15 @@
 # Sideline – Testcheckliste (im Spiel)
 
-Vorher: RestedXP und QuestieDB aktiv, Sideline 0.3.1 installiert. Einmal mit und einmal ohne Questie testen. Für die Gruppe: Syncline 0.22 bei allen. Fehleranzeige an (`/console scriptErrors 1` oder BugSack).
+Vorher: RestedXP und QuestieDB aktiv, Sideline 0.4.0 installiert. Einmal mit und einmal ohne Questie testen. Für die Gruppe: Syncline 0.22 bei allen. Fehleranzeige an (`/console scriptErrors 1` oder BugSack).
+
+## 0. Look, Minimap, Einstellungen
+- [ ] Mit EllesmereUI: Fenster schwarz-transparent, Expressway-Schrift mit Kontur, Akzent in EUI-Grün (wie Syncline-Leiste).
+- [ ] Ohne Skin / `/sdl look`: eigener Look wie Syncline (Hellblau). Umschalten wirkt sofort.
+- [ ] Logo in der Addon-Liste, in der Kopfzeile und im Minimap-Button.
+- [ ] Minimap-Button: Links öffnet/schließt, Rechts Guide-Check, Umschalt + Links Taschen, Ziehen verschiebt (bleibt nach /reload).
+- [ ] Addon-Menü der Minimap: Eintrag „Sideline“ mit Tooltip.
+- [ ] Optionen → AddOns → Sideline: fünf Schalter, „Sideline öffnen“; `/sdl optionen` öffnet die Seite.
+- [ ] Kettendiagramm im selben Look.
 
 ## 1. Laden
 - [ ] Login ohne Lua-Fehler.

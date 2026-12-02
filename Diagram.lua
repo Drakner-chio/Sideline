@@ -13,8 +13,8 @@ local MAX_W, MAX_H = 980, 560
 Diagram.WRAP = math.floor((MAX_W - 20 + COL_GAP) / (NODE_W + COL_GAP))
 
 local COLORS = {
-    done = { 0.49, 0.88, 0.54 }, active = { 0.31, 0.76, 0.97 },
-    open = { 0.95, 0.95, 0.95 }, locked = { 0.45, 0.47, 0.5 },
+    done = { 0.36, 0.85, 0.48 }, active = { 0.31, 0.765, 0.969 },
+    open = { 0.93, 0.94, 0.96 }, locked = { 0.42, 0.45, 0.50 },
 }
 
 -- Plain layout: { nodes = { {id, col, row, state, gx, gy, band} }, edges = { {from, to, wraps} },
@@ -98,43 +98,18 @@ function Diagram.Pin(id)
     return pinned
 end
 
-local function tooltip(owner, lines)
-    local tip = _G.GameTooltip
-    if not tip then return end
-    tip:SetOwner(owner, "ANCHOR_RIGHT")
-    for i, line in ipairs(lines) do
-        if i == 1 then tip:AddLine(tostring(line)) else tip:AddLine(tostring(line), 1, 1, 1, true) end
-    end
-    tip:Show()
-end
-
 local function create()
     if Diagram.frame then return Diagram.frame end
-    local f = CreateFrame("Frame", nil, UIParent, "BackdropTemplate")
-    f:SetSize(600, 400)
-    f:SetPoint("CENTER")
-    f:SetFrameStrata("HIGH")
-    f:SetClampedToScreen(true)
-    f:SetMovable(true)
-    f:EnableMouse(true)
-    f:RegisterForDrag("LeftButton")
-    f:SetScript("OnDragStart", f.StartMoving)
-    f:SetScript("OnDragStop", f.StopMovingOrSizing)
-    if f.SetBackdrop then
-        f:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Buttons\\WHITE8x8", edgeSize = 1 })
-        f:SetBackdropColor(0.05, 0.06, 0.08, 0.96)
-        f:SetBackdropBorderColor(0.31, 0.76, 0.97, 0.8)
-    end
-    f.title = f:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-    f.title:SetPoint("TOPLEFT", 10, -8)
-    f.legend = f:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
-    f.legend:SetPoint("TOPLEFT", 10, -24)
-    local close = CreateFrame("Button", nil, f, "UIPanelCloseButton")
-    close:SetPoint("TOPRIGHT", 2, 2)
+    local T, C = ns.Theme, ns.Theme.C
+    T.Apply()
+    local f = T.Window(600, 400, "diagramPos", "HIGH")
+    f:RestorePosition("CENTER", 0, 0)
+    f.legend = T.Text(f, "", 11, C.muted)
+    f.legend:SetPoint("TOPLEFT", 12, -36)
 
     local scroll = CreateFrame("ScrollFrame", nil, f)
-    scroll:SetPoint("TOPLEFT", 10, -42)
-    scroll:SetPoint("BOTTOMRIGHT", -10, 10)
+    scroll:SetPoint("TOPLEFT", 12, -58)
+    scroll:SetPoint("BOTTOMRIGHT", -12, 12)
     local canvas = CreateFrame("Frame", nil, scroll)
     canvas:SetSize(100, 100)
     scroll:SetScrollChild(canvas)
@@ -150,25 +125,35 @@ local function create()
     end)
     f.scroll, f.canvas = scroll, canvas
     f.nodes, f.lines = {}, {}
-    f:Hide()
     Diagram.frame = f
     return f
 end
 
+-- a box: dark fill, hairline in the state colour, accent bar on the left
 local function node(f, i)
     if f.nodes[i] then return f.nodes[i] end
-    local b = CreateFrame("Button", nil, f.canvas, "BackdropTemplate")
+    local T = ns.Theme
+    local b = CreateFrame("Button", nil, f.canvas)
     b:SetSize(NODE_W, NODE_H)
-    if b.SetBackdrop then
-        b:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Buttons\\WHITE8x8", edgeSize = 1 })
-    end
-    b.text = b:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    b.text:SetPoint("TOPLEFT", 6, -4)
+    b.bg = b:CreateTexture(nil, "BACKGROUND")
+    b.bg:SetAllPoints()
+    T.Border(b, "line")
+    b.bar = b:CreateTexture(nil, "ARTWORK")
+    b.bar:SetWidth(3)
+    b.bar:SetPoint("TOPLEFT", 1, -1)
+    b.bar:SetPoint("BOTTOMLEFT", 1, 1)
+    b.text = T.Text(b, "", 11)
+    b.text:SetPoint("TOPLEFT", 9, -4)
     b.text:SetPoint("BOTTOMRIGHT", -6, 4)
-    b.text:SetJustifyH("LEFT")
     b:SetScript("OnClick", function(self) Diagram.Pin(self.questId) end)
-    b:SetScript("OnEnter", function(self) tooltip(self, self.tip) end)
-    b:SetScript("OnLeave", function() if _G.GameTooltip then _G.GameTooltip:Hide() end end)
+    b:SetScript("OnEnter", function(self)
+        self.bg:SetColorTexture(self.color[1] * 0.3, self.color[2] * 0.3, self.color[3] * 0.3, 0.95)
+        T.ShowTip(self, self.tip)
+    end)
+    b:SetScript("OnLeave", function(self)
+        self.bg:SetColorTexture(self.color[1] * 0.16, self.color[2] * 0.16, self.color[3] * 0.16, 0.95)
+        T.HideTip()
+    end)
     f.nodes[i] = b
     return b
 end
@@ -190,13 +175,13 @@ function Diagram.Open(id)
     local layout = Diagram.Layout(id, data)
     Diagram.layout = layout
     local f = create()
-    f.title:SetText(string.format(L.DIAGRAM_TITLE, ns.QuestLabel(id), #layout.nodes))
+    f:SetSubtitle(string.format(L.DIAGRAM_TITLE, ns.QuestLabel(id), #layout.nodes))
     f.legend:SetText(L.DIAGRAM_LEGEND)
 
     local w = layout.gridCols * (NODE_W + COL_GAP) - COL_GAP
     local h = layout.gridRows * (NODE_H + ROW_GAP) - ROW_GAP + (layout.bands - 1) * BAND_GAP
     f.canvas:SetSize(math.max(w, 10), math.max(h, 10))
-    f:SetSize(math.min(MAX_W, w + 20), math.min(MAX_H, h + 54))
+    f:SetSize(math.max(420, math.min(MAX_W, w + 26)), math.min(MAX_H, h + 72))
 
     local byId = {}
     for i, n in ipairs(layout.nodes) do
@@ -205,11 +190,10 @@ function Diagram.Open(id)
         local c = COLORS[n.state]
         b:ClearAllPoints()
         b:SetPoint("TOPLEFT", (n.gx - 1) * (NODE_W + COL_GAP), -((n.gy - 1) * (NODE_H + ROW_GAP) + n.band * BAND_GAP))
-        if b.SetBackdropColor then
-            b:SetBackdropColor(c[1] * 0.18, c[2] * 0.18, c[3] * 0.18, 0.95)
-            local edge = n.id == id and { 1, 0.82, 0.2 } or c
-            b:SetBackdropBorderColor(edge[1], edge[2], edge[3], 1)
-        end
+        b.color = c
+        b.bg:SetColorTexture(c[1] * 0.16, c[2] * 0.16, c[3] * 0.16, 0.95)
+        b:SetEdgeColor(n.id == id and { 1, 0.82, 0.2, 1 } or { c[1] * 0.7, c[2] * 0.7, c[3] * 0.7, 1 })
+        b.bar:SetColorTexture(c[1], c[2], c[3], 1)
         local level = QS.QuestLevel(n.id) or 0
         b.text:SetText(string.format("[%d] %s", level, ns.QuestLabel(n.id)))
         if b.text.SetTextColor then b.text:SetTextColor(c[1], c[2], c[3]) end

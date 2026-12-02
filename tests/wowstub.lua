@@ -16,13 +16,15 @@ local function newFrame()
         if k == "Show" then return function(self) self.shown = true end end
         if k == "Hide" then return function(self) self.shown = false end end
         if k == "IsShown" then return function(self) return self.shown end end
-        if k == "CreateFontString" then
+        if k == "CreateFontString" or k == "CreateTexture" or k == "CreateLine" then
             return function()
                 local fs = newFrame()
                 fs.SetText = function(self, s) self.text = s end
                 return fs
             end
         end
+        if k == "GetText" then return function(self) return self.text end end
+        if k == "SetShown" then return function(self, on) self.shown = on and true or false end end
         if k == "GetPoint" then return function() return "CENTER", nil, "CENTER", 0, 0 end end
         if k == "SetText" then return function(self, s) self.text = s end end
         if k == "Enable" then return function(self) self.enabled = true end end

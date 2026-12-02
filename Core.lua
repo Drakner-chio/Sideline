@@ -1,7 +1,12 @@
 local ADDON, ns = ...
 
 ns.name = ADDON
-ns.version = "0.3.1"
+-- the packager writes the version into the TOC; "dev" for a git checkout
+do
+    local get = (_G.C_AddOns and _G.C_AddOns.GetAddOnMetadata) or _G.GetAddOnMetadata
+    local ok, v = pcall(get or function() end, ADDON, "Version")
+    ns.version = (ok and type(v) == "string" and not v:find("@", 1, true)) and v or "dev"
+end
 
 -- Secret values: game queries may return protected values. Never compare or
 -- do arithmetic on them directly; only plain values pass these helpers.
@@ -75,6 +80,9 @@ ns.defaults = {
     guidesAhead = 3,         -- bag check: how many coming guides to read
     announceCheck = true,    -- chat line when a new guide has quests that can't be done
     groupAuto = false,       -- take the leader's mini guide without asking
+    minimapButton = true,
+    look = "auto",           -- auto: EllesmereUI / ElvUI / RestedXP theme when there; own: Sideline's
+    ownLook = false,
 }
 
 function ns.InitDB()
