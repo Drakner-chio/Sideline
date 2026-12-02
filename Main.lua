@@ -57,6 +57,21 @@ local function questData(who)
         done = who.done, active = who.active,
     }
 end
+-- Quest name with "(part n)" when the chain has more quests of that name.
+local labels = {}
+function ns.QuestLabel(id)
+    if labels[id] then return labels[id] end
+    local name = QS.Name(id)
+    if not QS.IndexReady() then return name end
+    local data = {
+        pre = function(q) local e = QS.Entry(q); if e then return e.single, e.group end end,
+        succ = function(q) return QS.Successors(q) end,
+    }
+    local part = ns.Chains.Part(id, data, QS.Name)
+    labels[id] = part and (name .. " " .. string.format(L.PART, part)) or name
+    return labels[id]
+end
+
 ns.QuestData = function()
     local level = playerXP()
     return questData(QS.PlayerInfo(level or 1))
@@ -136,9 +151,21 @@ function ns.RunGuideCheck()
         if q then ok, why = ns.Availability.Eligible(q, who) end
         if ok then list[#list + 1] = id else notPossible[#notPossible + 1] = { questId = id, why = why } end
     end
+    -- what the detour brings: levels and XP at my level
+    local maxLevel = ns.Num(ns.Call(GetMaxPlayerLevel))
+    local xpTotal, minLevel, maxQLevel = 0, nil, nil
+    for _, id in ipairs(list) do
+        xpTotal = xpTotal + QS.XP(id, level or 1, maxLevel)
+        local ql = QS.QuestLevel(id)
+        if ql then
+            minLevel = math.min(minLevel or ql, ql)
+            maxQLevel = math.max(maxQLevel or ql, ql)
+        end
+    end
     ns.check = {
         key = RXPA.GuideKey(guide), label = RXPA.Label(guide), result = result,
         list = list, notPossible = notPossible,
+        xp = xpTotal, minLevel = minLevel, maxLevel = maxQLevel,
         main = { group = guide.group, name = guide.name },
     }
     return ns.check
@@ -152,7 +179,7 @@ function ns.PicksFor(ids)
     for _, id in ipairs(ids) do
         local starter = QS.Nearest(QS.Givers(id, "s"), from) or QS.Givers(id, "s")[1]
         local finisher = QS.Nearest(QS.Givers(id, "f"), starter or from) or QS.Givers(id, "f")[1]
-        picks[#picks + 1] = { questId = id, name = QS.Name(id), starter = starter, finisher = finisher or starter }
+        picks[#picks + 1] = { questId = id, name = ns.QuestLabel(id), starter = starter, finisher = finisher or starter }
         from = finisher or starter or from
     end
     return picks

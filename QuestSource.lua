@@ -15,13 +15,14 @@ local INDEX_FIELDS = { "startedBy", "preQuestSingle", "preQuestGroup", "zoneOrSo
 
 local lib, xpDB, areaToMap, mapToArea
 local index, byId, successors       -- index: entries with starter points; byId: every quest
+local itemStarts                    -- [itemId] = quest it starts (from the quests' startedBy)
 local building                      -- state while the index is built
 local givers = {}                    -- cache [id .. "s"/"f"] = points
 local names                          -- lower-case names for the search
 
 function QuestSource._Reset()
     lib, xpDB, areaToMap, mapToArea = nil, nil, nil, nil
-    index, byId, successors, building, names = nil, nil, nil, nil, nil
+    index, byId, successors, building, names, itemStarts = nil, nil, nil, nil, nil, nil
     givers = {}
     QuestSource.problem = nil
 end
@@ -122,7 +123,7 @@ function QuestSource.BuildIndex(budget)
     if index then return true end
     if not QuestSource.Ready() then return false end
     if not building then
-        building = { ids = ns.Call(lib.Quest.GetAllIds) or {}, pos = 0, list = {}, byId = {}, succ = {} }
+        building = { ids = ns.Call(lib.Quest.GetAllIds) or {}, pos = 0, list = {}, byId = {}, succ = {}, items = {} }
     end
     local b = building
     local stop = math.min(#b.ids, b.pos + (budget or 250))
@@ -136,6 +137,9 @@ function QuestSource.BuildIndex(budget)
                 next = (q.nextQuestInChain or 0) ~= 0 and q.nextQuestInChain or nil,
             }
             local points = giverPoints(q.startedBy)
+            if type(q.startedBy) == "table" then
+                for _, item in ipairs(q.startedBy[3] or {}) do b.items[item] = b.items[item] or id end
+            end
             givers[id .. "s"] = points
             entry.points = points
             b.byId[id] = entry
@@ -152,7 +156,7 @@ function QuestSource.BuildIndex(budget)
     end
     b.pos = stop
     if b.pos >= #b.ids then
-        index, byId, successors = b.list, b.byId, b.succ
+        index, byId, successors, itemStarts = b.list, b.byId, b.succ, b.items
         building = nil
         return true
     end
@@ -288,11 +292,16 @@ function QuestSource.Search(text, limit)
 end
 
 -- What QuestieDB knows about an item: quests that need it or that it starts.
+-- An item can be a starter only on the quest's side (startedBy), so both count.
 function QuestSource.Item(itemId)
-    if not (QuestSource.Ready() and lib.Item) then return nil end
-    local related = ns.Call(lib.Item.relatedQuests, itemId)
-    local start = ns.Num(ns.Call(lib.Item.startQuest, itemId))
-    local class = ns.Num(ns.Call(lib.Item.class, itemId))
+    if not QuestSource.Ready() then return nil end
+    local related, start, class
+    if lib.Item then
+        related = ns.Call(lib.Item.relatedQuests, itemId)
+        start = ns.Num(ns.Call(lib.Item.startQuest, itemId))
+        class = ns.Num(ns.Call(lib.Item.class, itemId))
+    end
+    if (not start or start == 0) and itemStarts then start = itemStarts[itemId] end
     if not related and (not start or start == 0) and class ~= 12 then return nil end
     return {
         related = type(related) == "table" and related or {},

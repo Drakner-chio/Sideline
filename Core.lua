@@ -1,7 +1,7 @@
 local ADDON, ns = ...
 
 ns.name = ADDON
-ns.version = "0.3.0"
+ns.version = "0.3.1"
 
 -- Secret values: game queries may return protected values. Never compare or
 -- do arithmetic on them directly; only plain values pass these helpers.

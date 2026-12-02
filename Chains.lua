@@ -124,3 +124,23 @@ function Chains.State(id, data, done, active)
     for _, p in ipairs(group) do if not done(p) then return "locked" end end
     return "open"
 end
+
+-- Same-named quests in one chain (e.g. four times "Mok'Thardin's Enchantment"):
+-- which part is this one? Returns part, count, or nil when the name is unique.
+function Chains.Part(id, data, nameOf)
+    local name = nameOf(id)
+    local depth = Chains.Component(id, data)
+    local same = {}
+    for q in pairs(depth) do
+        if nameOf(q) == name then same[#same + 1] = q end
+    end
+    if #same < 2 then return nil end
+    table.sort(same, function(a, b)
+        if depth[a] ~= depth[b] then return depth[a] < depth[b] end
+        return a < b
+    end)
+    for i, q in ipairs(same) do
+        if q == id then return i, #same end
+    end
+    return nil
+end

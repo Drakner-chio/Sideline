@@ -3,7 +3,7 @@
 ## Notes: Fills RestedXP guide gaps with side quests, catches up skipped quest chains, checks your bags. Group play through Syncline.
 ## Notes-deDE: Füllt Lücken in RestedXP-Guides mit Nebenquests, holt übersprungene Questketten nach, prüft die Taschen. Gruppe über Syncline.
 ## Author: Drakner
-## Version: 0.3.0
+## Version: 0.3.1
 ## Dependencies: QuestieDB
 ## OptionalDeps: RXPGuides, Syncline, TomTom
 ## SavedVariables: SidelineDB

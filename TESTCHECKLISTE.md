@@ -1,6 +1,6 @@
 # Sideline – Testcheckliste (im Spiel)
 
-Vorher: RestedXP und QuestieDB aktiv, Sideline 0.3.0 installiert. Einmal mit und einmal ohne Questie testen. Für die Gruppe: Syncline 0.22 bei allen. Fehleranzeige an (`/console scriptErrors 1` oder BugSack).
+Vorher: RestedXP und QuestieDB aktiv, Sideline 0.3.1 installiert. Einmal mit und einmal ohne Questie testen. Für die Gruppe: Syncline 0.22 bei allen. Fehleranzeige an (`/console scriptErrors 1` oder BugSack).
 
 ## 1. Laden
 - [ ] Login ohne Lua-Fehler.
@@ -39,11 +39,14 @@ Vorher: RestedXP und QuestieDB aktiv, Sideline 0.3.0 installiert. Einmal mit und
 
 ## 6. Suche, Taschen, Ketten
 - [ ] `/sdl suche Wolf`: Treffer mit Status und „Kette: Schritt x von y“; Suche per ID findet genau die Quest.
-- [ ] Taschen: Questgegenstände mit „Behalten“ (mit Grund), „Kann weg“, „Startet Quest“. Stichprobe: Gegenstand einer Quest im Log → Behalten.
+- [ ] Taschen: Questgegenstände mit „Behalten“ (mit Grund), „Startet Quest“, „Optional“ (Quest offen, nicht im Guide) und „Kann weg“ (nur wenn alle Quests erledigt). Stichprobe: Gegenstand einer Quest im Log → Behalten.
+- [ ] Gegenstand, der eine Quest startet (z. B. eine Rolle vom Boden): „Startet Quest“ mit Questname.
 - [ ] Gegenstand, den erst ein späterer Guide braucht (übersprungenes Gebiet): Behalten mit Guide-Name.
 - [ ] Ketten: Liste der Ketten im aktuellen Gebiet; Klick öffnet das Diagramm mit Farben und Linien.
 - [ ] Klick auf eine Quest im Diagramm: Kartenmarkierung am Questgeber; mit TomTom Pfeil.
-- [ ] Diagramm großer Ketten: Mausrad scrollt, Umschalt + Mausrad seitwärts.
+- [ ] Lange Ketten (z. B. „Der vermisste Kurier“, 11 Quests) brechen in Zeilen um; die Linie zur nächsten Zeile geht von unten nach oben.
+- [ ] Gleichnamige Quests heißen „(Teil 1)“, „(Teil 2)“ … (z. B. Mok'Thardins Verzauberung im Guide-Check).
+- [ ] Guide-Check: Zusammenfassung mit Stufen und EP, Tooltip mit allen fehlenden Quests.
 
 ## 7. Gruppe (Syncline 0.22)
 - [ ] Syncline-Gruppenfenster: Karte „Sideline“ mit Lücken/Nachhol-Quests je Spieler (Ansichten Komplett, Quests, Kompakt; im Ansichts-Menü schaltbar).

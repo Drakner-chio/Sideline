@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.1 – 2026-12-02
+
+- **Taschen:** „Kann weg“ nur noch, wenn alle Quests zum Gegenstand erledigt sind. Neu: **„Optional“** für Gegenstände, deren Quest offen ist, aber in deinen kommenden Guides nicht vorkommt (mit Questname; nur löschen, wenn du die Quest nicht mehr machen willst). Gegenstände, die eine Quest starten, werden jetzt auch erkannt, wenn QuestieDB das nur bei der Quest einträgt. Die Kopfzeile zählt je Status („4 behalten, 2 können weg, 8 optional“).
+- **Diagramm:** Lange Ketten brechen in Zeilen um, statt rechts aus dem Fenster zu laufen.
+- **Gleichnamige Quests** einer Kette heißen jetzt „(Teil 1)“, „(Teil 2)“ … – im Guide-Check, in der Suche, im Diagramm, in den Ketten und im Nachhol-Guide.
+- **Nachholen:** Die Zusammenfassung zeigt Stufen und EP für dich („12 Quests (Stufe 32–44, für dich ca. 4.000 EP)“), damit du siehst, ob sich der Umweg lohnt. Im Tooltip stehen die fehlenden Quests mit Stufe; abgeschnittene Listen zeigen „+3 (Maus drüber: alle)“.
+- Einzahl-Texte („1 Quest gefunden“, „1 kann weg“).
+
 ## 0.3.0 – 2026-12-02
 
 Neues Fenster mit fünf Reitern: **Lücken**, **Guide-Check**, **Suche**, **Taschen**, **Ketten**.

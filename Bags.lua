@@ -13,8 +13,10 @@ ctx = {
   guideItems    = { [itemId] = guide label },     -- items the coming guides collect or use
   groupWants    = function(q) -> { names } or nil -- group members who still need the quest
 }
-Returns a list of { itemId, count, status = "keep" | "safe" | "starts", reasons = { {kind, quest, where/who} } }
-kind: active, guide, group, starts, done, unused ]]
+Returns a list of { itemId, count, status, reasons = { {kind, quest, where/who} } }
+status: keep (still needed), starts (starts a quest you haven't done), optional (its
+quest is open but not in your coming guides: your call), safe (every quest done)
+kind: active, guide, group, starts, done, open, unknown ]]
 function Bags.Classify(items, ctx)
     local out = {}
     for _, it in ipairs(items) do
@@ -52,15 +54,20 @@ function Bags.Classify(items, ctx)
             elseif info.start and not ctx.done(info.start) and not ctx.active(info.start) then
                 status = "starts"
                 reasons[#reasons + 1] = { kind = "starts", quest = info.start }
-            else
+            elseif allDone then
                 status = "safe"
-                reasons[#reasons + 1] = { kind = allDone and "done" or "unused" }
+                reasons[#reasons + 1] = { kind = "done" }
+            else
+                status = "optional"
+                local open
+                for _, q in ipairs(quests) do if not ctx.done(q) then open = q; break end end
+                reasons[#reasons + 1] = open and { kind = "open", quest = open } or { kind = "unknown" }
             end
             out[#out + 1] = { itemId = it.itemId, count = it.count, status = status, reasons = reasons }
         end
     end
-    -- keep first, then quest starters, then safe
-    local rank = { keep = 1, starts = 2, safe = 3 }
+    -- keep first, then quest starters, optional, safe
+    local rank = { keep = 1, starts = 2, optional = 3, safe = 4 }
     table.sort(out, function(a, b)
         if rank[a.status] ~= rank[b.status] then return rank[a.status] < rank[b.status] end
         return a.itemId < b.itemId

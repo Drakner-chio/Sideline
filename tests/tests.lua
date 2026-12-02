@@ -472,7 +472,7 @@ test("bag check", function()
     eq(by[2].status, "safe"); eq(by[2].reasons[1].kind, "done")
     eq(by[3].status, "keep"); eq(by[3].reasons[1].where, "12-17 Barrens")
     eq(by[4].status, "starts")
-    eq(by[5].status, "safe"); eq(by[5].reasons[1].kind, "unused")
+    eq(by[5].status, "optional"); eq(by[5].reasons[1].kind, "open"); eq(by[5].reasons[1].quest, 54)
     eq(by[6].status, "keep"); eq(by[6].reasons[1].kind, "group")
     eq(list[1].status, "keep", "keep first")
 end)
@@ -651,6 +651,82 @@ test("group: no Syncline, no group code runs", function()
     ns.Refresh(true)
     eq(ns.Group.Api(), nil)
     eq(ns.Group.Active(), false)
+end)
+
+
+-- ---------------------------------------------------------------------------
+-- 0.3.1
+test("same-named quests are labelled as parts", function()
+    local ns = boot()
+    local pre = { [11] = { single = { 10 } }, [12] = { single = { 11 } }, [13] = { single = { 12 } } }
+    local data = chainData(pre, {})
+    local nameOf = function(q) return q == 13 and "Ende" or "Verzauberung" end
+    eq(ns.Chains.Part(10, data, nameOf), 1)
+    eq(select(1, ns.Chains.Part(12, data, nameOf)), 3)
+    eq(select(2, ns.Chains.Part(12, data, nameOf)), 3)
+    eq(ns.Chains.Part(13, data, nameOf), nil)
+end)
+
+test("labels in the guide check and the catch-up guide", function()
+    local extra, result = chainWorld({ quests = {
+        [300] = { name = "Verzauberung", npc = 2, level = 30, zoneOrSort = 215 },
+        [301] = { name = "Verzauberung", npc = 2, level = 32, preQuestSingle = { 300 }, zoneOrSort = 215 },
+        [302] = { name = "Verzauberung", npc = 3, level = 34, preQuestSingle = { 301 }, zoneOrSort = 215 },
+    } })
+    STUB.level, STUB.xp = 6, 100
+    local ns = boot(extra)
+    ns.Refresh(true)
+    STUB.level, STUB.xp = 5, 1000
+    ns.UI.Show("check")
+    local m = ns.UI.lastModel
+    has(m.rows[1].text, "Verzauberung (Teil 3)")
+    has(m.rows[1].info, "Verzauberung (Teil 1), Verzauberung (Teil 2)")
+    has(m.summary, "2 Quests (Stufe 30–32")
+    ns.StartCatchUp()
+    has(result(), "Nimm Verzauberung (Teil 1) an")
+end)
+
+test("long chains wrap into bands", function()
+    local ns = boot()
+    local pre = {}
+    for i = 2, 11 do pre[i] = { single = { i - 1 } } end
+    local data = chainData(pre, {})
+    local lay = ns.Diagram.Layout(1, data, 5)
+    eq(lay.cols, 11); eq(lay.bands, 3); eq(lay.gridCols, 5); eq(lay.gridRows, 3)
+    local at = {}
+    for _, n in ipairs(lay.nodes) do at[n.id] = n end
+    eq(at[5].gx, 5); eq(at[5].gy, 1)
+    eq(at[6].gx, 1); eq(at[6].gy, 2); eq(at[6].band, 1)
+    eq(at[11].gx, 1); eq(at[11].gy, 3)
+    local wraps = 0
+    for _, e in ipairs(lay.edges) do if e.wraps then wraps = wraps + 1 end end
+    eq(wraps, 2)
+end)
+
+test("bags: item that only the quest names as starter; counts in the header", function()
+    local extra = fakeWorld({
+        quests = { [400] = { name = "Gordunni-Rolle", level = 44, startedBy = { nil, nil, { 800 } } } },
+        bag = { { 800, 1 }, { 801, 1 } },
+        items = { [801] = { related = { 101 } } },
+        done = { [101] = true },
+    })
+    local ns = boot(extra)
+    ns.Refresh()
+    ns.UI.Show("bags")
+    local m = ns.UI.lastModel
+    eq(#m.rows, 2)
+    has(m.rows[1].text, "Startet Quest")
+    has(m.rows[1].info, "startet Gordunni-Rolle")
+    has(m.rows[2].text, "Kann weg")
+    eq(m.message, "2 Questgegenstände: 1 startet eine Quest, 1 kann weg")
+end)
+
+test("singular texts", function()
+    local extra = chainWorld()
+    local ns = boot(extra)
+    ns.Refresh()
+    ns.UI.SetSearch("Kette 1")
+    eq(ns.UI.lastModel.message, "1 Quest gefunden:")
 end)
 
 print(string.format("%d passed, %d failed", passed, failures))

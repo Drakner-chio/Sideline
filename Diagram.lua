@@ -7,16 +7,21 @@ local _, ns = ...
 local Diagram = {}
 ns.Diagram = Diagram
 
-local NODE_W, NODE_H, COL_GAP, ROW_GAP = 168, 34, 36, 10
+local NODE_W, NODE_H, COL_GAP, ROW_GAP, BAND_GAP = 168, 34, 36, 10, 26
 local MAX_W, MAX_H = 980, 560
+-- columns that fit side by side; longer chains wrap into bands below
+Diagram.WRAP = math.floor((MAX_W - 20 + COL_GAP) / (NODE_W + COL_GAP))
 
 local COLORS = {
     done = { 0.49, 0.88, 0.54 }, active = { 0.31, 0.76, 0.97 },
     open = { 0.95, 0.95, 0.95 }, locked = { 0.45, 0.47, 0.5 },
 }
 
--- Plain layout: { nodes = { {id, col, row, state} }, edges = { {from, to} }, cols, rows }
-function Diagram.Layout(id, data)
+-- Plain layout: { nodes = { {id, col, row, state, gx, gy, band} }, edges = { {from, to, wraps} },
+-- cols, rows, gridCols, gridRows }. Chains longer than `wrap` columns continue
+-- in a new band below (gx, gy: grid position; gy counts rows across bands).
+function Diagram.Layout(id, data, wrap)
+    wrap = wrap or Diagram.WRAP
     local depth = ns.Chains.Component(id, data)
     local cols = {}
     local maxCol = 0
@@ -43,10 +48,24 @@ function Diagram.Layout(id, data)
         end
         if #list > layout.rows then layout.rows = #list end
     end
+    local band = {}
+    for _, n in ipairs(layout.nodes) do
+        n.band = math.floor((n.col - 1) / wrap)
+        n.gx = (n.col - 1) % wrap + 1
+        n.gy = n.band * layout.rows + n.row
+        band[n.id] = n.band
+    end
+    layout.bands = math.floor((maxCol - 1) / wrap) + 1
+    layout.gridCols = math.min(maxCol, wrap)
+    layout.gridRows = layout.bands * layout.rows
     for q in pairs(depth) do
         local single, group = data.pre(q)
-        for _, p in ipairs(single or {}) do if pos[p] then layout.edges[#layout.edges + 1] = { from = p, to = q, any = true } end end
-        for _, p in ipairs(group or {}) do if pos[p] then layout.edges[#layout.edges + 1] = { from = p, to = q } end end
+        for _, p in ipairs(single or {}) do
+            if pos[p] then layout.edges[#layout.edges + 1] = { from = p, to = q, any = true, wraps = band[p] ~= band[q] } end
+        end
+        for _, p in ipairs(group or {}) do
+            if pos[p] then layout.edges[#layout.edges + 1] = { from = p, to = q, wraps = band[p] ~= band[q] } end
+        end
     end
     return layout
 end
@@ -171,11 +190,11 @@ function Diagram.Open(id)
     local layout = Diagram.Layout(id, data)
     Diagram.layout = layout
     local f = create()
-    f.title:SetText(string.format(L.DIAGRAM_TITLE, QS.Name(id), #layout.nodes))
+    f.title:SetText(string.format(L.DIAGRAM_TITLE, ns.QuestLabel(id), #layout.nodes))
     f.legend:SetText(L.DIAGRAM_LEGEND)
 
-    local w = layout.cols * (NODE_W + COL_GAP) - COL_GAP
-    local h = layout.rows * (NODE_H + ROW_GAP) - ROW_GAP
+    local w = layout.gridCols * (NODE_W + COL_GAP) - COL_GAP
+    local h = layout.gridRows * (NODE_H + ROW_GAP) - ROW_GAP + (layout.bands - 1) * BAND_GAP
     f.canvas:SetSize(math.max(w, 10), math.max(h, 10))
     f:SetSize(math.min(MAX_W, w + 20), math.min(MAX_H, h + 54))
 
@@ -185,16 +204,16 @@ function Diagram.Open(id)
         b.questId = n.id
         local c = COLORS[n.state]
         b:ClearAllPoints()
-        b:SetPoint("TOPLEFT", (n.col - 1) * (NODE_W + COL_GAP), -(n.row - 1) * (NODE_H + ROW_GAP))
+        b:SetPoint("TOPLEFT", (n.gx - 1) * (NODE_W + COL_GAP), -((n.gy - 1) * (NODE_H + ROW_GAP) + n.band * BAND_GAP))
         if b.SetBackdropColor then
             b:SetBackdropColor(c[1] * 0.18, c[2] * 0.18, c[3] * 0.18, 0.95)
             local edge = n.id == id and { 1, 0.82, 0.2 } or c
             b:SetBackdropBorderColor(edge[1], edge[2], edge[3], 1)
         end
         local level = QS.QuestLevel(n.id) or 0
-        b.text:SetText(string.format("[%d] %s", level, QS.Name(n.id)))
+        b.text:SetText(string.format("[%d] %s", level, ns.QuestLabel(n.id)))
         if b.text.SetTextColor then b.text:SetTextColor(c[1], c[2], c[3]) end
-        b.tip = { QS.Name(n.id), L["STATE_" .. n.state], "#" .. n.id, L.CLICK_PIN }
+        b.tip = { ns.QuestLabel(n.id), L["STATE_" .. n.state], "#" .. n.id, L.CLICK_PIN }
         b:Show()
         byId[n.id] = b
     end
@@ -203,8 +222,9 @@ function Diagram.Open(id)
     for i, e in ipairs(layout.edges) do
         local l = line(f, i)
         if l then
-            l:SetStartPoint("RIGHT", byId[e.from])
-            l:SetEndPoint("LEFT", byId[e.to])
+            -- into the next band: from the bottom of the last box to the top of the first
+            l:SetStartPoint(e.wraps and "BOTTOM" or "RIGHT", byId[e.from])
+            l:SetEndPoint(e.wraps and "TOP" or "LEFT", byId[e.to])
             local done = data.done(e.from)
             if l.SetColorTexture then
                 if done then l:SetColorTexture(0.49, 0.88, 0.54, 0.7) else l:SetColorTexture(0.6, 0.62, 0.66, 0.5) end

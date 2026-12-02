@@ -8,12 +8,18 @@ ns.Views = Views
 local GREEN, ORANGE, RED, GREY, BLUE = "7ee08a", "f2b84d", "ff6060", "9aa0aa", "4fc3f7"
 local function col(hex, text) return "|cff" .. hex .. text .. "|r" end
 
+local function label(id) return ns.QuestLabel(id) end
+
 local function names(ids, max)
+    max = max or 3
     local out = {}
-    for i = 1, math.min(#ids, max or 3) do out[i] = ns.QuestSource.Name(ids[i]) end
-    local more = #ids > (max or 3) and (" +" .. (#ids - (max or 3))) or ""
+    for i = 1, math.min(#ids, max) do out[i] = label(ids[i]) end
+    local more = #ids > max and (" " .. string.format(ns.L.MORE_HOVER, #ids - max)) or ""
     return table.concat(out, ", ") .. more
 end
+
+-- "1 quest" / "2 quests"
+local function count(n, one, many) return string.format(n == 1 and one or many, n) end
 
 local function distText(c)
     if c.dist then return string.format(ns.L.DIST_YD, math.floor(c.dist + 0.5)) end
@@ -67,32 +73,39 @@ function Views.check()
         v.message = string.format(L.CHECK_HEAD, check.label, #r.blocked, #r.skipped)
     end
     for _, b in ipairs(r.blocked) do
-        local tip = { ns.QuestSource.Name(b.questId), string.format(L.CHECK_STEP, b.step), L.CHECK_FIRST }
-        for _, id in ipairs(b.missing) do tip[#tip + 1] = "  " .. ns.QuestSource.Name(id) end
+        local tip = { label(b.questId), string.format(L.CHECK_STEP, b.step), L.CHECK_FIRST }
+        for _, id in ipairs(b.missing) do
+            tip[#tip + 1] = string.format("  [%d] %s", ns.QuestSource.QuestLevel(id) or 0, label(id))
+        end
+        tip[#tip + 1] = L.CLICK_CHAIN
         v.rows[#v.rows + 1] = {
-            text = col(RED, ns.QuestSource.Name(b.questId)) .. col(GREY, "  · " .. string.format(L.CHECK_STEP, b.step)),
-            info = string.format(L.CHECK_MISSING, #b.missing, names(b.missing)),
+            text = col(RED, label(b.questId)) .. col(GREY, "  · " .. string.format(L.CHECK_STEP, b.step)),
+            info = string.format(L.CHECK_MISSING, #b.missing, names(b.missing, 2)),
             tip = tip,
             onClick = function() ns.Diagram.Open(b.questId) end,
         }
     end
     for _, s in ipairs(r.skipped) do
         v.rows[#v.rows + 1] = {
-            text = col(ORANGE, ns.QuestSource.Name(s.questId)),
+            text = col(ORANGE, label(s.questId)),
             info = string.format(L.CHECK_SKIPPED, s.step),
-            tip = { ns.QuestSource.Name(s.questId), string.format(L.CHECK_SKIPPED, s.step) },
+            tip = { label(s.questId), string.format(L.CHECK_SKIPPED, s.step) },
             onClick = function() ns.Diagram.Open(s.questId) end,
         }
     end
     for _, n in ipairs(check.notPossible or {}) do
         v.rows[#v.rows + 1] = {
-            text = col(GREY, ns.QuestSource.Name(n.questId)),
+            text = col(GREY, label(n.questId)),
             info = L["WHY_" .. tostring(n.why)] or L.WHY_requirement,
         }
     end
-    local count = #(check.list or {})
-    if count > 0 then v.summary = string.format(L.CATCHUP_SUMMARY, count) end
-    v.buttons[1] = { label = L.CATCHUP, onClick = ns.StartCatchUp, enabled = count > 0, tip = L.CATCHUP_TIP }
+    local catchup = #(check.list or {})
+    if catchup > 0 then
+        local levels = check.minLevel and (check.minLevel == check.maxLevel and tostring(check.minLevel)
+            or (check.minLevel .. "–" .. check.maxLevel)) or "?"
+        v.summary = string.format(L.CATCHUP_SUMMARY, catchup, levels, ns.FormatNumber(check.xp or 0))
+    end
+    v.buttons[1] = { label = L.CATCHUP, onClick = ns.StartCatchUp, enabled = catchup > 0, tip = L.CATCHUP_TIP }
     if isLeader() then
         v.buttons[2] = { label = L.CATCHUP_GROUP, onClick = ns.Group.StartCatchUp,
                          enabled = #ns.Group.CatchUpUnion() > 0, tip = L.GROUP_START_CATCHUP_TIP }
@@ -113,9 +126,9 @@ function Views.QuestRow(id, data)
     local info = L["STATE_" .. state]
     if len > 1 then info = info .. "  ·  " .. string.format(L.CHAIN_POS, step, len) end
     return {
-        text = col(STATE_COLOR[state], string.format("[%d] %s", level, ns.QuestSource.Name(id))) .. col(GREY, "  #" .. id),
+        text = col(STATE_COLOR[state], string.format("[%d] %s", level, label(id))) .. col(GREY, "  #" .. id),
         info = info,
-        tip = { ns.QuestSource.Name(id), info, L.CLICK_CHAIN },
+        tip = { label(id), info, L.CLICK_CHAIN },
         onClick = function() ns.Diagram.Open(id) end,
     }
 end
@@ -129,7 +142,7 @@ function Views.search()
     local ids = ns.QuestSource.Search(text, 40)
     local data = ns.QuestData()
     for _, id in ipairs(ids) do v.rows[#v.rows + 1] = Views.QuestRow(id, data) end
-    v.message = #ids == 0 and L.SEARCH_NONE or string.format(L.SEARCH_COUNT, #ids)
+    v.message = #ids == 0 and L.SEARCH_NONE or count(#ids, L.SEARCH_COUNT_ONE, L.SEARCH_COUNT)
     return v
 end
 
@@ -143,14 +156,15 @@ end
 
 function Views.BagReason(r)
     local L = ns.L
-    if r.kind == "active" then return string.format(L.BAG_ACTIVE, ns.QuestSource.Name(r.quest))
+    if r.kind == "active" then return string.format(L.BAG_ACTIVE, label(r.quest))
     elseif r.kind == "guide" then
-        if r.quest then return string.format(L.BAG_GUIDE_QUEST, ns.QuestSource.Name(r.quest), tostring(r.where)) end
+        if r.quest then return string.format(L.BAG_GUIDE_QUEST, label(r.quest), tostring(r.where)) end
         return string.format(L.BAG_GUIDE, tostring(r.where))
-    elseif r.kind == "group" then return string.format(L.BAG_GROUP, table.concat(r.who, ", "), ns.QuestSource.Name(r.quest))
-    elseif r.kind == "starts" then return string.format(L.BAG_STARTS, ns.QuestSource.Name(r.quest))
-    elseif r.kind == "done" then return L.BAG_DONE end
-    return L.BAG_UNUSED
+    elseif r.kind == "group" then return string.format(L.BAG_GROUP, table.concat(r.who, ", "), label(r.quest))
+    elseif r.kind == "starts" then return string.format(L.BAG_STARTS, label(r.quest))
+    elseif r.kind == "done" then return L.BAG_DONE
+    elseif r.kind == "open" then return string.format(L.BAG_OPEN, label(r.quest)) end
+    return L.BAG_UNKNOWN
 end
 
 function Views.bags()
@@ -158,22 +172,35 @@ function Views.bags()
     local bags = ns.bags or ns.RunBagCheck()
     local v = { rows = {}, buttons = {} }
     if bags.message then v.message = bags.message; return v end
-    local safe = 0
+    local STATUS = {
+        keep = { ORANGE, L.BAG_KEEP }, starts = { BLUE, L.BAG_START },
+        optional = { "d8d8d8", L.BAG_OPTIONAL }, safe = { GREEN, L.BAG_SAFE },
+    }
+    local n = { keep = 0, starts = 0, optional = 0, safe = 0 }
     for _, b in ipairs(bags.list) do
-        local color = b.status == "keep" and ORANGE or (b.status == "starts" and BLUE or GREEN)
-        local label = b.status == "keep" and L.BAG_KEEP or (b.status == "starts" and L.BAG_START or L.BAG_SAFE)
-        if b.status == "safe" then safe = safe + 1 end
+        n[b.status] = n[b.status] + 1
+        local st = STATUS[b.status]
         local reasons = {}
         for i, r in ipairs(b.reasons) do reasons[i] = Views.BagReason(r) end
-        local tip = { itemName(b.itemId), label }
+        local tip = { itemName(b.itemId), st[2] }
         for _, r in ipairs(reasons) do tip[#tip + 1] = r end
+        if b.status == "optional" then tip[#tip + 1] = L.BAG_OPTIONAL_TIP end
         v.rows[#v.rows + 1] = {
-            text = col(color, label) .. "  " .. itemName(b.itemId) .. (b.count > 1 and (" x" .. b.count) or ""),
+            text = col(st[1], st[2]) .. "  " .. itemName(b.itemId) .. (b.count > 1 and (" x" .. b.count) or ""),
             info = reasons[1] or "",
             tip = tip,
         }
     end
-    v.message = #bags.list == 0 and L.BAG_NONE or string.format(L.BAG_HEAD, #bags.list, safe)
+    if #bags.list == 0 then
+        v.message = L.BAG_NONE
+    else
+        local parts = {}
+        if n.keep > 0 then parts[#parts + 1] = string.format(L.BAG_N_KEEP, n.keep) end
+        if n.starts > 0 then parts[#parts + 1] = count(n.starts, L.BAG_N_STARTS_ONE, L.BAG_N_STARTS) end
+        if n.optional > 0 then parts[#parts + 1] = string.format(L.BAG_N_OPTIONAL, n.optional) end
+        if n.safe > 0 then parts[#parts + 1] = count(n.safe, L.BAG_N_SAFE_ONE, L.BAG_N_SAFE) end
+        v.message = count(#bags.list, L.BAG_HEAD_ONE, L.BAG_HEAD) .. " " .. table.concat(parts, ", ")
+    end
     v.buttons[1] = { label = L.REFRESH, enabled = true, onClick = function() ns.RunBagCheck(); ns.UI.Render() end }
     return v
 end
@@ -216,12 +243,12 @@ function Views.chains()
     for _, c in ipairs(chains) do
         local color = c.done == c.size and GREEN or (c.done > 0 and BLUE or "ffffff")
         v.rows[#v.rows + 1] = {
-            text = col(color, string.format("[%d] %s", ns.QuestSource.QuestLevel(c.first) or 0, ns.QuestSource.Name(c.first))),
+            text = col(color, string.format("[%d] %s", ns.QuestSource.QuestLevel(c.first) or 0, label(c.first))),
             info = string.format(L.CHAIN_INFO, c.size, c.done),
-            tip = { ns.QuestSource.Name(c.first), string.format(L.CHAIN_INFO, c.size, c.done), L.CLICK_CHAIN },
+            tip = { label(c.first), string.format(L.CHAIN_INFO, c.size, c.done), L.CLICK_CHAIN },
             onClick = function() ns.Diagram.Open(c.first) end,
         }
     end
-    v.message = #chains == 0 and L.CHAINS_NONE or string.format(L.CHAINS_HEAD, #chains)
+    v.message = #chains == 0 and L.CHAINS_NONE or count(#chains, L.CHAINS_HEAD_ONE, L.CHAINS_HEAD)
     return v
 end
