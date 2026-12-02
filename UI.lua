@@ -50,6 +50,26 @@ function UI.Create()
     f.status = T.Text(f, "", 12, C.muted)
     f.status:SetWidth(WIDTH - 2 * PAD)
 
+    -- nothing to list: logo, message and a hint in the middle
+    local empty = CreateFrame("Frame", nil, f)
+    empty:SetSize(WIDTH - 4 * PAD, 170)
+    empty:SetPoint("CENTER", 0, -10)
+    empty.logo = empty:CreateTexture(nil, "ARTWORK")
+    empty.logo:SetSize(48, 48)
+    empty.logo:SetPoint("TOP", 0, 0)
+    empty.logo:SetTexture(T.LOGO)
+    empty.logo:SetAlpha(0.55)
+    empty.title = T.Text(empty, "", 15)
+    empty.title:SetPoint("TOP", empty.logo, "BOTTOM", 0, -12)
+    empty.title:SetWidth(WIDTH - 4 * PAD)
+    empty.title:SetJustifyH("CENTER")
+    empty.hint = T.Text(empty, "", 12, C.muted)
+    empty.hint:SetPoint("TOP", empty.title, "BOTTOM", 0, -8)
+    empty.hint:SetWidth(WIDTH - 6 * PAD)
+    empty.hint:SetJustifyH("CENTER")
+    empty:Hide()
+    f.empty = empty
+
     -- list: rows light up on hover
     f.rows = {}
     for i = 1, ROWS do
@@ -129,9 +149,21 @@ function UI.Render()
     else
         f.box:Hide()
     end
-    f.status:ClearAllPoints()
-    f.status:SetPoint("TOPLEFT", PAD, y)
-    f.status:SetText(model.message or "")
+    local rowsShown = model.rows and #model.rows > 0
+    if rowsShown or model.search then
+        f.empty:Hide()
+        f.status:ClearAllPoints()
+        f.status:SetPoint("TOPLEFT", PAD, y)
+        f.status:SetText(model.message or "")
+        f.status:Show()
+    else
+        -- empty: the message big in the middle, with a hint what to do
+        f.status:Hide()
+        local first, rest = tostring(model.message or ""):match("^([^\n]*)\n?(.*)$")
+        f.empty.title:SetText(first or "")
+        f.empty.hint:SetText((rest ~= "" and rest) or model.hint or "")
+        f.empty:Show()
+    end
     y = y - 34
 
     local rows = model.rows or {}

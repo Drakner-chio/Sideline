@@ -24,6 +24,7 @@ local function newFrame()
             end
         end
         if k == "GetText" then return function(self) return self.text end end
+        if k == "SetFont" then return function(self, font, size, flags) self.lastFont, self.lastFlags = font, flags; return true end end
         if k == "SetShown" then return function(self, on) self.shown = on and true or false end end
         if k == "GetPoint" then return function() return "CENTER", nil, "CENTER", 0, 0 end end
         if k == "SetText" then return function(self, s) self.text = s end end

@@ -826,5 +826,26 @@ test("minimap button, clicks, compartment, settings page", function()
     eq(registered.opened, 7)
 end)
 
+test("empty tab: message and hint in the middle", function()
+    local ns = boot()
+    ns.Refresh(true)
+    local f = ns.UI.frame
+    eq(f.empty.shown, true)
+    eq(f.empty.title.text, ns.L.NO_RXP)
+    eq(f.empty.hint.text, ns.L.HINT_NO_RXP)
+    eq(f.status.shown, false)
+end)
+
+test("light accent: dark text without outline on the open tab", function()
+    local fontsSet = {}
+    local ns = boot({ EllesmereUI = { ELLESMERE_GREEN = { r = 1, g = 0.82, b = 0.65 } } })
+    ns.Refresh(true)
+    local tab = ns.UI.frame.tabs[1]
+    eq(tab.primary, true)
+    local flags = tab.label.lastFlags
+    eq(flags, "", "no outline")
+    eq(ns.UI.frame.tabs[2].label.lastFlags, "OUTLINE", "others keep EUI's outline")
+end)
+
 print(string.format("%d passed, %d failed", passed, failures))
 return failures

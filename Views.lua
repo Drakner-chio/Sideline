@@ -29,9 +29,22 @@ end
 local function isLeader() return ns.Group and ns.Group.IsLeader() end
 
 ---------------------------------------------------------------------------
+-- what to do when a tab has nothing to show
+local function hintFor(message)
+    local L = ns.L
+    if message == L.NO_GUIDE then return L.HINT_NO_GUIDE end
+    if message == L.NO_RXP then return L.HINT_NO_RXP end
+    if message == L.NO_QUESTIEDB or message == L.OLD_QUESTIEDB then return L.HINT_QUESTIEDB end
+    if message == L.INDEXING then return L.HINT_INDEXING end
+    if message == L.IN_SIDELINE then return L.HINT_IN_SIDELINE end
+    return nil
+end
+Views.HintFor = hintFor
+
 function Views.gaps()
     local L, st = ns.L, ns.state or {}
     local v = { message = st.message or "", rows = {}, buttons = {} }
+    v.hint = hintFor(st.message) or (st.gap == nil and L.HINT_NO_GAP or nil)
     for _, c in ipairs(st.picks or {}) do
         v.rows[#v.rows + 1] = {
             text = string.format(L.ROW, c.level or 0, c.name),
@@ -64,6 +77,7 @@ function Views.check()
     local v = { rows = {}, buttons = {} }
     if not check.result then
         v.message = check.message or L.NO_GUIDE
+        v.hint = hintFor(v.message)
         return v
     end
     local r = check.result
@@ -171,7 +185,7 @@ function Views.bags()
     local L = ns.L
     local bags = ns.bags or ns.RunBagCheck()
     local v = { rows = {}, buttons = {} }
-    if bags.message then v.message = bags.message; return v end
+    if bags.message then v.message = bags.message; v.hint = hintFor(bags.message); return v end
     local STATUS = {
         keep = { ORANGE, L.BAG_KEEP }, starts = { BLUE, L.BAG_START },
         optional = { "d8d8d8", L.BAG_OPTIONAL }, safe = { GREEN, L.BAG_SAFE },
@@ -233,7 +247,7 @@ end
 function Views.chains()
     local L = ns.L
     local v = { rows = {}, buttons = {} }
-    if not ns.QuestSource.IndexReady() then v.message = L.INDEXING; return v end
+    if not ns.QuestSource.IndexReady() then v.message = L.INDEXING; v.hint = L.HINT_INDEXING; return v end
     local player = ns.Geo.Player()
     local area = player and ns.QuestSource.AreaFor(player.map)
     if not area then v.message = L.NO_POSITION; return v end

@@ -100,7 +100,7 @@ local function EUIStyle(E)
     return {
         kind = "eui", font = font, flags = "OUTLINE", shadow = true,
         win = { 0, 0, 0, math.max(0.82, (db.rxpFlCardA or 65) / 100) },
-        edge = { db.rxpFlBorderR or 1, db.rxpFlBorderG or 1, db.rxpFlBorderB or 1, math.max(0.12, db.rxpFlBorderA or 0.07) },
+        edge = { db.rxpFlBorderR or 1, db.rxpFlBorderG or 1, db.rxpFlBorderB or 1, math.max(0.16, db.rxpFlBorderA or 0.07) },
         accent = RGBA(E.ELLESMERE_GREEN) or { 0.05, 0.82, 0.62, 1 },
         label = { db.rxpFlStepColR or 0.91, db.rxpFlStepColG or 0.64, db.rxpFlStepColB or 0.24, 1 },
     }
@@ -212,6 +212,7 @@ local function FlatButton(parent, text, width, height)
     b.bg = Fill(b, "btn")
     Border(b, "btnEdge")
     local fs = Text(b, "", 12)
+    fs.size = 12
     fs:SetPoint("CENTER")
     fs:SetJustifyH("CENTER")
     b:SetFontString(fs)
@@ -224,8 +225,17 @@ local function FlatButton(parent, text, width, height)
             self.bg:SetColorTexture(ac[1], ac[2], ac[3], 1)
             self:SetEdgeColor(ac)
             local lum = 0.299 * ac[1] + 0.587 * ac[2] + 0.114 * ac[3]
-            if lum > 0.55 then fs:SetTextColor(C.dark[1], C.dark[2], C.dark[3]) else fs:SetTextColor(1, 1, 1) end
+            local st = T.style or OWN
+            if lum > 0.55 then
+                -- dark text on a light accent: an outline would smear it
+                SetFont(fs, fs.size or 12, { font = st.font, flags = "" })
+                fs:SetTextColor(C.dark[1], C.dark[2], C.dark[3])
+            else
+                SetFont(fs, fs.size or 12, st)
+                fs:SetTextColor(1, 1, 1)
+            end
         else
+            SetFont(fs, fs.size or 12, T.style or OWN)
             self.bg:SetColorTexture(rgba(hi and C.btnHi or C.btn))
             self:SetEdgeColor(hi and C.accentDim or C.btnEdge)
             local tc = self.enabled == false and C.faint or C.text
