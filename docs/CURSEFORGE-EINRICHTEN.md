@@ -35,13 +35,7 @@ Die Banner sind Illustrationen im Sideline-Look (Quelle: `docs/banner-source/`),
 
 ## 3. Projekt-ID ins Addon
 
-Nach dem Anlegen steht rechts auf der Projektseite die **Project ID**. Die kommt in `Sideline.toc` unter `## X-License: MIT`:
-
-```
-## X-Curse-Project-ID: <ID>
-```
-
-Ohne diese Zeile baut der Release-Workflow zwar das Paket und das GitHub-Release, lädt aber nichts zu CurseForge hoch.
+Erledigt: `## X-Curse-Project-ID: 1846843` steht in `Sideline.toc`. Damit lädt der Release-Workflow zu CurseForge hoch.
 
 ## 4. Upload-Schlüssel
 
