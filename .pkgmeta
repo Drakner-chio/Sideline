@@ -1,7 +1,13 @@
 package-as: Sideline
 
+# CurseForge relations (project slugs)
 required-dependencies:
   - questiedb
+  - restedxp-guide
+
+optional-dependencies:
+  - syncline
+  - tomtom
 
 ignore:
   - tests
