@@ -1,0 +1,8 @@
+package-as: Sideline
+
+required-dependencies:
+  - questiedb
+
+ignore:
+  - tests
+  - tools

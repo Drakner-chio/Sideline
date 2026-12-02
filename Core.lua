@@ -1,0 +1,93 @@
+local ADDON, ns = ...
+
+ns.name = ADDON
+ns.version = "0.2.0"
+
+-- Secret values: game queries may return protected values. Never compare or
+-- do arithmetic on them directly; only plain values pass these helpers.
+local issecretvalue = _G.issecretvalue
+
+function ns.Plain(value)
+    if value == nil then return nil end
+    if issecretvalue then
+        local ok, secret = pcall(issecretvalue, value)
+        if not ok or secret then return nil end
+    end
+    return value
+end
+
+function ns.Num(value)
+    value = ns.Plain(value)
+    if type(value) == "number" then return value end
+    return nil
+end
+
+-- Only a plain `true` counts as yes.
+function ns.IsTrue(value)
+    return ns.Plain(value) == true
+end
+
+local function passResults(ok, ...)
+    if ok then return ... end
+    return nil
+end
+
+-- Calls fn safely; returns nothing on error.
+function ns.Call(fn, ...)
+    if type(fn) ~= "function" then return nil end
+    return passResults(pcall(fn, ...))
+end
+
+-- Same for methods: ns.CallMethod(obj, "Name", ...)
+function ns.CallMethod(obj, method, ...)
+    if type(obj) ~= "table" then return nil end
+    local fn = obj[method]
+    if type(fn) ~= "function" then return nil end
+    return passResults(pcall(fn, obj, ...))
+end
+
+function ns.FormatNumber(n)
+    n = math.floor((n or 0) + 0.5)
+    local s = tostring(n)
+    local sep = ns.L and ns.L.THOUSANDS or ","
+    local out = s:reverse():gsub("(%d%d%d)", "%1" .. sep):reverse()
+    if out:sub(1, 1) == sep then out = out:sub(2) end
+    return out
+end
+
+function ns.Print(msg)
+    local frame = _G.DEFAULT_CHAT_FRAME
+    if frame and frame.AddMessage then
+        frame:AddMessage("|cff4fc3f7Sideline|r: " .. tostring(msg))
+    end
+end
+
+ns.defaults = {
+    autoOpen = true,
+    maxQuests = 5,
+    maxDistance = 700,       -- yards from the player to a quest giver
+    speed = 7,               -- yards per second (running)
+    overheadMinutes = 3,     -- rough time to do a quest besides walking
+    unknownTravelSeconds = 240,
+    upcomingSteps = 4,       -- steps ahead checked for too-high quests
+    maxLevelAbove = 2,       -- suggest quests at most this many levels above you
+    indexBudget = 250,       -- quests indexed per frame
+}
+
+function ns.InitDB()
+    -- Our own SavedVariables only.
+    SidelineDB = type(SidelineDB) == "table" and SidelineDB or {}
+    SidelineCharDB = type(SidelineCharDB) == "table" and SidelineCharDB or {}
+    ns.db = SidelineDB
+    ns.char = SidelineCharDB
+    for k, v in pairs(ns.defaults) do
+        if ns.db[k] == nil then ns.db[k] = v end
+    end
+    ns.db.xpMax = type(ns.db.xpMax) == "table" and ns.db.xpMax or {}
+    ns.char.guideVersion = ns.char.guideVersion or 0
+end
+
+function ns.Opt(key)
+    if ns.db and ns.db[key] ~= nil then return ns.db[key] end
+    return ns.defaults[key]
+end

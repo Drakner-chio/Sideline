@@ -1,0 +1,24 @@
+## Interface: 16001
+## Title: Sideline
+## Notes: Fills RestedXP guide gaps (grind steps, under-levelled steps) with nearby side quests.
+## Notes-deDE: Füllt Lücken in RestedXP-Guides (Grind-Schritte, zu niedrige Stufe) mit Nebenquests in der Nähe.
+## Author: Drakner
+## Version: 0.2.0
+## Dependencies: QuestieDB
+## OptionalDeps: RXPGuides
+## SavedVariables: SidelineDB
+## SavedVariablesPerCharacter: SidelineCharDB
+## IconTexture: Interface\Icons\INV_Misc_Map_01
+
+Locales.lua
+Core.lua
+XPMath.lua
+Availability.lua
+Geo.lua
+Gap.lua
+Planner.lua
+GuideBuilder.lua
+RXPAdapter.lua
+QuestSource.lua
+UI.lua
+Main.lua
