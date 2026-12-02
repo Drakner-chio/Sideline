@@ -1,11 +1,11 @@
 ## Interface: 16001
 ## Title: Sideline
-## Notes: Fills RestedXP guide gaps (grind steps, under-levelled steps) with nearby side quests.
-## Notes-deDE: Füllt Lücken in RestedXP-Guides (Grind-Schritte, zu niedrige Stufe) mit Nebenquests in der Nähe.
+## Notes: Fills RestedXP guide gaps with side quests, catches up skipped quest chains, checks your bags. Group play through Syncline.
+## Notes-deDE: Füllt Lücken in RestedXP-Guides mit Nebenquests, holt übersprungene Questketten nach, prüft die Taschen. Gruppe über Syncline.
 ## Author: Drakner
-## Version: 0.2.0
+## Version: 0.3.0
 ## Dependencies: QuestieDB
-## OptionalDeps: RXPGuides
+## OptionalDeps: RXPGuides, Syncline, TomTom
 ## SavedVariables: SidelineDB
 ## SavedVariablesPerCharacter: SidelineCharDB
 ## IconTexture: Interface\Icons\INV_Misc_Map_01
@@ -17,8 +17,14 @@ Availability.lua
 Geo.lua
 Gap.lua
 Planner.lua
+Chains.lua
+GuideCheck.lua
+Bags.lua
 GuideBuilder.lua
 RXPAdapter.lua
 QuestSource.lua
+Views.lua
 UI.lua
+Diagram.lua
+Group.lua
 Main.lua

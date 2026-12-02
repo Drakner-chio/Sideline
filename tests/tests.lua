@@ -35,7 +35,7 @@ local function maxFor(l) return ({ [3] = 1400, [4] = 2100, [5] = 2800, [6] = 360
 -- ---------------------------------------------------------------------------
 test("only own globals are written (taint)", function()
     local ns, env, writes = boot()
-    local allowed = { SidelineDB = true, SidelineCharDB = true, SLASH_SIDELINE1 = true }
+    local allowed = { SidelineDB = true, SidelineCharDB = true, SLASH_SIDELINE1 = true, SLASH_SIDELINE2 = true }
     for _, name in ipairs(writes) do
         if not allowed[name] then error("wrote global " .. name) end
     end
@@ -129,7 +129,7 @@ test("guide text", function()
     has(text, "#group Sideline\n")
     has(text, "#next RestedXP Forever Guide (H)\\6-12 Mulgore\n")
     has(text, ".goto 1412,46.05,75.30\n    .accept 11 >>Nimm Wolf > [Pelze] an")
-    has(text, ">>Erledige Wolf > [Pelze]\n    .isQuestComplete 11")
+    has(text, ">>Erledige Wolf > [Pelze]\n    .isQuestNotComplete 11")
     has(text, ".goto 1412,47.00,76.00\n    .turnin 11")
     has(text, ".turnin 12 >>Gib Brief ab")
 end)
@@ -205,7 +205,8 @@ end)
 
 -- ---------------------------------------------------------------------------
 -- Integration with fake RestedXP and LibQuestieDB
-local function fakeWorld()
+local function fakeWorld(cfg)
+    cfg = cfg or {}
     local registered, loaded
     local guide = {
         group = "RestedXP Forever Guide (H)", name = "6-12 Mulgore",
@@ -231,6 +232,7 @@ local function fakeWorld()
     end
     local quests = {
         [100] = q(5, 1),                          -- in the guide
+        [101] = q(6, 1),
         [200] = q(5, 2, { name = "Near" }),
         [201] = q(6, 3, { name = "Far" }),
         [202] = q(5, 2, { specialFlags = 1 }),    -- repeatable
@@ -238,6 +240,9 @@ local function fakeWorld()
         [204] = q(5, 2, { requiredRaces = 1 }),   -- other race
         [205] = q(5, 5, { startedBy = { nil, nil, { 999 } } }), -- item start
     }
+    for id, extra in pairs(cfg.quests or {}) do quests[id] = q(extra.level or 5, extra.npc or 2, extra) end
+    if cfg.steps then guide.steps = cfg.steps end
+    local done, active = cfg.done or {}, cfg.active or {}
     local npcs = {
         [1] = { [215] = { { 50, 50 } } },
         [2] = { [215] = { { 51, 50 } } },
@@ -256,15 +261,23 @@ local function fakeWorld()
     for _, key in ipairs({ "startedBy", "finishedBy", "name", "questLevel" }) do
         Quest[key] = function(id) return quests[id] and quests[id][key] end
     end
+    Quest.Exists = function(id) return quests[id] ~= nil end
+    local items = cfg.items or {}
     local lib = {
         Quest = Quest,
         Npc = { spawns = function(id) return npcs[id] end },
         Object = { spawns = function() return nil end },
+        Item = {
+            relatedQuests = function(id) return items[id] and items[id].related end,
+            startQuest = function(id) return items[id] and items[id].start or 0 end,
+            class = function(id) return items[id] and items[id].class or 0 end,
+        },
         RequireContract = function(v) return v <= 5, "too old" end,
         Enum = { raceMaskById = { [2] = 2 }, classKeys = { WARRIOR = 1 } },
         Support = { Get = function(name)
             if name == "ZoneDB" then
-                return { private = { areaIdToUiMapId = "return {[215] = 1412}", areaIdToUiMapIdOverride = "return {}" } }
+                return { private = { areaIdToUiMapId = "return {[215] = 1412}", areaIdToUiMapIdOverride = "return {}",
+                    uiMapIdToAreaId = "return {[1412] = 215}" } }
             elseif name == "QuestXP" then
                 return { db = { [100] = { 5, 300 }, [200] = { 5, 450 }, [201] = { 6, 2000 }, [202] = { 5, 300 },
                     [203] = { 5, 900 }, [204] = { 5, 900 }, [205] = { 5, 900 } } }
@@ -287,12 +300,23 @@ local function fakeWorld()
             GetWorldPosFromMapPos = function(map, pos) return 1, vec((pos.x - 0.5) * 1000, (pos.y - 0.5) * 1000) end,
         },
         C_QuestLog = {
-            IsQuestFlaggedCompleted = function() return false end,
-            GetLogIndexForQuestID = function() return nil end,
+            IsQuestFlaggedCompleted = function(id) return done[id] == true end,
+            GetLogIndexForQuestID = function(id) return active[id] and 1 or nil end,
             GetTitleForQuestID = function() return nil end,
+            GetNumQuestLogEntries = function() local n = 0 for _ in pairs(active) do n = n + 1 end return n end,
+            GetInfo = function(i)
+                local ids = {} for id in pairs(active) do ids[#ids + 1] = id end table.sort(ids)
+                return ids[i] and { questID = ids[i], isHeader = false }
+            end,
         },
+        C_Container = {
+            GetContainerNumSlots = function(bag) return bag == 0 and #(cfg.bag or {}) or 0 end,
+            GetContainerItemInfo = function(bag, slot) local it = (cfg.bag or {})[slot]; return it and { itemID = it[1], stackCount = it[2] } end,
+        },
+        C_Item = { GetItemNameByID = function(id) return "Item" .. id end },
     }
-    return extra, function() return registered, loaded end
+    for k, v in pairs(cfg.globals or {}) do extra[k] = v end
+    return extra, function() return registered, loaded end, { quests = quests, done = done, active = active, guide = guide }
 end
 
 test("integration: grind gap -> picks -> mini guide", function()
@@ -312,7 +336,7 @@ test("integration: grind gap -> picks -> mini guide", function()
     ns.StartPlan()
     local text, loaded = result()
     has(text, ".accept 201")
-    has(text, ".isQuestComplete 201")
+    has(text, ".isQuestNotComplete 201")
     has(text, ".goto 1412,90.00,90.00")
     has(text, "#next RestedXP Forever Guide (H)\\6-12 Mulgore")
     eq(loaded.group, "Sideline")
@@ -355,6 +379,278 @@ test("missing RestedXP / QuestieDB / old QuestieDB are reported, not errors", fu
     ns = boot(extra)
     ns.Refresh(true)
     eq(ns.state.message, ns.L.OLD_QUESTIEDB)
+end)
+
+
+-- ---------------------------------------------------------------------------
+-- Chains, guide check, catch-up, bags, search, diagram, group
+local function chainData(pre, ok)
+    return {
+        pre = function(id) local p = pre[id] or {} return p.single, p.group end,
+        succ = function(id)
+            local out = {}
+            for q, p in pairs(pre) do
+                for _, x in ipairs(p.single or {}) do if x == id then out[#out + 1] = q end end
+                for _, x in ipairs(p.group or {}) do if x == id then out[#out + 1] = q end end
+            end
+            table.sort(out)
+            return out
+        end,
+        ok = function(id) return ok[id] == true end,
+        done = function(id) return ok[id] == true end,
+        active = function() return false end,
+    }
+end
+
+test("missing prerequisites in a working order", function()
+    local ns = boot()
+    -- 4 needs 3 and 2 (group); 3 needs 1; 2 needs one of 5 (deep) or 6 (done)
+    local pre = { [4] = { group = { 3, 2 } }, [3] = { single = { 1 } }, [2] = { single = { 5, 7 } },
+                  [5] = { single = { 8 } }, [7] = {} }
+    local m, sound = ns.Chains.Missing(4, chainData(pre, {}))
+    eq(sound, true)
+    eq(table.concat(m, ","), "1,3,7,2")   -- 7 is cheaper than 5 (needs 8)
+    m = ns.Chains.Missing(4, chainData(pre, { [1] = true, [5] = true }))
+    eq(table.concat(m, ","), "3,2")
+    eq(#ns.Chains.Missing(1, chainData(pre, {})), 0)
+    -- a loop does not hang
+    local _, ok = ns.Chains.Missing(10, chainData({ [10] = { single = { 11 } }, [11] = { single = { 10 } } }, {}))
+    eq(ok, false)
+end)
+
+test("chain component, position and state", function()
+    local ns = boot()
+    local pre = { [2] = { single = { 1 } }, [3] = { single = { 2 } }, [4] = { single = { 2 } } }
+    local data = chainData(pre, { [1] = true })
+    local depth = ns.Chains.Component(3, data)
+    eq(depth[1], 1); eq(depth[2], 2); eq(depth[3], 3); eq(depth[4], 3)
+    local step, len = ns.Chains.Position(2, data)
+    eq(step, 2); eq(len, 3)
+    eq(ns.Chains.State(1, data, data.done, data.active), "done")
+    eq(ns.Chains.State(2, data, data.done, data.active), "open")
+    eq(ns.Chains.State(3, data, data.done, data.active), "locked")
+end)
+
+test("guide check: blocked ahead, skipped behind", function()
+    local ns = boot()
+    local pre = { [20] = { single = { 10 } }, [21] = { single = { 11 } }, [22] = { single = { 12 } } }
+    local data = chainData(pre, {})
+    data.done = function() return false end
+    local steps = {
+        { accepts = { 12 } },                       -- 1: passed, 12 never picked up
+        { accepts = { 30 } },                       -- 2: passed, 30 not used later -> ignored
+        { accepts = { 11 } },                       -- 3: active step
+        { turnins = { 11 }, accepts = { 21 } },     -- 21 fine: 11 turned in before
+        { accepts = { 20 } },                       -- 20 blocked: 10 missing
+        { turnins = { 12 } },                       -- 12 still needed
+    }
+    local r = ns.GuideCheck.Run(steps, 3, data)
+    eq(#r.blocked, 1); eq(r.blocked[1].questId, 20); eq(r.blocked[1].step, 5); eq(r.blocked[1].missing[1], 10)
+    eq(#r.skipped, 1); eq(r.skipped[1].questId, 12)
+    eq(table.concat(ns.GuideCheck.CatchUpList(r), ","), "10,12")
+end)
+
+test("bag check", function()
+    local ns = boot()
+    local items = { [1] = { related = { 50 } }, [2] = { related = { 51 } }, [3] = { related = { 52 } },
+                    [4] = { start = 53 }, [5] = { related = { 54 } }, [6] = { related = { 55 } } }
+    local list = ns.Bags.Classify({
+        { itemId = 1, count = 1 }, { itemId = 2, count = 3 }, { itemId = 3, count = 1 }, { itemId = 4, count = 1 },
+        { itemId = 5, count = 1 }, { itemId = 6, count = 1 }, { itemId = 99, count = 1 },
+    }, {
+        item = function(id) return items[id] end,
+        done = function(q) return q == 51 end,
+        active = function(q) return q == 50 end,
+        upcoming = { [52] = "12-17 Barrens" },
+        guideItems = {},
+        groupWants = function(q) if q == 55 then return { "Bob" } end end,
+    })
+    local by = {}
+    for _, b in ipairs(list) do by[b.itemId] = b end
+    eq(by[99], nil, "no quest item")
+    eq(by[1].status, "keep"); eq(by[1].reasons[1].kind, "active")
+    eq(by[2].status, "safe"); eq(by[2].reasons[1].kind, "done")
+    eq(by[3].status, "keep"); eq(by[3].reasons[1].where, "12-17 Barrens")
+    eq(by[4].status, "starts")
+    eq(by[5].status, "safe"); eq(by[5].reasons[1].kind, "unused")
+    eq(by[6].status, "keep"); eq(by[6].reasons[1].kind, "group")
+    eq(list[1].status, "keep", "keep first")
+end)
+
+test("catch-up guide text goes quest by quest", function()
+    local ns = boot()
+    local text = ns.GuideBuilder.Build({
+        { questId = 10, name = "Erste", starter = { map = 1412, x = 10, y = 10 } },
+        { questId = 11, name = "Zweite" },
+    }, { group = "G", name = "N" }, 2, ns.L, { sequential = true })
+    local a10, c10, t10 = text:find(".accept 10", 1, true), text:find(".isQuestNotComplete 10", 1, true), text:find(".turnin 10", 1, true)
+    local a11 = text:find(".accept 11", 1, true)
+    if not (a10 < c10 and c10 < t10 and t10 < a11) then error("order:\n" .. text) end
+    has(text, "Nimm Zweite an (startet über einen Gegenstand")
+end)
+
+test("eligible ignores prerequisites but not race/class", function()
+    local ns = boot()
+    local p = { raceMask = 2, classMask = 1 }
+    eq(ns.Availability.Eligible({ questLevel = 5, preQuestSingle = { 9 } }, p), true)
+    eq(select(2, ns.Availability.Eligible({ questLevel = 5, requiredRaces = 4 }, p)), "race")
+    eq(select(2, ns.Availability.Eligible({ questLevel = 5, specialFlags = 1 }, p)), "special")
+end)
+
+local function chainWorld(cfg)
+    cfg = cfg or {}
+    cfg.quests = cfg.quests or {
+        [300] = { name = "Kette 1", npc = 2, level = 4, zoneOrSort = 215 },
+        [301] = { name = "Kette 2", npc = 2, level = 5, preQuestSingle = { 300 }, zoneOrSort = 215 },
+        [302] = { name = "Kette 3", npc = 3, level = 6, preQuestSingle = { 301 }, zoneOrSort = 215 },
+    }
+    cfg.steps = cfg.steps or {
+        { elements = { { tag = "accept", questId = 100 } } },
+        { elements = { { tag = "xp", level = 6, xp = 0 } } },
+        { elements = { { tag = "accept", questId = 302 } } },
+        { elements = { { tag = "turnin", questId = 302 } } },
+    }
+    return fakeWorld(cfg)
+end
+
+test("integration: guide check and catch-up guide", function()
+    local extra, result = chainWorld()
+    STUB.level, STUB.xp = 6, 100
+    local ns = boot(extra)
+    ns.Refresh(true)
+    STUB.level, STUB.xp = 5, 1000
+    local c = ns.check
+    eq(c.label, "6-12 Mulgore")
+    eq(#c.result.blocked, 1)
+    eq(c.result.blocked[1].questId, 302)
+    eq(table.concat(c.list, ","), "300,301")
+    has(STUB.lastPrint or "", "Guide-Check")
+    ns.StartCatchUp()
+    local text = result()
+    has(text, ".accept 300")
+    if text:find(".accept 301", 1, true) < text:find(".turnin 300", 1, true) then error("301 before 300 is done:\n" .. text) end
+    has(text, "#next RestedXP Forever Guide (H)\\6-12 Mulgore")
+end)
+
+test("every tab renders", function()
+    local extra = chainWorld({ bag = { { 700, 2 } }, items = { [700] = { related = { 301 } } }, active = { [301] = true } })
+    local ns = boot(extra)
+    ns.Refresh(true)
+    for _, tab in ipairs(ns.UI.TABS) do
+        ns.UI.Show(tab)
+        local m = ns.UI.lastModel
+        if type(m) ~= "table" or not m.rows then error("no model for " .. tab) end
+    end
+    ns.UI.Show("bags")
+    eq(#ns.UI.lastModel.rows, 1)
+    has(ns.UI.lastModel.rows[1].text, "Behalten")
+    ns.UI.Show("chains")
+    eq(#ns.UI.lastModel.rows >= 1, true, "a chain in Mulgore")
+    ns.UI.SetSearch("kette")
+    eq(#ns.UI.lastModel.rows, 3)
+    ns.UI.SetSearch("301")
+    eq(#ns.UI.lastModel.rows, 1)
+    has(ns.UI.lastModel.rows[1].info, "Schritt 2 von 3")
+end)
+
+test("diagram layout and pin", function()
+    local pinned
+    local extra = chainWorld({ done = { [300] = true }, globals = {
+        UiMapPoint = { CreateFromCoordinates = function(map, x, y) return { map = map, x = x, y = y } end },
+        TomTom = { AddWaypoint = function(self, map, x, y, o) pinned = { map, x, y, o.title } end },
+    } })
+    local ns = boot(extra)
+    ns.Refresh()
+    ns.Diagram.Open(302)
+    local lay = ns.Diagram.layout
+    eq(#lay.nodes, 3); eq(lay.cols, 3); eq(#lay.edges, 2)
+    local states = {}
+    for _, n in ipairs(lay.nodes) do states[n.id] = n.state end
+    eq(states[300], "done"); eq(states[301], "open"); eq(states[302], "locked")
+    eq(ns.Diagram.Pin(301), true)
+    eq(pinned[1], 1412); eq(pinned[4], "Kette 2")
+end)
+
+-- a fake Syncline: records what Sideline registers and sends
+local function fakeSyncline(isLeader, members)
+    local s = { sent = {}, changed = 0 }
+    s.api = {
+        VERSION = 1,
+        Register = function(name, def) s.name, s.def = name, def; return true end,
+        Send = function(name, payload, slot) s.sent[#s.sent + 1] = { slot = slot, payload = payload }; return true end,
+        InGroup = function() return true end,
+        IsLeader = function() return isLeader end,
+        Members = function() return members end,
+        MaxPayload = function() return 220 end,
+        Changed = function() s.changed = s.changed + 1 end,
+    }
+    function s.last(slot)
+        for i = #s.sent, 1, -1 do if s.sent[i].slot == slot then return s.sent[i].payload end end
+    end
+    return s
+end
+
+test("group: status out, peers in, card rows", function()
+    local sl = fakeSyncline(true, { { name = "Me", me = true, lead = true }, { name = "Bob-Realm" } })
+    local extra = fakeWorld({ globals = { SynclineAPI = sl.api } })
+    STUB.level, STUB.xp, STUB.xpMax = 5, 1000, 2800
+    local ns = boot(extra)
+    eq(sl.name, "Sideline")
+    ns.Refresh()
+    has(sl.last("s"), "s^1^grind^1800^6")
+    has(sl.last("n"), "n^1^")
+    sl.def.onMessage("Bob-Realm", "s^1^underlevel^2400^7^2^1")
+    sl.def.onMessage("Bob-Realm", "n^1^200,201")
+    sl.def.onMessage("Bob-Realm", "c^1^300,301")
+    sl.def.onMessage("Bob-Realm", "w^1^301")
+    sl.def.onMessage("Bob-Realm", "x^9^nonsense")
+    eq(ns.Group.Peers().Bob.missing, 2400)
+    eq(ns.Group.Missing(), 2400, "largest gap")
+    eq(ns.Group.Wants(301)[1], "Bob")
+    local rows = sl.def.rows({ isLeader = true, members = { { name = "Me", me = true }, { name = "Bob-Realm" } } })
+    local texts = {}
+    for _, r in ipairs(rows) do texts[#texts + 1] = r.text end
+    local all = table.concat(texts, "\n")
+    has(all, "Bob: 2.400 EP Lücke · 3 Quests nachzuholen")
+    has(all, "Lücke für alle füllen")
+    has(all, "Nachholen für alle")
+    eq(#sl.def.dock({}) >= 1, true)
+end)
+
+test("group: leader plan reaches the member", function()
+    -- leader
+    local sl = fakeSyncline(true, { { name = "Me", me = true, lead = true }, { name = "Bob" } })
+    local extra, result = fakeWorld({ globals = { SynclineAPI = sl.api } })
+    STUB.level, STUB.xp, STUB.xpMax = 5, 1000, 2800
+    local ns = boot(extra)
+    ns.Refresh()
+    sl.def.onMessage("Bob", "n^1^200")          -- Bob only has 200 nearby
+    ns.Group.StartFillers()
+    local plan = sl.last("p")
+    eq(plan, "p^1^f^200", "only the common quest")
+    has(result(), ".accept 200")
+    -- member
+    local sl2 = fakeSyncline(false, { { name = "Leader", lead = true }, { name = "Me", me = true } })
+    local extra2, result2 = fakeWorld({ globals = { SynclineAPI = sl2.api } })
+    local ns2 = boot(extra2)
+    ns2.Refresh()
+    sl2.def.onMessage("Stranger", plan)
+    eq(ns2.Group.PendingPlan(), nil, "only the leader plans")
+    sl2.def.onMessage("Leader-Realm", plan)
+    eq(ns2.Group.PendingPlan().from, "Leader")
+    ns2.UI.Show("gaps")
+    eq(ns2.UI.frame.banner.shown, true, "banner shown")
+    ns2.Group.TakePlan()
+    has(result2(), ".accept 200")
+    eq(ns2.Group.PendingPlan(), nil)
+end)
+
+test("group: no Syncline, no group code runs", function()
+    local extra = fakeWorld()
+    local ns = boot(extra)
+    ns.Refresh(true)
+    eq(ns.Group.Api(), nil)
+    eq(ns.Group.Active(), false)
 end)
 
 print(string.format("%d passed, %d failed", passed, failures))

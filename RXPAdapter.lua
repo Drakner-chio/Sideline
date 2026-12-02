@@ -95,6 +95,86 @@ function RXPAdapter.GuideQuestIds(guide)
     return set
 end
 
+function RXPAdapter.GuideKey(guide)
+    if not guide then return nil end
+    return tostring(guide.group) .. "\\" .. tostring(guide.name)
+end
+
+function RXPAdapter.Label(guide)
+    if not guide then return "?" end
+    return tostring(guide.displayname or guide.name or "?")
+end
+
+-- Per step: quests accepted, completed and turned in (for GuideCheck).
+function RXPAdapter.StepQuests(guide)
+    local out = {}
+    if not guide then return out end
+    for i, step in ipairs(guide.steps) do
+        local s = { accepts = {}, turnins = {}, completes = {} }
+        for _, el in ipairs(elements(step)) do
+            local id = type(el.questId) == "number" and el.questId or nil
+            if id then
+                if el.tag == "accept" then s.accepts[#s.accepts + 1] = id
+                elseif el.tag == "turnin" then s.turnins[#s.turnins + 1] = id
+                elseif el.tag == "complete" then s.completes[#s.completes + 1] = id end
+            end
+        end
+        out[i] = s
+    end
+    return out
+end
+
+-- The guides that follow (RestedXP's #next), loaded on demand.
+function RXPAdapter.NextGuides(guide, count)
+    local rxp = RXPAdapter.Get()
+    local out = {}
+    local cur = guide
+    while cur and #out < count do
+        local nextName = type(cur.next) == "string" and cur.next:match("^([^;]+)")
+        if not nextName then break end
+        local group = cur.group
+        local grp, name = nextName:match("^(.-)\\(.+)$")
+        if grp then group, nextName = grp, name end
+        local g = rxp and ns.Call(rxp.GetGuideTable, group, nextName)
+        if type(g) == "table" and not g.steps and rxp.FetchGuide then
+            g = ns.CallMethod(rxp, "FetchGuide", g) or g
+        end
+        if type(g) ~= "table" or type(g.steps) ~= "table" then break end
+        out[#out + 1] = g
+        cur = g
+    end
+    return out
+end
+
+-- Quests and items the guide still uses from step `from` on, plus the next
+-- `ahead` guides: { quests = { [id] = label }, items = { [itemId] = label } }
+function RXPAdapter.Upcoming(guide, from, ahead)
+    local res = { quests = {}, items = {} }
+    local function scan(g, start)
+        local label = RXPAdapter.Label(g)
+        for i = start, #g.steps do
+            for _, el in ipairs(elements(g.steps[i])) do
+                if type(el.questId) == "number" and not res.quests[el.questId] then
+                    res.quests[el.questId] = label
+                end
+                if el.tag == "collect" and type(el.id) == "number" and not res.items[el.id] then
+                    res.items[el.id] = label
+                end
+                if type(el.activeItems) == "table" then
+                    for itemId in pairs(el.activeItems) do
+                        if type(itemId) == "number" and not res.items[itemId] then res.items[itemId] = label end
+                    end
+                end
+            end
+        end
+    end
+    if guide then
+        scan(guide, math.max(1, from or 1))
+        for _, g in ipairs(RXPAdapter.NextGuides(guide, ahead or 3)) do scan(g, 1) end
+    end
+    return res
+end
+
 -- Registers the mini guide text and loads it. Returns true on success.
 function RXPAdapter.StartGuide(text, name)
     local rxp = RXPAdapter.Get()

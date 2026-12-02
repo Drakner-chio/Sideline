@@ -9,14 +9,20 @@ ns.QuestSource = QuestSource
 
 -- Contract 4: raceMaskById (3) and classKeys (4) are needed.
 QuestSource.CONTRACT = 4
-QuestSource.MAX_POINTS = 6 -- starter spawn points kept per quest
+QuestSource.MAX_POINTS = 6 -- spawn points kept per quest giver list
 
-local lib, xpDB, areaToMap
-local index, indexIds, indexPos
+local INDEX_FIELDS = { "startedBy", "preQuestSingle", "preQuestGroup", "zoneOrSort", "nextQuestInChain", "questLevel" }
+
+local lib, xpDB, areaToMap, mapToArea
+local index, byId, successors       -- index: entries with starter points; byId: every quest
+local building                      -- state while the index is built
+local givers = {}                    -- cache [id .. "s"/"f"] = points
+local names                          -- lower-case names for the search
 
 function QuestSource._Reset()
-    lib, xpDB, areaToMap = nil, nil, nil
-    index, indexIds, indexPos = nil, nil, nil
+    lib, xpDB, areaToMap, mapToArea = nil, nil, nil, nil
+    index, byId, successors, building, names = nil, nil, nil, nil, nil
+    givers = {}
     QuestSource.problem = nil
 end
 
@@ -47,17 +53,19 @@ function QuestSource.Ready()
         QuestSource.problem = "zones"
         return false
     end
-    local override = decode(private.areaIdToUiMapIdOverride)
-    if override then
-        for area, ui in pairs(override) do map[area] = ui end
-    end
+    for area, ui in pairs(decode(private.areaIdToUiMapIdOverride) or {}) do map[area] = ui end
+    local back = decode(private.uiMapIdToAreaId) or {}
+    for ui, area in pairs(decode(private.uiMapIdToAreaIdOverride) or {}) do back[ui] = area end
     local questXP = support and ns.Call(support.Get, "QuestXP")
     xpDB = type(questXP) == "table" and type(questXP.db) == "table" and questXP.db or {}
-    areaToMap = map
+    areaToMap, mapToArea = map, back
     lib = L
     QuestSource.problem = nil
     return true
 end
+
+function QuestSource.UiMapFor(areaId) return areaToMap and areaToMap[areaId] end
+function QuestSource.AreaFor(uiMap) return mapToArea and mapToArea[uiMap] end
 
 -- spawnlist {[areaId] = {{x, y, phase?}, ...}} -> points with world positions
 local function addPoints(points, spawns)
@@ -70,52 +78,91 @@ local function addPoints(points, spawns)
                 local x, y = s[1], s[2]
                 if type(x) == "number" and type(y) == "number" and x >= 0 and y >= 0 then
                     local instance, wx, wy = ns.Geo.World(map, x, y)
-                    if instance then
-                        points[#points + 1] = { map = map, x = x, y = y, instance = instance, wx = wx, wy = wy }
-                    end
+                    points[#points + 1] = { map = map, x = x, y = y, instance = instance, wx = wx, wy = wy }
                 end
             end
         end
     end
 end
 
-local function giverPoints(givers)
+-- givers = { [1] = npc ids, [2] = object ids, [3] = item ids }
+local function giverPoints(list)
     local points = {}
-    if type(givers) ~= "table" then return points end
-    for _, npc in ipairs(givers[1] or {}) do addPoints(points, ns.Call(lib.Npc.spawns, npc)) end
+    if type(list) ~= "table" then return points end
+    for _, npc in ipairs(list[1] or {}) do addPoints(points, ns.Call(lib.Npc.spawns, npc)) end
     local objects = lib.Object
     if objects then
-        for _, obj in ipairs(givers[2] or {}) do addPoints(points, ns.Call(objects.spawns, obj)) end
+        for _, obj in ipairs(list[2] or {}) do addPoints(points, ns.Call(objects.spawns, obj)) end
     end
     return points
 end
 
--- Builds the static quest-giver index in slices (call until it returns true).
--- Quests started by items or without known spawns are left out.
+-- Start (which = "s") or turn-in (which = "f") points of a quest, cached.
+function QuestSource.Givers(id, which)
+    if not QuestSource.Ready() then return {} end
+    local key = id .. (which or "s")
+    if not givers[key] then
+        local field = which == "f" and lib.Quest.finishedBy or lib.Quest.startedBy
+        givers[key] = giverPoints(ns.Call(field, id))
+    end
+    return givers[key]
+end
+
+local function readAll(id, keys)
+    local values = ns.Call(lib.Quest.GetAll, id, keys)
+    if type(values) ~= "table" then return nil end
+    local q = {}
+    for i, key in ipairs(keys) do q[key] = values[i] end
+    return q
+end
+
+-- Builds the quest index in slices (call until it returns true): every
+-- quest's prerequisites, zone and quest givers, plus who follows whom.
 function QuestSource.BuildIndex(budget)
     if index then return true end
     if not QuestSource.Ready() then return false end
-    if not indexIds then
-        indexIds = ns.Call(lib.Quest.GetAllIds) or {}
-        indexPos, QuestSource.partial = 0, {}
+    if not building then
+        building = { ids = ns.Call(lib.Quest.GetAllIds) or {}, pos = 0, list = {}, byId = {}, succ = {} }
     end
-    local stop = math.min(#indexIds, indexPos + (budget or 250))
-    for i = indexPos + 1, stop do
-        local id = indexIds[i]
-        local points = giverPoints(ns.Call(lib.Quest.startedBy, id))
-        if #points > 0 then
-            QuestSource.partial[#QuestSource.partial + 1] = { id = id, points = points }
+    local b = building
+    local stop = math.min(#b.ids, b.pos + (budget or 250))
+    for i = b.pos + 1, stop do
+        local id = b.ids[i]
+        local q = readAll(id, INDEX_FIELDS)
+        if q then
+            local entry = {
+                id = id, zone = q.zoneOrSort, level = q.questLevel,
+                single = q.preQuestSingle, group = q.preQuestGroup,
+                next = (q.nextQuestInChain or 0) ~= 0 and q.nextQuestInChain or nil,
+            }
+            local points = giverPoints(q.startedBy)
+            givers[id .. "s"] = points
+            entry.points = points
+            b.byId[id] = entry
+            if #points > 0 then b.list[#b.list + 1] = entry end
+            for _, pre in ipairs(q.preQuestSingle or {}) do
+                b.succ[pre] = b.succ[pre] or {}
+                table.insert(b.succ[pre], id)
+            end
+            for _, pre in ipairs(q.preQuestGroup or {}) do
+                b.succ[pre] = b.succ[pre] or {}
+                table.insert(b.succ[pre], id)
+            end
         end
     end
-    indexPos = stop
-    if indexPos >= #indexIds then
-        index, QuestSource.partial = QuestSource.partial, nil
+    b.pos = stop
+    if b.pos >= #b.ids then
+        index, byId, successors = b.list, b.byId, b.succ
+        building = nil
         return true
     end
     return false
 end
 
 function QuestSource.IndexReady() return index ~= nil end
+function QuestSource.Entry(id) return byId and byId[id] end
+function QuestSource.Successors(id) return successors and successors[id] or {} end
+function QuestSource.Entries() return byId or {} end
 
 local function nearest(points, from)
     local best, bestD
@@ -125,14 +172,12 @@ local function nearest(points, from)
     end
     return best, bestD
 end
+QuestSource.Nearest = nearest
 
-local function readFields(id)
-    local fields = ns.Availability.FIELDS
-    local values = ns.Call(lib.Quest.GetAll, id, fields)
-    if type(values) ~= "table" then return nil end
-    local q = {}
-    for i, key in ipairs(fields) do q[key] = values[i] end
-    return q
+-- Fields for Availability.Check
+function QuestSource.Fields(id)
+    if not QuestSource.Ready() then return nil end
+    return readAll(id, ns.Availability.FIELDS)
 end
 
 function QuestSource.QuestLevel(id)
@@ -142,17 +187,28 @@ function QuestSource.QuestLevel(id)
     return nil
 end
 
-local function questName(id)
+function QuestSource.Exists(id)
+    return QuestSource.Ready() and ns.IsTrue(ns.Call(lib.Quest.Exists, id))
+end
+
+function QuestSource.Name(id)
     local cql = _G.C_QuestLog
     local title = ns.Plain(cql and ns.Call(cql.GetTitleForQuestID, id))
     if type(title) == "string" and title ~= "" then return title end
-    local name = ns.Call(lib.Quest.name, id)
+    local name = lib and ns.Call(lib.Quest.name, id)
     return type(name) == "string" and name or ("#" .. id)
+end
+
+-- XP at the player's level (0 when unknown)
+function QuestSource.XP(id, level, maxLevel)
+    local base = xpDB and xpDB[id]
+    if type(base) ~= "table" then return 0 end
+    return ns.XP.QuestReward(base[2], base[1], level, maxLevel)
 end
 
 -- Player facts for Availability.Check, using QuestieDB's own mask tables.
 function QuestSource.PlayerInfo(level)
-    local enum = lib.Enum or {}
+    local enum = lib and lib.Enum or {}
     local _, _, raceId = ns.Call(_G.UnitRace, "player")
     local _, classFile = ns.Call(_G.UnitClass, "player")
     raceId, classFile = ns.Num(raceId), ns.Plain(classFile)
@@ -171,9 +227,9 @@ function QuestSource.PlayerInfo(level)
 end
 
 -- Candidates for the Planner near the player.
-function QuestSource.Candidates(guideQuestIds, player, level, maxLevel)
+function QuestSource.Candidates(guideQuestIds, player, level, maxLevel, who)
     if not (index and player and level) then return {} end
-    local who = QuestSource.PlayerInfo(level)
+    who = who or QuestSource.PlayerInfo(level)
     if not (who.raceMask and who.classMask) then return {} end
     local maxDistance = ns.Opt("maxDistance")
     local list = {}
@@ -182,16 +238,14 @@ function QuestSource.Candidates(guideQuestIds, player, level, maxLevel)
         if not (guideQuestIds and guideQuestIds[id]) then
             local starter, dist = nearest(entry.points, player)
             if starter and dist <= maxDistance then
-                local q = readFields(id)
+                local q = QuestSource.Fields(id)
                 if q and ns.Availability.Check(id, q, who) then
-                    local base = xpDB[id]
-                    local xp = type(base) == "table"
-                        and ns.XP.QuestReward(base[2], base[1], level, maxLevel) or 0
+                    local xp = QuestSource.XP(id, level, maxLevel)
                     if xp > 0 then
-                        local finisher = nearest(giverPoints(ns.Call(lib.Quest.finishedBy, id)), starter)
+                        local finisher = nearest(QuestSource.Givers(id, "f"), starter)
                         list[#list + 1] = {
                             questId = id,
-                            name = questName(id),
+                            name = QuestSource.Name(id),
                             level = q.questLevel,
                             xp = xp,
                             starter = starter,
@@ -204,4 +258,45 @@ function QuestSource.Candidates(guideQuestIds, player, level, maxLevel)
         end
     end
     return list
+end
+
+-- Search by id or part of the name (case-insensitive). Names are read once.
+function QuestSource.Search(text, limit)
+    if not (QuestSource.Ready() and type(text) == "string") then return {} end
+    text = text:gsub("^%s+", ""):gsub("%s+$", "")
+    if text == "" then return {} end
+    limit = limit or 30
+    local id = tonumber(text)
+    local out = {}
+    if id and QuestSource.Exists(id) then out[1] = id end
+    if id then return out end
+    if not names then
+        names = {}
+        for _, qid in ipairs(ns.Call(lib.Quest.GetAllIds) or {}) do
+            local name = ns.Call(lib.Quest.name, qid)
+            if type(name) == "string" then names[#names + 1] = { id = qid, low = name:lower() } end
+        end
+    end
+    local needle = text:lower()
+    for _, n in ipairs(names) do
+        if n.low:find(needle, 1, true) then
+            out[#out + 1] = n.id
+            if #out >= limit then break end
+        end
+    end
+    return out
+end
+
+-- What QuestieDB knows about an item: quests that need it or that it starts.
+function QuestSource.Item(itemId)
+    if not (QuestSource.Ready() and lib.Item) then return nil end
+    local related = ns.Call(lib.Item.relatedQuests, itemId)
+    local start = ns.Num(ns.Call(lib.Item.startQuest, itemId))
+    local class = ns.Num(ns.Call(lib.Item.class, itemId))
+    if not related and (not start or start == 0) and class ~= 12 then return nil end
+    return {
+        related = type(related) == "table" and related or {},
+        start = (start and start ~= 0) and start or nil,
+        questItem = class == 12,
+    }
 end

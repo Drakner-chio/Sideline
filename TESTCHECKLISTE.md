@@ -1,6 +1,6 @@
 # Sideline – Testcheckliste (im Spiel)
 
-Vorher: RestedXP und QuestieDB aktiv, Sideline 0.2.0 installiert. Einmal mit und einmal ohne Questie testen. Fehleranzeige an (`/console scriptErrors 1` oder BugSack).
+Vorher: RestedXP und QuestieDB aktiv, Sideline 0.3.0 installiert. Einmal mit und einmal ohne Questie testen. Für die Gruppe: Syncline 0.22 bei allen. Fehleranzeige an (`/console scriptErrors 1` oder BugSack).
 
 ## 1. Laden
 - [ ] Login ohne Lua-Fehler.
@@ -25,16 +25,41 @@ Vorher: RestedXP und QuestieDB aktiv, Sideline 0.2.0 installiert. Einmal mit und
 ## 4. Mini-Guide
 - [ ] „Mini-Guide starten“ → RestedXP zeigt den Guide „Sideline“ mit Annehmen-, Erledigen- und Abgeben-Schritten.
 - [ ] Pfeil zeigt zum Questgeber, Annehmen/Abgeben wird abgehakt.
-- [ ] Der „Erledige …“-Schritt hakt sich ab, sobald die Quest fertig ist.
+- [ ] Der „Erledige …“-Schritt bleibt stehen, bis die Quest fertig ist, und hakt sich dann ab (nicht sofort übersprungen).
 - [ ] Nach dem letzten Abgeben geht RestedXP zurück in den Hauptguide, an derselben Stelle.
 - [ ] Ein zweiter Mini-Guide ersetzt den ersten (kein doppelter Eintrag in der Guide-Liste).
 - [ ] Mit EUI-RestedXP-Skin: Mini-Guide wird im Skin-Fenster angezeigt.
 
-## 5. Kampf und Taint
+## 5. Guide-Check und Nachhol-Guide
+- [ ] Einen Guide laden, für den du einen Teil des Gebiets übersprungen hast: Chatzeile „Guide-Check …“.
+- [ ] Reiter „Guide-Check“: rote Quests (Vorquest fehlt) mit Schritt und fehlenden Quests, orange übersprungene Quests.
+- [ ] „Nachholen“: RestedXP lädt „Sideline N“ mit den fehlenden Quests in sinnvoller Reihenfolge, Wegpunkte auch in anderen Gebieten.
+- [ ] Nach dem letzten Schritt zurück im ursprünglichen Guide an derselben Stelle.
+- [ ] Quests für andere Völker/Klassen stehen grau als „nicht für dein Volk/deine Klasse“ da und sind nicht im Nachhol-Guide.
+
+## 6. Suche, Taschen, Ketten
+- [ ] `/sdl suche Wolf`: Treffer mit Status und „Kette: Schritt x von y“; Suche per ID findet genau die Quest.
+- [ ] Taschen: Questgegenstände mit „Behalten“ (mit Grund), „Kann weg“, „Startet Quest“. Stichprobe: Gegenstand einer Quest im Log → Behalten.
+- [ ] Gegenstand, den erst ein späterer Guide braucht (übersprungenes Gebiet): Behalten mit Guide-Name.
+- [ ] Ketten: Liste der Ketten im aktuellen Gebiet; Klick öffnet das Diagramm mit Farben und Linien.
+- [ ] Klick auf eine Quest im Diagramm: Kartenmarkierung am Questgeber; mit TomTom Pfeil.
+- [ ] Diagramm großer Ketten: Mausrad scrollt, Umschalt + Mausrad seitwärts.
+
+## 7. Gruppe (Syncline 0.22)
+- [ ] Syncline-Gruppenfenster: Karte „Sideline“ mit Lücken/Nachhol-Quests je Spieler (Ansichten Komplett, Quests, Kompakt; im Ansichts-Menü schaltbar).
+- [ ] Syncline-Leiste: Zeile „Sideline: N mit Lücke“ (im Zahnrad-Menü schaltbar); Klick öffnet Sideline.
+- [ ] Leiter: „Lücke für alle füllen“ → alle bekommen „Plan von …“ (Banner in Sideline, Zeile in der Leiste); „Übernehmen“ lädt denselben Mini-Guide.
+- [ ] Leiter: „Nachholen für alle“ → Nachhol-Guide bei allen; was jemand schon erledigt hat, überspringt RestedXP bei ihm.
+- [ ] Ein Nicht-Leiter kann keinen Plan schicken.
+- [ ] Taschen-Check: Gegenstand, den ein anderer für eine Quest im Log braucht → „Bob braucht es noch“.
+- [ ] Gemischte Clients (Deutsch/Englisch): Questnamen jeweils in der eigenen Sprache.
+- [ ] Ohne Syncline: kein Fehler, Gruppenknöpfe fehlen.
+
+## 8. Kampf und Taint
 - [ ] Im Kampf öffnet sich das Fenster nicht von selbst, „Starten“ tut im Kampf nichts.
 - [ ] Nach einer Session mit Sideline: keine „Interface action blocked“- oder Taint-Meldungen (`/console taintLog 1`).
 
-## 6. Sprache
+## 9. Sprache
 - [ ] Deutscher Client: deutsche Texte, auch im Mini-Guide.
 - [ ] Englischer Client: englische Texte.
 

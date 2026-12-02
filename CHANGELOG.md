@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.3.0 – 2026-12-02
+
+Neues Fenster mit fünf Reitern: **Lücken**, **Guide-Check**, **Suche**, **Taschen**, **Ketten**.
+
+- **Guide-Check:** Wird ein RestedXP-Guide geladen, prüft Sideline ihn: welche kommenden Quests noch nicht gehen, weil eine frühere Quest der Kette fehlt (z. B. Teil eines Gebiets übersprungen), und welche Quests du unterwegs nicht angenommen hast, obwohl der Guide sie später noch braucht. Eine Chatzeile sagt Bescheid, `/sideline prüfen` zeigt die Liste.
+- **Nachhol-Guide:** Ein Klick baut einen RestedXP-Guide, der die fehlenden früheren Quests in der richtigen Reihenfolge macht (Quest für Quest, mit Wegpunkten auch in andere Gebiete) und danach in deinen Guide zurückspringt. Quests, die nicht für dein Volk oder deine Klasse sind, stehen extra da.
+- **Questsuche:** Teil des Namens oder die ID eingeben: erledigt, im Log, annehmbar oder gesperrt, und an welcher Stelle der Kette sie steht. `/sideline <Text>` sucht direkt.
+- **Taschen-Check:** Für jeden Questgegenstand: kann weg, startet eine Quest, oder wer ihn noch braucht (Quest im Log, Quest oder Gegenstand in deinem Guide und den nächsten 3 Guides, ein Gruppenmitglied). Liest die kommenden Guides vorab, also auch nach übersprungenen Gebieten.
+- **Questketten:** die Ketten des Gebiets, in dem du bist, und jede Kette als Diagramm (erledigt, im Log, annehmbar, gesperrt). Ein Klick auf eine Quest markiert den Questgeber auf der Karte, mit TomTom gibt es auch einen Pfeil.
+- **Gruppe über Syncline** (ab Syncline 0.22): Sideline erscheint als Karte im Syncline-Gruppenfenster und als Zeile in der Leiste. Jeder sieht die Lücken und Nachhol-Quests der anderen. Der Leiter kann „Lücke für alle füllen“ (nur Quests, die alle mit Sideline in der Nähe haben, genug für die größte Lücke) oder „Nachholen für alle“ starten; die anderen bekommen den Plan und übernehmen ihn mit einem Klick. Jeder kann weiter auch nur für sich planen. Der Taschen-Check sagt, wenn ein Gruppenmitglied einen Gegenstand noch braucht.
+- Fehler behoben: Der „Erledige …“-Schritt im Mini-Guide nutzte `.isQuestComplete`; das heißt bei RestedXP „Schritt nur, wenn die Quest schon fertig ist“, der Schritt wurde also übersprungen. Jetzt `.isQuestNotComplete`: Der Schritt bleibt, bis die Quest fertig ist.
+- Neuer Kurzbefehl `/sdl`; Unterbefehle `prüfen`, `taschen`, `ketten`, `suche` (auch englisch).
+
 ## 0.2.0 – 2026-12-02
 
 - Questdaten kommen jetzt über die öffentliche QuestieDB-API (`LibQuestieDB`), wie es der QuestieDB-Autor empfiehlt. Questie selbst wird nicht mehr gebraucht, QuestieDB ist Pflicht-Abhängigkeit (TOC und `.pkgmeta`).

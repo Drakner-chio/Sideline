@@ -9,6 +9,7 @@ local function playerXP()
     local max = ns.Num(ns.Call(UnitXPMax, "player"))
     return level, xp, max
 end
+ns.PlayerXP = playerXP
 
 local function learnXpMax()
     local level, _, max = playerXP()
@@ -28,18 +29,47 @@ local function opts()
         maxQuests = ns.Opt("maxQuests"),
     }
 end
+ns.PlannerOpts = opts
 
--- Collects everything and returns a render state.
-function ns.Compute()
-    if not RXPA.Get() then return { message = L.NO_RXP } end
+local function inCombat() return ns.IsTrue(ns.Call(InCombatLockdown)) end
+ns.InCombat = inCombat
+
+-- Common checks before quest data can be used. Returns guide or nil, message.
+local function base()
+    if not RXPA.Get() then return nil, L.NO_RXP end
     local guide = RXPA.CurrentGuide()
-    if not guide then return { message = L.NO_GUIDE } end
-    if RXPA.IsSidelineGuide(guide) then return { message = L.IN_SIDELINE, sideline = true } end
+    if not guide then return nil, L.NO_GUIDE end
     if not QS.Ready() then
-        return { message = QS.problem == "contract" and L.OLD_QUESTIEDB or L.NO_QUESTIEDB }
+        return nil, QS.problem == "contract" and L.OLD_QUESTIEDB or L.NO_QUESTIEDB
     end
     if not QS.IndexReady() then ns.StartIndex() end
-    if not QS.IndexReady() then return { message = L.INDEXING } end
+    if not QS.IndexReady() then return nil, L.INDEXING end
+    return guide
+end
+
+local function questData(who)
+    return {
+        pre = function(id)
+            local e = QS.Entry(id)
+            if e then return e.single, e.group end
+        end,
+        succ = function(id) return QS.Successors(id) end,
+        done = who.done, active = who.active,
+    }
+end
+ns.QuestData = function()
+    local level = playerXP()
+    return questData(QS.PlayerInfo(level or 1))
+end
+
+---------------------------------------------------------------------------
+-- Gaps: fillers nearby
+---------------------------------------------------------------------------
+-- Collects everything and returns the state for the "Gaps" tab.
+function ns.Compute(onlyIds)
+    local guide, problem = base()
+    if not guide then return { message = problem } end
+    if RXPA.IsSidelineGuide(guide) then return { message = L.IN_SIDELINE, sideline = true } end
 
     local level, xp, xpMax = playerXP()
     local index = RXPA.CurrentStepIndex()
@@ -56,7 +86,14 @@ function ns.Compute()
     local maxLevel = ns.Num(ns.Call(GetMaxPlayerLevel))
     local candidates = QS.Candidates(RXPA.GuideQuestIds(guide), player, level, maxLevel)
     local o = opts()
-    local picks, total = ns.Planner.Pick(candidates, gap and gap.missing, o)
+    local missing = gap and gap.missing
+    -- group plan: only quests every member with Sideline has nearby
+    if onlyIds then
+        local keep = {}
+        for _, c in ipairs(candidates) do if onlyIds[c.questId] then keep[#keep + 1] = c end end
+        candidates = keep
+    end
+    local picks, total, ranked = ns.Planner.Pick(candidates, missing, o)
     picks = ns.Planner.Order(picks, player)
 
     local message
@@ -74,13 +111,107 @@ function ns.Compute()
     end
 
     return {
-        message = message, gap = gap, picks = picks, total = total,
-        missing = gap and gap.missing,
+        message = message, gap = gap, picks = picks, total = total, ranked = ranked or {},
+        missing = missing,
         main = { group = guide.group, name = guide.name },
     }
 end
 
-local lastGapKey
+---------------------------------------------------------------------------
+-- Guide check and catch-up
+---------------------------------------------------------------------------
+-- Runs the check for the loaded guide: { key, label, result, list, notPossible }
+function ns.RunGuideCheck()
+    local guide, problem = base()
+    if not guide then ns.check = { message = problem }; return ns.check end
+    if RXPA.IsSidelineGuide(guide) then return ns.check end
+    local level = playerXP()
+    local who = QS.PlayerInfo(level or 1)
+    local data = questData(who)
+    local result = ns.GuideCheck.Run(RXPA.StepQuests(guide), RXPA.CurrentStepIndex(), data)
+    local list, notPossible = {}, {}
+    for _, id in ipairs(ns.GuideCheck.CatchUpList(result)) do
+        local q = QS.Fields(id)
+        local ok, why = true, nil
+        if q then ok, why = ns.Availability.Eligible(q, who) end
+        if ok then list[#list + 1] = id else notPossible[#notPossible + 1] = { questId = id, why = why } end
+    end
+    ns.check = {
+        key = RXPA.GuideKey(guide), label = RXPA.Label(guide), result = result,
+        list = list, notPossible = notPossible,
+        main = { group = guide.group, name = guide.name },
+    }
+    return ns.check
+end
+
+-- Turns quest ids into picks for the guide builder, choosing for each quest
+-- the giver closest to the previous stop.
+function ns.PicksFor(ids)
+    local picks = {}
+    local from = ns.Geo.Player()
+    for _, id in ipairs(ids) do
+        local starter = QS.Nearest(QS.Givers(id, "s"), from) or QS.Givers(id, "s")[1]
+        local finisher = QS.Nearest(QS.Givers(id, "f"), starter or from) or QS.Givers(id, "f")[1]
+        picks[#picks + 1] = { questId = id, name = QS.Name(id), starter = starter, finisher = finisher or starter }
+        from = finisher or starter or from
+    end
+    return picks
+end
+
+-- Builds and loads a mini guide. kind = "fill" | "catchup".
+function ns.StartGuide(picks, kind, main)
+    if inCombat() then ns.Print(L.COMBAT_WAIT); return false end
+    if not (picks and #picks > 0) then return false end
+    if not main then
+        local guide = RXPA.CurrentGuide()
+        if guide and not RXPA.IsSidelineGuide(guide) then main = { group = guide.group, name = guide.name } end
+    end
+    ns.char.guideVersion = (ns.char.guideVersion or 0) + 1
+    local text, name = ns.GuideBuilder.Build(picks, main, ns.char.guideVersion, L, { sequential = kind == "catchup" })
+    if RXPA.StartGuide(text, name) then
+        ns.Print(string.format(L.STARTED, tostring(main and main.name or "?")))
+        return true
+    end
+    ns.Print(L.START_FAILED)
+    return false
+end
+
+function ns.StartPlan()
+    local state = ns.state
+    if not (state and state.picks and #state.picks > 0) then return end
+    if ns.StartGuide(state.picks, "fill", state.main) then ns.UI.Hide() end
+end
+
+function ns.StartCatchUp()
+    local check = ns.check
+    if not (check and check.list and #check.list > 0) then return end
+    if ns.StartGuide(ns.PicksFor(check.list), "catchup", check.main) then ns.UI.Hide() end
+end
+
+---------------------------------------------------------------------------
+-- Bags
+---------------------------------------------------------------------------
+function ns.RunBagCheck()
+    local guide, problem = base()
+    if not guide then ns.bags = { message = problem, list = {} }; return ns.bags end
+    local level = playerXP()
+    local who = QS.PlayerInfo(level or 1)
+    local main = guide
+    if RXPA.IsSidelineGuide(guide) then main = nil end
+    local up = RXPA.Upcoming(main, RXPA.CurrentStepIndex(), ns.Opt("guidesAhead"))
+    local list = ns.Bags.Classify(ns.Bags.Scan(), {
+        item = QS.Item, done = who.done, active = who.active,
+        upcoming = up.quests, guideItems = up.items,
+        groupWants = ns.Group and ns.Group.Wants or nil,
+    })
+    ns.bags = { list = list }
+    return ns.bags
+end
+
+---------------------------------------------------------------------------
+-- Refresh and events
+---------------------------------------------------------------------------
+local lastGapKey, lastCheckedGuide
 
 function ns.Refresh(forceShow)
     local state = ns.Compute()
@@ -89,27 +220,28 @@ function ns.Refresh(forceShow)
     local newGap = gapKey and gapKey ~= lastGapKey
     lastGapKey = gapKey
 
-    local inCombat = ns.IsTrue(ns.Call(InCombatLockdown))
+    -- a new main guide: check it once
+    local guide = RXPA.CurrentGuide()
+    local key = guide and not RXPA.IsSidelineGuide(guide) and RXPA.GuideKey(guide)
+    if key and QS.IndexReady() and key ~= lastCheckedGuide then
+        lastCheckedGuide = key
+        local check = ns.RunGuideCheck()
+        local blocked = check.result and #check.result.blocked or 0
+        local skipped = check.result and #check.result.skipped or 0
+        if blocked + skipped > 0 and ns.Opt("announceCheck") then
+            ns.Print(string.format(L.CHECK_ANNOUNCE, check.label, blocked, skipped))
+        end
+    elseif QS.IndexReady() and ns.check and ns.check.key == key then
+        ns.RunGuideCheck()
+    end
+
     if forceShow then
         ns.UI.Show()
-    elseif newGap and ns.Opt("autoOpen") and #(state.picks or {}) > 0 and not inCombat then
-        ns.UI.Show()
+    elseif newGap and ns.Opt("autoOpen") and #(state.picks or {}) > 0 and not inCombat() then
+        ns.UI.Show("gaps")
     end
-    if ns.UI.IsShown() then ns.UI.Render(state) end
-end
-
-function ns.StartPlan()
-    local state = ns.state
-    if not (state and state.picks and #state.picks > 0 and state.main) then return end
-    if ns.IsTrue(ns.Call(InCombatLockdown)) then return end
-    ns.char.guideVersion = (ns.char.guideVersion or 0) + 1
-    local text, name = ns.GuideBuilder.Build(state.picks, state.main, ns.char.guideVersion, L)
-    if RXPA.StartGuide(text, name) then
-        ns.Print(string.format(L.STARTED, tostring(state.main.name)))
-        ns.UI.Hide()
-    else
-        ns.Print(L.START_FAILED)
-    end
+    if ns.Group then ns.Group.Publish() end
+    if ns.UI.IsShown() then ns.UI.Render() end
 end
 
 -- Coalesce bursts of events into one refresh.
@@ -125,8 +257,9 @@ local function schedule()
         ns.Refresh()
     end
 end
+ns.Schedule = schedule
 
--- The quest-giver index is built in small slices so login does not stall.
+-- The quest index is built in small slices so login does not stall.
 local indexing = false
 function ns.StartIndex()
     if indexing or QS.IndexReady() then return end
@@ -153,29 +286,52 @@ events:SetScript("OnEvent", function(self, event, arg1)
         self:UnregisterEvent("ADDON_LOADED")
         ns.InitDB()
         L = ns.L
-        self:RegisterEvent("PLAYER_ENTERING_WORLD")
-        self:RegisterEvent("PLAYER_XP_UPDATE")
-        self:RegisterEvent("PLAYER_LEVEL_UP")
-        self:RegisterEvent("QUEST_LOG_UPDATE")
-        self:RegisterEvent("ZONE_CHANGED_NEW_AREA")
-        self:RegisterEvent("PLAYER_REGEN_ENABLED")
+        if ns.Group then ns.Group.Init() end
+        for _, e in ipairs({ "PLAYER_ENTERING_WORLD", "PLAYER_XP_UPDATE", "PLAYER_LEVEL_UP", "QUEST_LOG_UPDATE",
+                             "QUEST_TURNED_IN", "ZONE_CHANGED_NEW_AREA", "PLAYER_REGEN_ENABLED", "BAG_UPDATE_DELAYED" }) do
+            self:RegisterEvent(e)
+        end
         return
     end
     if event == "PLAYER_XP_UPDATE" or event == "PLAYER_ENTERING_WORLD" then learnXpMax() end
     if event == "PLAYER_ENTERING_WORLD" and QS.Ready() then ns.StartIndex() end
+    if event == "BAG_UPDATE_DELAYED" then
+        if ns.UI.IsShown() and ns.UI.tab == "bags" then ns.RunBagCheck(); ns.UI.Render() end
+        return
+    end
     schedule()
 end)
 
+local COMMANDS = {
+    check = "check", pruefen = "check", ["prüfen"] = "check",
+    bags = "bags", taschen = "bags",
+    search = "search", suche = "search",
+    chains = "chains", ketten = "chains",
+    gaps = "gaps", luecken = "gaps", ["lücken"] = "gaps",
+}
+
 SLASH_SIDELINE1 = "/sideline"
+SLASH_SIDELINE2 = "/sdl"
 SlashCmdList["SIDELINE"] = function(msg)
-    msg = (msg or ""):lower():gsub("^%s+", ""):gsub("%s+$", "")
+    msg = (msg or ""):gsub("^%s+", ""):gsub("%s+$", "")
     if not ns.db then return end
-    if msg == "auto" then
+    local cmd, rest = msg:match("^(%S+)%s*(.-)$")
+    cmd = cmd and cmd:lower()
+    if cmd == "auto" then
         ns.db.autoOpen = not ns.db.autoOpen
         ns.Print(ns.db.autoOpen and L.AUTO_ON or L.AUTO_OFF)
-    elseif msg == "help" then
+    elseif cmd == "help" or cmd == "hilfe" then
         ns.Print(L.HELP)
-    else
+    elseif cmd and COMMANDS[cmd] then
+        ns.Refresh()
+        ns.UI.Show(COMMANDS[cmd])
+        if COMMANDS[cmd] == "search" and rest ~= "" then ns.UI.SetSearch(rest) end
+    elseif not cmd then
         if ns.UI.IsShown() then ns.UI.Hide() else ns.Refresh(true) end
+    else
+        -- anything else: search for it
+        ns.Refresh()
+        ns.UI.Show("search")
+        ns.UI.SetSearch(msg)
     end
 end

@@ -1,0 +1,227 @@
+local _, ns = ...
+
+-- What each tab shows, as plain data (no frames), so it can be tested:
+-- { message, rows = { { text, info, tip = {lines}, onClick, color } }, buttons = { { label, onClick, enabled } } }
+local Views = {}
+ns.Views = Views
+
+local GREEN, ORANGE, RED, GREY, BLUE = "7ee08a", "f2b84d", "ff6060", "9aa0aa", "4fc3f7"
+local function col(hex, text) return "|cff" .. hex .. text .. "|r" end
+
+local function names(ids, max)
+    local out = {}
+    for i = 1, math.min(#ids, max or 3) do out[i] = ns.QuestSource.Name(ids[i]) end
+    local more = #ids > (max or 3) and (" +" .. (#ids - (max or 3))) or ""
+    return table.concat(out, ", ") .. more
+end
+
+local function distText(c)
+    if c.dist then return string.format(ns.L.DIST_YD, math.floor(c.dist + 0.5)) end
+    return ns.L.DIST_UNKNOWN
+end
+
+local function isLeader() return ns.Group and ns.Group.IsLeader() end
+
+---------------------------------------------------------------------------
+function Views.gaps()
+    local L, st = ns.L, ns.state or {}
+    local v = { message = st.message or "", rows = {}, buttons = {} }
+    for _, c in ipairs(st.picks or {}) do
+        v.rows[#v.rows + 1] = {
+            text = string.format(L.ROW, c.level or 0, c.name),
+            info = string.format(L.ROW_INFO, ns.FormatNumber(c.xp), distText(c), ns.FormatNumber(c.perMinute or 0)),
+            tip = { c.name, string.format(L.ROW_INFO, ns.FormatNumber(c.xp), distText(c), ns.FormatNumber(c.perMinute or 0)) },
+            onClick = function() ns.Diagram.Open(c.questId) end,
+        }
+    end
+    local picks = st.picks or {}
+    if #picks > 0 then
+        if st.missing then
+            v.summary = string.format(L.COVERS, #picks, ns.FormatNumber(st.total), ns.FormatNumber(st.missing))
+        else
+            v.summary = string.format(L.COVERS_FREE, #picks, ns.FormatNumber(st.total))
+        end
+    end
+    v.buttons[1] = { label = L.START, onClick = ns.StartPlan, enabled = #picks > 0 }
+    if isLeader() then
+        v.buttons[2] = { label = L.START_GROUP, onClick = ns.Group.StartFillers, enabled = true,
+                         tip = L.GROUP_START_FILL_TIP }
+    end
+    v.buttons[#v.buttons + 1] = { label = L.REFRESH, onClick = function() ns.Refresh(true) end, enabled = true }
+    return v
+end
+
+---------------------------------------------------------------------------
+function Views.check()
+    local L = ns.L
+    local check = ns.check or ns.RunGuideCheck() or {}
+    local v = { rows = {}, buttons = {} }
+    if not check.result then
+        v.message = check.message or L.NO_GUIDE
+        return v
+    end
+    local r = check.result
+    if #r.blocked + #r.skipped == 0 then
+        v.message = string.format(L.CHECK_OK, check.label)
+    else
+        v.message = string.format(L.CHECK_HEAD, check.label, #r.blocked, #r.skipped)
+    end
+    for _, b in ipairs(r.blocked) do
+        local tip = { ns.QuestSource.Name(b.questId), string.format(L.CHECK_STEP, b.step), L.CHECK_FIRST }
+        for _, id in ipairs(b.missing) do tip[#tip + 1] = "  " .. ns.QuestSource.Name(id) end
+        v.rows[#v.rows + 1] = {
+            text = col(RED, ns.QuestSource.Name(b.questId)) .. col(GREY, "  · " .. string.format(L.CHECK_STEP, b.step)),
+            info = string.format(L.CHECK_MISSING, #b.missing, names(b.missing)),
+            tip = tip,
+            onClick = function() ns.Diagram.Open(b.questId) end,
+        }
+    end
+    for _, s in ipairs(r.skipped) do
+        v.rows[#v.rows + 1] = {
+            text = col(ORANGE, ns.QuestSource.Name(s.questId)),
+            info = string.format(L.CHECK_SKIPPED, s.step),
+            tip = { ns.QuestSource.Name(s.questId), string.format(L.CHECK_SKIPPED, s.step) },
+            onClick = function() ns.Diagram.Open(s.questId) end,
+        }
+    end
+    for _, n in ipairs(check.notPossible or {}) do
+        v.rows[#v.rows + 1] = {
+            text = col(GREY, ns.QuestSource.Name(n.questId)),
+            info = L["WHY_" .. tostring(n.why)] or L.WHY_requirement,
+        }
+    end
+    local count = #(check.list or {})
+    if count > 0 then v.summary = string.format(L.CATCHUP_SUMMARY, count) end
+    v.buttons[1] = { label = L.CATCHUP, onClick = ns.StartCatchUp, enabled = count > 0, tip = L.CATCHUP_TIP }
+    if isLeader() then
+        v.buttons[2] = { label = L.CATCHUP_GROUP, onClick = ns.Group.StartCatchUp,
+                         enabled = #ns.Group.CatchUpUnion() > 0, tip = L.GROUP_START_CATCHUP_TIP }
+    end
+    v.buttons[#v.buttons + 1] = { label = L.RECHECK, enabled = true,
+        onClick = function() ns.RunGuideCheck(); ns.UI.Render() end }
+    return v
+end
+
+---------------------------------------------------------------------------
+local STATE_COLOR = { done = GREEN, active = BLUE, open = "ffffff", locked = GREY }
+
+function Views.QuestRow(id, data)
+    local L = ns.L
+    local state = ns.Chains.State(id, data, data.done, data.active)
+    local step, len = ns.Chains.Position(id, data)
+    local level = ns.QuestSource.QuestLevel(id) or 0
+    local info = L["STATE_" .. state]
+    if len > 1 then info = info .. "  ·  " .. string.format(L.CHAIN_POS, step, len) end
+    return {
+        text = col(STATE_COLOR[state], string.format("[%d] %s", level, ns.QuestSource.Name(id))) .. col(GREY, "  #" .. id),
+        info = info,
+        tip = { ns.QuestSource.Name(id), info, L.CLICK_CHAIN },
+        onClick = function() ns.Diagram.Open(id) end,
+    }
+end
+
+function Views.search()
+    local L = ns.L
+    local v = { rows = {}, buttons = {}, search = true }
+    local text = ns.UI.searchText or ""
+    if not ns.QuestSource.IndexReady() then v.message = L.INDEXING; return v end
+    if text == "" then v.message = L.SEARCH_HINT; return v end
+    local ids = ns.QuestSource.Search(text, 40)
+    local data = ns.QuestData()
+    for _, id in ipairs(ids) do v.rows[#v.rows + 1] = Views.QuestRow(id, data) end
+    v.message = #ids == 0 and L.SEARCH_NONE or string.format(L.SEARCH_COUNT, #ids)
+    return v
+end
+
+---------------------------------------------------------------------------
+local function itemName(id)
+    local get = _G.C_Item and _G.C_Item.GetItemNameByID
+    local name = ns.Plain(ns.Call(get, id))
+    if type(name) ~= "string" then name = ns.Plain(ns.Call(_G.GetItemInfo, id)) end
+    return type(name) == "string" and name or ("#" .. id)
+end
+
+function Views.BagReason(r)
+    local L = ns.L
+    if r.kind == "active" then return string.format(L.BAG_ACTIVE, ns.QuestSource.Name(r.quest))
+    elseif r.kind == "guide" then
+        if r.quest then return string.format(L.BAG_GUIDE_QUEST, ns.QuestSource.Name(r.quest), tostring(r.where)) end
+        return string.format(L.BAG_GUIDE, tostring(r.where))
+    elseif r.kind == "group" then return string.format(L.BAG_GROUP, table.concat(r.who, ", "), ns.QuestSource.Name(r.quest))
+    elseif r.kind == "starts" then return string.format(L.BAG_STARTS, ns.QuestSource.Name(r.quest))
+    elseif r.kind == "done" then return L.BAG_DONE end
+    return L.BAG_UNUSED
+end
+
+function Views.bags()
+    local L = ns.L
+    local bags = ns.bags or ns.RunBagCheck()
+    local v = { rows = {}, buttons = {} }
+    if bags.message then v.message = bags.message; return v end
+    local safe = 0
+    for _, b in ipairs(bags.list) do
+        local color = b.status == "keep" and ORANGE or (b.status == "starts" and BLUE or GREEN)
+        local label = b.status == "keep" and L.BAG_KEEP or (b.status == "starts" and L.BAG_START or L.BAG_SAFE)
+        if b.status == "safe" then safe = safe + 1 end
+        local reasons = {}
+        for i, r in ipairs(b.reasons) do reasons[i] = Views.BagReason(r) end
+        local tip = { itemName(b.itemId), label }
+        for _, r in ipairs(reasons) do tip[#tip + 1] = r end
+        v.rows[#v.rows + 1] = {
+            text = col(color, label) .. "  " .. itemName(b.itemId) .. (b.count > 1 and (" x" .. b.count) or ""),
+            info = reasons[1] or "",
+            tip = tip,
+        }
+    end
+    v.message = #bags.list == 0 and L.BAG_NONE or string.format(L.BAG_HEAD, #bags.list, safe)
+    v.buttons[1] = { label = L.REFRESH, enabled = true, onClick = function() ns.RunBagCheck(); ns.UI.Render() end }
+    return v
+end
+
+---------------------------------------------------------------------------
+-- chains of the zone I'm in
+function Views.ZoneChains(area, data)
+    local seen, chains = {}, {}
+    for id, e in pairs(ns.QuestSource.Entries()) do
+        if e.zone == area and not seen[id] then
+            local depth = ns.Chains.Component(id, data)
+            local members, done, first, firstDepth = 0, 0, nil, math.huge
+            for q, d in pairs(depth) do
+                seen[q] = true
+                members = members + 1
+                if data.done(q) then done = done + 1 end
+                if d < firstDepth or (d == firstDepth and q < first) then first, firstDepth = q, d end
+            end
+            if members >= 2 then chains[#chains + 1] = { first = first, size = members, done = done } end
+        end
+    end
+    table.sort(chains, function(a, b)
+        local la, lb = ns.QuestSource.QuestLevel(a.first) or 0, ns.QuestSource.QuestLevel(b.first) or 0
+        if la ~= lb then return la < lb end
+        return a.first < b.first
+    end)
+    return chains
+end
+
+function Views.chains()
+    local L = ns.L
+    local v = { rows = {}, buttons = {} }
+    if not ns.QuestSource.IndexReady() then v.message = L.INDEXING; return v end
+    local player = ns.Geo.Player()
+    local area = player and ns.QuestSource.AreaFor(player.map)
+    if not area then v.message = L.NO_POSITION; return v end
+    local data = ns.QuestData()
+    data.ok = function(q) return data.done(q) end
+    local chains = Views.ZoneChains(area, data)
+    for _, c in ipairs(chains) do
+        local color = c.done == c.size and GREEN or (c.done > 0 and BLUE or "ffffff")
+        v.rows[#v.rows + 1] = {
+            text = col(color, string.format("[%d] %s", ns.QuestSource.QuestLevel(c.first) or 0, ns.QuestSource.Name(c.first))),
+            info = string.format(L.CHAIN_INFO, c.size, c.done),
+            tip = { ns.QuestSource.Name(c.first), string.format(L.CHAIN_INFO, c.size, c.done), L.CLICK_CHAIN },
+            onClick = function() ns.Diagram.Open(c.first) end,
+        }
+    end
+    v.message = #chains == 0 and L.CHAINS_NONE or string.format(L.CHAINS_HEAD, #chains)
+    return v
+end

@@ -86,6 +86,22 @@ function Availability.Check(id, q, p)
     return true
 end
 
+-- Could this character ever take the quest (race, class, not repeatable,
+-- nothing untracked)? Used for catch-up lists, where prerequisites are about
+-- to be done. Returns true or false, reason.
+function Availability.Eligible(q, p)
+    if (q.questLevel or 0) <= 0 then return false, "nolevel" end
+    if nonZero(q.requiredRaces) and not Availability.HasBit(q.requiredRaces, p.raceMask) then return false, "race" end
+    if nonZero(q.requiredClasses) and not Availability.HasBit(q.requiredClasses, p.classMask) then return false, "class" end
+    local special = q.specialFlags or 0
+    if Availability.HasBit(special, 1) or Availability.HasBit(special, 2) then return false, "special" end
+    if q.requiredSkill or q.requiredRanks or q.requiredMinRep or q.requiredMaxRep
+        or nonZero(q.requiredSpell) or nonZero(q.requiredSpecialization) then
+        return false, "requirement"
+    end
+    return true
+end
+
 -- Fields Check needs, for one GetAll call.
 Availability.FIELDS = {
     "questLevel", "requiredLevel", "requiredMaxLevel", "requiredRaces", "requiredClasses",

@@ -1,0 +1,329 @@
+local _, ns = ...
+
+-- The group, through Syncline's interface (SynclineAPI, Syncline 0.22+).
+-- Without Syncline Sideline works alone. Messages (payload after Syncline's
+-- A^2^Sideline^):
+--   s^<proto>^<gap kind or ->^<missing XP>^<target level>^<blocked>^<skipped>   my status
+--   n^<proto>^<ids>      quests I could take nearby (for group fillers)
+--   c^<proto>^<ids>      my catch-up list (missing prerequisites, skipped quests)
+--   w^<proto>^<ids>      quests in my log and coming guides (bag check: who needs an item)
+--   p^<proto>^f|c^<ids>  leader: start this mini guide (f: fillers, c: catch-up)
+-- ids are comma separated and cut to fit one message.
+local Group = {}
+ns.Group = Group
+
+local PROTO = 1
+local NAME = "Sideline"
+local peers = {}        -- [bare name] = { gap, missing, target, blocked, skipped, near = set, catchup = list, wants = set, t }
+local api
+local lastSent = {}
+local pendingPlan       -- plan from the leader waiting for "take it"
+
+local function Bare(name) return (tostring(name or ""):gsub("%-.*", "")) end
+
+local function L() return ns.L end
+
+function Group.Api()
+    local a = _G.SynclineAPI
+    if type(a) == "table" and type(a.VERSION) == "number" and a.VERSION >= 1 then return a end
+    return nil
+end
+
+function Group.Active() return api ~= nil and ns.Call(api.InGroup) == true end
+function Group.IsLeader() return api ~= nil and ns.Call(api.IsLeader) == true end
+
+local function idsString(ids, maxLen)
+    local parts, len = {}, 0
+    for _, id in ipairs(ids or {}) do
+        local s = tostring(id)
+        if len + #s + 1 > maxLen then break end
+        parts[#parts + 1] = s
+        len = len + #s + 1
+    end
+    return table.concat(parts, ",")
+end
+
+local function parseIds(text)
+    local out = {}
+    for id in tostring(text or ""):gmatch("%d+") do out[#out + 1] = tonumber(id) end
+    return out
+end
+
+local function set(list)
+    local s = {}
+    for _, id in ipairs(list) do s[id] = true end
+    return s
+end
+
+-- sends only when the content changed (or force)
+local function send(slot, payload, force)
+    if not (api and Group.Active()) then return end
+    if not force and lastSent[slot] == payload then return end
+    if ns.Call(api.Send, NAME, payload, slot) then lastSent[slot] = payload end
+end
+
+local function room(prefixLen)
+    local max = ns.Call(api.MaxPayload, NAME) or 200
+    return max - prefixLen
+end
+
+---------------------------------------------------------------------------
+-- what I tell the group
+---------------------------------------------------------------------------
+function Group.Publish(force)
+    if not (api and Group.Active()) then return end
+    local st, check = ns.state or {}, ns.check or {}
+    local gap = st.gap
+    local blocked = check.result and #check.result.blocked or 0
+    local skipped = check.result and #check.result.skipped or 0
+    send("s", table.concat({ "s", PROTO, gap and gap.kind or "-", gap and gap.missing or 0,
+        gap and gap.targetLevel or 0, blocked, skipped }, "^"), force)
+
+    local near = {}
+    for _, c in ipairs(st.ranked or {}) do near[#near + 1] = c.questId end
+    send("n", "n^" .. PROTO .. "^" .. idsString(near, room(8)), force)
+    send("c", "c^" .. PROTO .. "^" .. idsString(check.list or {}, room(8)), force)
+
+    -- quests I still need: in my log first, then the coming guide steps
+    local wants = {}
+    local cql = _G.C_QuestLog
+    local n = ns.Num(cql and ns.Call(cql.GetNumQuestLogEntries)) or 0
+    for i = 1, n do
+        local info = ns.Call(cql.GetInfo, i)
+        local id = type(info) == "table" and not ns.IsTrue(info.isHeader) and ns.Num(info.questID)
+        if id and id > 0 then wants[#wants + 1] = id end
+    end
+    send("w", "w^" .. PROTO .. "^" .. idsString(wants, room(8)), force)
+end
+
+---------------------------------------------------------------------------
+-- what the group tells me
+---------------------------------------------------------------------------
+function Group.OnMessage(sender, payload)
+    local f = {}
+    for field in (tostring(payload) .. "^"):gmatch("(.-)%^") do f[#f + 1] = field end
+    if tonumber(f[2]) ~= PROTO then return end
+    local who = Bare(sender)
+    local p = peers[who] or {}
+    peers[who] = p
+    local kind = f[1]
+    if kind == "s" then
+        p.gap = f[3] ~= "-" and f[3] or nil
+        p.missing, p.target = tonumber(f[4]) or 0, tonumber(f[5]) or 0
+        p.blocked, p.skipped = tonumber(f[6]) or 0, tonumber(f[7]) or 0
+    elseif kind == "n" then
+        p.near = set(parseIds(f[3]))
+    elseif kind == "c" then
+        p.catchup = parseIds(f[3])
+    elseif kind == "w" then
+        p.wants = set(parseIds(f[3]))
+    elseif kind == "p" then
+        Group.OnPlan(sender, f[3], parseIds(f[4]))
+        return
+    end
+    if api then ns.Call(api.Changed) end
+    if ns.UI.IsShown() then ns.UI.Render() end
+end
+
+function Group.Peers() return peers end
+
+-- members (with Sideline) who still need a quest: for the bag check
+function Group.Wants(questId)
+    local out = {}
+    for who, p in pairs(peers) do
+        if p.wants and p.wants[questId] then out[#out + 1] = who end
+    end
+    table.sort(out)
+    return #out > 0 and out or nil
+end
+
+---------------------------------------------------------------------------
+-- plans for the whole group
+---------------------------------------------------------------------------
+-- fillers every Sideline member has nearby (members without Sideline don't count)
+function Group.CommonNear()
+    local common
+    for _, p in pairs(peers) do
+        if p.near then
+            if not common then
+                common = {}
+                for id in pairs(p.near) do common[id] = true end
+            else
+                for id in pairs(common) do if not p.near[id] then common[id] = nil end end
+            end
+        end
+    end
+    return common
+end
+
+-- XP the group still needs: the largest gap of anyone
+function Group.Missing()
+    local missing = ns.state and ns.state.gap and ns.state.gap.missing or 0
+    for _, p in pairs(peers) do
+        if p.gap and p.missing > missing then missing = p.missing end
+    end
+    return missing > 0 and missing or nil
+end
+
+-- everyone's catch-up quests, mine first, without duplicates
+function Group.CatchUpUnion()
+    local out, seen = {}, {}
+    local function add(list)
+        for _, id in ipairs(list or {}) do
+            if not seen[id] then seen[id] = true; out[#out + 1] = id end
+        end
+    end
+    add(ns.check and ns.check.list)
+    local names = {}
+    for who in pairs(peers) do names[#names + 1] = who end
+    table.sort(names)
+    for _, who in ipairs(names) do add(peers[who].catchup) end
+    return out
+end
+
+function Group.PlanFillers()
+    local common = Group.CommonNear()
+    local state = ns.Compute(common)
+    local picks = state.picks or {}
+    -- cover the largest gap in the group
+    local missing = Group.Missing()
+    if missing and state.ranked then
+        picks = ns.Planner.Pick(state.ranked, missing, ns.PlannerOpts())
+        picks = ns.Planner.Order(picks, ns.Geo.Player())
+    end
+    return picks, state
+end
+
+-- leader: send the plan and start it here
+function Group.StartFillers()
+    if not Group.IsLeader() then return end
+    local picks, state = Group.PlanFillers()
+    if #picks == 0 then ns.Print(L().NO_QUESTS); return end
+    local ids = {}
+    for _, p in ipairs(picks) do ids[#ids + 1] = p.questId end
+    send("p", "p^" .. PROTO .. "^f^" .. idsString(ids, room(10)), true)
+    if ns.StartGuide(picks, "fill", state.main) then ns.UI.Hide() end
+end
+
+function Group.StartCatchUp()
+    if not Group.IsLeader() then return end
+    local ids = Group.CatchUpUnion()
+    if #ids == 0 then return end
+    local text = idsString(ids, room(10))
+    send("p", "p^" .. PROTO .. "^c^" .. text, true)
+    if ns.StartGuide(ns.PicksFor(parseIds(text)), "catchup") then ns.UI.Hide() end
+end
+
+-- a member gets the leader's plan: take it right away or ask first
+function Group.OnPlan(sender, kind, ids)
+    if #ids == 0 then return end
+    local isLeader = false
+    for _, m in ipairs(ns.Call(api.Members) or {}) do
+        if m.lead and Bare(m.name) == Bare(sender) then isLeader = true end
+    end
+    if not isLeader then return end
+    pendingPlan = { kind = kind == "c" and "catchup" or "fill", ids = ids, from = Bare(sender) }
+    if ns.Opt("groupAuto") and not ns.InCombat() then
+        Group.TakePlan()
+    else
+        ns.UI.Show()
+        ns.UI.Render()
+    end
+end
+
+function Group.PendingPlan() return pendingPlan end
+
+function Group.TakePlan()
+    local plan = pendingPlan
+    if not plan then return end
+    if ns.InCombat() then ns.Print(L().COMBAT_WAIT); return end
+    pendingPlan = nil
+    if ns.StartGuide(ns.PicksFor(plan.ids), plan.kind) then ns.UI.Hide() end
+end
+
+function Group.DeclinePlan() pendingPlan = nil; ns.UI.Render() end
+
+---------------------------------------------------------------------------
+-- Syncline's card and strip
+---------------------------------------------------------------------------
+local function line(who, p)
+    local Lx = L()
+    local parts = {}
+    if p.gap then parts[#parts + 1] = string.format(Lx.GROUP_GAP, ns.FormatNumber(p.missing)) end
+    if (p.blocked or 0) + (p.skipped or 0) > 0 then
+        parts[#parts + 1] = string.format(Lx.GROUP_CHECK, (p.blocked or 0) + (p.skipped or 0))
+    end
+    if #parts == 0 then return nil end
+    return who .. ": " .. table.concat(parts, " · ")
+end
+
+local function myPeer()
+    local st, check = ns.state or {}, ns.check or {}
+    return {
+        gap = st.gap and st.gap.kind, missing = st.gap and st.gap.missing or 0,
+        blocked = check.result and #check.result.blocked or 0,
+        skipped = check.result and #check.result.skipped or 0,
+    }
+end
+
+function Group.Rows(snap)
+    local rows = {}
+    local Lx = L()
+    for _, m in ipairs(snap and snap.members or {}) do
+        local who = Bare(m.name)
+        local p = m.me and myPeer() or peers[who]
+        local text = p and line(who, p)
+        if text then
+            rows[#rows + 1] = { text = text, tip = { Lx.TITLE, Lx.GROUP_TIP }, onClick = function() ns.Refresh(true) end }
+        end
+    end
+    if snap and snap.isLeader then
+        if Group.Missing() then
+            rows[#rows + 1] = { text = "|cff4fc3f7" .. Lx.GROUP_START_FILL .. "|r",
+                tip = { Lx.GROUP_START_FILL, Lx.GROUP_START_FILL_TIP }, onClick = Group.StartFillers }
+        end
+        if #Group.CatchUpUnion() > 0 then
+            rows[#rows + 1] = { text = "|cff4fc3f7" .. Lx.GROUP_START_CATCHUP .. "|r",
+                tip = { Lx.GROUP_START_CATCHUP, Lx.GROUP_START_CATCHUP_TIP }, onClick = Group.StartCatchUp }
+        end
+    end
+    if pendingPlan then
+        rows[#rows + 1] = { text = "|cfff2b84d" .. string.format(Lx.PLAN_FROM, pendingPlan.from) .. "|r",
+            tip = { Lx.TITLE, Lx.PLAN_TIP }, onClick = Group.TakePlan }
+    end
+    return rows
+end
+
+function Group.DockLines(snap)
+    local out = {}
+    local Lx = L()
+    local st = ns.state or {}
+    if pendingPlan then
+        out[#out + 1] = { text = "|cfff2b84d" .. string.format(Lx.PLAN_FROM, pendingPlan.from) .. "|r",
+            tip = Lx.PLAN_TIP, onClick = Group.TakePlan }
+    end
+    local gaps = 0
+    for _, p in pairs(peers) do if p.gap then gaps = gaps + 1 end end
+    if st.gap then gaps = gaps + 1 end
+    if gaps > 0 then
+        out[#out + 1] = { text = "|cff4fc3f7Sideline|r: " .. string.format(Lx.DOCK_GAPS, gaps),
+            tip = Lx.GROUP_TIP, onClick = function() ns.Refresh(true) end }
+    end
+    return out
+end
+
+function Group.Init()
+    api = Group.Api()
+    if not api then return end
+    ns.Call(api.Register, NAME, {
+        title = ns.L.GROUP_CARD,
+        onMessage = Group.OnMessage,
+        onRequest = function() Group.Publish(true) end,
+        rows = Group.Rows,
+        dock = Group.DockLines,
+        views = { full = true, quests = true, compact = true },
+    })
+end
+
+-- tests
+function Group._Reset() peers, lastSent, pendingPlan, api = {}, {}, nil, nil end

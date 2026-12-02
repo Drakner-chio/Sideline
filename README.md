@@ -1,17 +1,31 @@
 # Sideline
 
-WoW-Forever-Addon: füllt Lücken in RestedXP-Guides mit Nebenquests in der Nähe.
+WoW-Forever-Addon rund um RestedXP-Guides: füllt Lücken mit Nebenquests, holt übersprungene Questketten nach, prüft die Taschen und zeigt Questketten als Diagramm. In der Gruppe über [Syncline](https://github.com/Drakner-chio/syncline).
 
-- **Grind-Schritte** („bis Stufe X grinden“): statt Mobs zu farmen, schlägt Sideline Quests vor, die die fehlenden EP bringen.
-- **Zu niedrige Stufe** für die nächsten Quests im Guide: Füllquests vorher.
-- Ein Klick macht daraus einen kleinen RestedXP-Guide. RestedXP übernimmt Pfeil, Annehmen und Abgeben und kehrt danach zum Hauptguide zurück.
+Benötigt: **RestedXP Guides** und das Addon **QuestieDB** (Questdaten über dessen öffentliche API `LibQuestieDB`). Questie selbst ist nicht nötig. Optional: **Syncline** (ab 0.22) für die Gruppe, **TomTom** für Pfeile.
 
-Benötigt: RestedXP Guides und das Addon QuestieDB (Questdaten über dessen öffentliche API `LibQuestieDB`). Questie selbst ist nicht nötig.
+## Was es kann
+
+**Lücken** – Grind-Schritte („bis Stufe X“) und Quests, die zu hoch für dich sind, erkennt Sideline und schlägt Nebenquests in der Nähe vor, nach EP pro Minute sortiert. Ein Klick macht daraus einen kleinen RestedXP-Guide; danach geht es im Hauptguide weiter.
+
+**Guide-Check** – Beim Laden eines Guides: welche Quests noch nicht gehen, weil eine frühere Quest fehlt, und welche du unterwegs nicht angenommen hast. Der **Nachhol-Guide** macht die fehlenden Quests in der richtigen Reihenfolge und springt zurück.
+
+**Suche** – Quest nach Name oder ID: erledigt? Wo steht sie in ihrer Kette?
+
+**Taschen** – Für jeden Questgegenstand: kann weg, oder welche Quest, welcher kommende Guide oder wer in der Gruppe ihn noch braucht.
+
+**Ketten** – Die Questketten deines Gebiets, jede als Diagramm. Ein Klick auf eine Quest markiert den Questgeber auf der Karte (mit TomTom auch als Pfeil).
+
+**Gruppe (mit Syncline)** – Karte im Syncline-Gruppenfenster und Zeile in der Leiste: wer eine Lücke hat, wer Quests nachholen muss. Der Leiter plant für alle („Lücke für alle füllen“, „Nachholen für alle“), die anderen übernehmen den Plan mit einem Klick. Jeder kann auch allein planen.
 
 ## Befehle
-- `/sideline` – Fenster öffnen/schließen
-- `/sideline auto` – automatisch öffnen bei Lücken an/aus
-- `/sideline help`
+- `/sideline` oder `/sdl` – Fenster öffnen/schließen
+- `/sdl prüfen` (`check`) – Guide-Check
+- `/sdl taschen` (`bags`) – Taschen-Check
+- `/sdl ketten` (`chains`) – Questketten im Gebiet
+- `/sdl <Text>` oder `/sdl suche <Text>` – Questsuche
+- `/sdl auto` – bei neuen Lücken automatisch öffnen an/aus
+- `/sdl hilfe` (`help`)
 
 ## Entwicklung
 ```

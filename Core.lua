@@ -1,7 +1,7 @@
 local ADDON, ns = ...
 
 ns.name = ADDON
-ns.version = "0.2.0"
+ns.version = "0.3.0"
 
 -- Secret values: game queries may return protected values. Never compare or
 -- do arithmetic on them directly; only plain values pass these helpers.
@@ -72,6 +72,9 @@ ns.defaults = {
     upcomingSteps = 4,       -- steps ahead checked for too-high quests
     maxLevelAbove = 2,       -- suggest quests at most this many levels above you
     indexBudget = 250,       -- quests indexed per frame
+    guidesAhead = 3,         -- bag check: how many coming guides to read
+    announceCheck = true,    -- chat line when a new guide has quests that can't be done
+    groupAuto = false,       -- take the leader's mini guide without asking
 }
 
 function ns.InitDB()
