@@ -185,22 +185,72 @@ function ns.PicksFor(ids)
     return picks
 end
 
+-- Mini guides are kept per character (the newest few) and registered again
+-- after a reload or login: RestedXP remembers the loaded guide, not its text.
+local KEEP_GUIDES = 6
+
+local function mainGuide()
+    local guide = RXPA.CurrentGuide()
+    if guide and not RXPA.IsSidelineGuide(guide) then return { group = guide.group, name = guide.name } end
+end
+
+local function ids(picks)
+    local out = {}
+    for i, p in ipairs(picks) do out[i] = p.questId end
+    return out
+end
+
+-- Builds the text of a mini guide and keeps it. Returns text, name.
+function ns.BuildGuide(picks, kind, main, name)
+    name = name or ns.GuideBuilder.NameFor(kind, ids(picks))
+    local display = string.format(kind == "catchup" and L.G_TITLE_CATCHUP or L.G_TITLE_FILL, #picks)
+    local text = ns.GuideBuilder.Build(picks, main, name, L, { sequential = kind == "catchup", display = display })
+    local store = ns.char.guides
+    if not store[name] then
+        table.insert(ns.char.guideOrder, name)
+        while #ns.char.guideOrder > KEEP_GUIDES do
+            store[table.remove(ns.char.guideOrder, 1)] = nil
+        end
+    end
+    store[name] = text
+    return text, name
+end
+
 -- Builds and loads a mini guide. kind = "fill" | "catchup".
+-- In a group (Syncline) the quest list goes to the others first, so they have
+-- the same guide when Syncline hands them the leader's guide.
 function ns.StartGuide(picks, kind, main)
     if inCombat() then ns.Print(L.COMBAT_WAIT); return false end
     if not (picks and #picks > 0) then return false end
-    if not main then
-        local guide = RXPA.CurrentGuide()
-        if guide and not RXPA.IsSidelineGuide(guide) then main = { group = guide.group, name = guide.name } end
+    main = main or mainGuide()
+    if ns.Group and ns.Group.Active() then
+        picks = ns.Group.Fit(picks)
     end
-    ns.char.guideVersion = (ns.char.guideVersion or 0) + 1
-    local text, name = ns.GuideBuilder.Build(picks, main, ns.char.guideVersion, L, { sequential = kind == "catchup" })
+    local text, name = ns.BuildGuide(picks, kind, main)
+    if ns.Group then ns.Group.Announce(kind, name, ids(picks)) end
     if RXPA.StartGuide(text, name) then
         ns.Print(string.format(L.STARTED, tostring(main and main.name or "?")))
         return true
     end
     ns.Print(L.START_FAILED)
     return false
+end
+
+-- Somebody in the group started a mini guide: build the same one here, not
+-- loaded – Syncline loads it like any guide of the leader.
+function ns.PrepareGuide(kind, name, questIds)
+    if not (QS.Ready() and name and #questIds > 0) then return false end
+    local text = ns.char.guides[name]
+    if not text then text = ns.BuildGuide(ns.PicksFor(questIds), kind, mainGuide(), name) end
+    return RXPA.RegisterGuide(text, name) ~= nil
+end
+
+-- after a reload or login
+function ns.RestoreGuides()
+    for _, name in ipairs(ns.char.guideOrder) do
+        local text = ns.char.guides[name]
+        if text then RXPA.RegisterGuide(text, name) end
+    end
 end
 
 function ns.StartPlan()
@@ -313,6 +363,7 @@ events:SetScript("OnEvent", function(self, event, arg1)
         self:UnregisterEvent("ADDON_LOADED")
         ns.InitDB()
         L = ns.L
+        ns.RestoreGuides()
         if ns.Group then ns.Group.Init() end
         ns.UpdateMinimapButton()
         ns.Options.Register()

@@ -175,6 +175,19 @@ function RXPAdapter.Upcoming(guide, from, ahead)
     return res
 end
 
+-- Registers a mini guide without loading it (Syncline loads it for the group,
+-- or it comes back after a reload). Returns the guide table or nil.
+function RXPAdapter.RegisterGuide(text, name)
+    local rxp = RXPAdapter.Get()
+    local api = _G.RXPGuides
+    if not (rxp and type(api) == "table" and type(api.RegisterGuide) == "function") then return nil end
+    local have = ns.Call(rxp.GetGuideTable, ns.GuideBuilder.GROUP, name)
+    if type(have) == "table" then return have end
+    if not pcall(api.RegisterGuide, text) then return nil end
+    local guide = ns.Call(rxp.GetGuideTable, ns.GuideBuilder.GROUP, name)
+    return type(guide) == "table" and guide or nil
+end
+
 -- Registers the mini guide text and loads it. Returns true on success.
 function RXPAdapter.StartGuide(text, name)
     local rxp = RXPAdapter.Get()
@@ -182,10 +195,8 @@ function RXPAdapter.StartGuide(text, name)
     if not (rxp and type(api) == "table" and type(api.RegisterGuide) == "function") then
         return false
     end
-    local ok = pcall(api.RegisterGuide, text)
-    if not ok then return false end
-    local guide = ns.Call(rxp.GetGuideTable, ns.GuideBuilder.GROUP, name)
-    if type(guide) ~= "table" then return false end
+    local guide = RXPAdapter.RegisterGuide(text, name)
+    if not guide then return false end
     local loaded = pcall(rxp.LoadGuide, rxp, guide)
     return loaded and true or false
 end

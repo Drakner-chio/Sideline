@@ -40,7 +40,7 @@
 
 - Sideline shows up as a **card in Syncline's group window** and as a **line under your RestedXP guide**: who has a gap, who has quests to catch up
 - **The leader plans for everyone:** *Fill the gap for everyone* – only quests every member with Sideline has nearby, enough for the largest gap in the group – or *Catch up for everyone* – one guide with everyone's missing quests (RestedXP skips what someone has already done)
-- **Members take the plan with one click** – or automatically, if they like. Everyone can still plan just for themselves
+- **Nobody has to click:** whatever mini guide the leader starts – for the group or just for himself – everyone gets the same guide, and **Syncline loads it** like any guide of the leader (with each player's own Syncline setting: switch right away or ask first). Everyone can still plan just for themselves
 - The bag check knows when **someone in the group still needs an item** – trade it instead of deleting it
 
 ![Your skin. Your colours.](https://raw.githubusercontent.com/Drakner-chio/Sideline/main/docs/images/sideline-6.jpg)

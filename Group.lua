@@ -7,17 +7,19 @@ local _, ns = ...
 --   n^<proto>^<ids>      quests I could take nearby (for group fillers)
 --   c^<proto>^<ids>      my catch-up list (missing prerequisites, skipped quests)
 --   w^<proto>^<ids>      quests in my log and coming guides (bag check: who needs an item)
---   p^<proto>^f|c^<ids>  leader: start this mini guide (f: fillers, c: catch-up)
+--   p^<proto>^f|c^<name>^<ids>  I started this mini guide (f: fillers, c: catch-up):
+--                         everyone builds the same guide under the same name,
+--                         not loaded – Syncline loads the leader's guide for all.
 -- ids are comma separated and cut to fit one message.
 local Group = {}
 ns.Group = Group
 
-local PROTO = 1
+local PROTO = 2
 local NAME = "Sideline"
 local peers = {}        -- [bare name] = { gap, missing, target, blocked, skipped, near = set, catchup = list, wants = set, t }
 local api
 local lastSent = {}
-local pendingPlan       -- plan from the leader waiting for "take it"
+local lastPlan          -- my last "p" payload, sent again when someone asks
 
 local function Bare(name) return (tostring(name or ""):gsub("%-.*", "")) end
 
@@ -118,7 +120,7 @@ function Group.OnMessage(sender, payload)
     elseif kind == "w" then
         p.wants = set(parseIds(f[3]))
     elseif kind == "p" then
-        Group.OnPlan(sender, f[3], parseIds(f[4]))
+        Group.OnPlan(sender, f[3], f[4], parseIds(f[5]))
         return
     end
     if api then ns.Call(api.Changed) end
@@ -194,14 +196,34 @@ function Group.PlanFillers()
     return picks, state
 end
 
--- leader: send the plan and start it here
+-- The quests that fit into one plan message (the guide is built from exactly these).
+function Group.Fit(picks)
+    if not api then return picks end
+    local room = (ns.Call(api.MaxPayload, NAME) or 200) - 4 - 2 - 2 - 18 - 2
+    local out, len = {}, 0
+    for _, p in ipairs(picks) do
+        local n = #tostring(p.questId) + 1
+        if len + n > room then break end
+        out[#out + 1] = p
+        len = len + n
+    end
+    return out
+end
+
+-- Before I load a mini guide: tell the group which one (ns.StartGuide).
+function Group.Announce(kind, name, ids)
+    if not (api and Group.Active()) then return end
+    local list = {}
+    for i, id in ipairs(ids) do list[i] = tostring(id) end
+    lastPlan = table.concat({ "p", PROTO, kind == "catchup" and "c" or "f", name, table.concat(list, ",") }, "^")
+    send("p", lastPlan, true)
+end
+
+-- leader, for everyone: fillers all have nearby / everyone's catch-up quests
 function Group.StartFillers()
     if not Group.IsLeader() then return end
     local picks, state = Group.PlanFillers()
     if #picks == 0 then ns.Print(L().NO_QUESTS); return end
-    local ids = {}
-    for _, p in ipairs(picks) do ids[#ids + 1] = p.questId end
-    send("p", "p^" .. PROTO .. "^f^" .. idsString(ids, room(10)), true)
     if ns.StartGuide(picks, "fill", state.main) then ns.UI.Hide() end
 end
 
@@ -209,39 +231,28 @@ function Group.StartCatchUp()
     if not Group.IsLeader() then return end
     local ids = Group.CatchUpUnion()
     if #ids == 0 then return end
-    local text = idsString(ids, room(10))
-    send("p", "p^" .. PROTO .. "^c^" .. text, true)
-    if ns.StartGuide(ns.PicksFor(parseIds(text)), "catchup") then ns.UI.Hide() end
+    if ns.StartGuide(ns.PicksFor(ids), "catchup") then ns.UI.Hide() end
 end
 
--- a member gets the leader's plan: take it right away or ask first
-function Group.OnPlan(sender, kind, ids)
-    if #ids == 0 then return end
-    local isLeader = false
+-- Someone started a mini guide: prepare the same one here. When it is the
+-- leader's, Syncline loads it with everyone's own Syncline setting.
+function Group.OnPlan(sender, kind, name, ids)
+    if #ids == 0 or type(name) ~= "string" or not name:find("^Sideline [CF]%-%x+$") then return end
+    local ready = ns.PrepareGuide(kind == "c" and "catchup" or "fill", name, ids)
+    local fromLeader = false
     for _, m in ipairs(ns.Call(api.Members) or {}) do
-        if m.lead and Bare(m.name) == Bare(sender) then isLeader = true end
+        if m.lead and Bare(m.name) == Bare(sender) then fromLeader = true end
     end
-    if not isLeader then return end
-    pendingPlan = { kind = kind == "c" and "catchup" or "fill", ids = ids, from = Bare(sender) }
-    if ns.Opt("groupAuto") and not ns.InCombat() then
-        Group.TakePlan()
-    else
-        ns.UI.Show()
-        ns.UI.Render()
-    end
+    if ready and fromLeader then ns.Print(string.format(L().PLAN_READY, Bare(sender))) end
 end
 
-function Group.PendingPlan() return pendingPlan end
-
-function Group.TakePlan()
-    local plan = pendingPlan
-    if not plan then return end
-    if ns.InCombat() then ns.Print(L().COMBAT_WAIT); return end
-    pendingPlan = nil
-    if ns.StartGuide(ns.PicksFor(plan.ids), plan.kind) then ns.UI.Hide() end
+-- my mini guide is still loaded: the plan again for whoever asks (reload, join)
+local function resendPlan()
+    if not lastPlan then return end
+    local name = lastPlan:match("^p%^%d+%^[cf]%^([^%^]+)%^")
+    local guide = ns.RXPAdapter.CurrentGuide()
+    if guide and guide.name == name then send("p", lastPlan, true) end
 end
-
-function Group.DeclinePlan() pendingPlan = nil; ns.UI.Render() end
 
 ---------------------------------------------------------------------------
 -- Syncline's card and strip
@@ -287,10 +298,6 @@ function Group.Rows(snap)
                 tip = { Lx.GROUP_START_CATCHUP, Lx.GROUP_START_CATCHUP_TIP }, onClick = Group.StartCatchUp }
         end
     end
-    if pendingPlan then
-        rows[#rows + 1] = { text = "|cfff2b84d" .. string.format(Lx.PLAN_FROM, pendingPlan.from) .. "|r",
-            tip = { Lx.TITLE, Lx.PLAN_TIP }, onClick = Group.TakePlan }
-    end
     return rows
 end
 
@@ -298,10 +305,6 @@ function Group.DockLines(snap)
     local out = {}
     local Lx = L()
     local st = ns.state or {}
-    if pendingPlan then
-        out[#out + 1] = { text = "|cfff2b84d" .. string.format(Lx.PLAN_FROM, pendingPlan.from) .. "|r",
-            tip = Lx.PLAN_TIP, onClick = Group.TakePlan }
-    end
     local gaps = 0
     for _, p in pairs(peers) do if p.gap then gaps = gaps + 1 end end
     if st.gap then gaps = gaps + 1 end
@@ -318,7 +321,7 @@ function Group.Init()
     ns.Call(api.Register, NAME, {
         title = ns.L.GROUP_CARD,
         onMessage = Group.OnMessage,
-        onRequest = function() Group.Publish(true) end,
+        onRequest = function() Group.Publish(true); resendPlan() end,
         rows = Group.Rows,
         dock = Group.DockLines,
         views = { full = true, quests = true, compact = true },
@@ -326,4 +329,4 @@ function Group.Init()
 end
 
 -- tests
-function Group._Reset() peers, lastSent, pendingPlan, api = {}, {}, nil, nil end
+function Group._Reset() peers, lastSent, lastPlan, api = {}, {}, nil, nil end

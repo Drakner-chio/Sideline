@@ -28,10 +28,21 @@ main: { group, name } of the main guide (RestedXP continues there via #next)
 version: number (newer replaces the older Sideline guide)
 L: locale table
 ]]
--- RestedXP keeps the first guide registered under a name, so every mini guide
--- gets its own name ("Sideline 3"). Returns text, name.
-function GuideBuilder.NameFor(version)
-    return GuideBuilder.NAME .. " " .. tostring(version or 1)
+-- A guide's name comes from what it contains (kind and quest ids), the same
+-- on every client and in every language: "Sideline C-3f2a1b". So the whole
+-- group builds the same guide under the same name and Syncline sees one guide.
+-- (RestedXP keeps the first guide registered under a name; same name = same
+-- content, so that is fine.)
+local function hash(text)
+    local h = 5381
+    for i = 1, #text do h = (h * 33 + text:byte(i)) % 16777216 end
+    return string.format("%06x", h)
+end
+
+function GuideBuilder.NameFor(kind, ids)
+    local list = {}
+    for i, id in ipairs(ids or {}) do list[i] = tostring(id) end
+    return GuideBuilder.NAME .. " " .. (kind == "catchup" and "C" or "F") .. "-" .. hash(kind .. ":" .. table.concat(list, ","))
 end
 
 local function acceptLines(lines, p, L)
@@ -58,19 +69,21 @@ end
 
 -- opts.sequential: one quest after the other (catch-up: chains in order);
 -- otherwise accept all, do all, turn in all (fillers nearby).
-function GuideBuilder.Build(picks, main, version, L, opts)
-    local name = GuideBuilder.NameFor(version)
+-- name: from NameFor; opts.display: the title RestedXP shows
+function GuideBuilder.Build(picks, main, name, L, opts)
+    opts = opts or {}
     local lines = {
         "#forever",
         "#name " .. name,
-        "#version " .. tostring(version or 1),
+        "#version 1",
         "#group " .. GuideBuilder.GROUP,
     }
+    if opts.display then lines[#lines + 1] = "#displayname " .. clean(opts.display) end
     if main and main.name then
         local next = main.group and (clean(main.group) .. "\\" .. clean(main.name)) or clean(main.name)
         lines[#lines + 1] = "#next " .. next
     end
-    if opts and opts.sequential then
+    if opts.sequential then
         for _, p in ipairs(picks) do
             acceptLines(lines, p, L)
             completeLines(lines, p, L)

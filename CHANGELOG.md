@@ -7,6 +7,10 @@
 - **Logo** im Spiel (Addon-Liste, Fenster, Minimap) und für CurseForge.
 - Release über GitHub Actions wie bei Syncline (Version eintragen, Workflow lädt zu CurseForge hoch), Tests laufen bei jedem Push.
 - Neue Befehle: `/sdl minimap`, `/sdl look`, `/sdl optionen`.
+- **Gruppe ohne Klicken:** Startet der Leiter einen Mini-Guide (Nebenquests oder Nachholen, für die Gruppe oder nur für sich), schickt Sideline vorher die Questliste an die Gruppe. Jeder baut denselben Guide unter demselben Namen, und **Syncline lädt ihn bei allen** wie jeden anderen Guide des Leiters (mit der eigenen Syncline-Einstellung: sofort wechseln oder fragen). Das „Übernehmen“-Banner und die Einstellung dafür sind weg. Vorher bekamen die anderen nur „Guide fehlt“.
+- Mini-Guides heißen jetzt nach ihrem Inhalt („Sideline C-3f2a1b“) – auf allen Rechnern und in allen Sprachen gleich, damit Syncline sie als denselben Guide erkennt. RestedXP zeigt als Titel „Sideline: Nachholen (12)“ bzw. „Sideline: Nebenquests (3)“.
+- Fehler behoben: Nach `/reload` oder Login war ein geladener Mini-Guide weg. Die letzten sechs Mini-Guides werden jetzt gespeichert und wieder angemeldet.
+- Gruppenprotokoll 2: Mitglieder brauchen alle Sideline 0.4.0.
 
 ## 0.3.1 – 2026-12-02
 

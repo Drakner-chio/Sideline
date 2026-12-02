@@ -34,23 +34,6 @@ function UI.Create()
         f.tabs[i] = b
     end
 
-    -- plan from the group leader
-    local banner = T.Card(f)
-    banner:SetSize(WIDTH - 2 * PAD, 34)
-    banner.mark:SetColorTexture(C.warn[1], C.warn[2], C.warn[3], 1)
-    banner.text = T.Text(banner, "", 12, C.warn)
-    banner.text:SetPoint("LEFT", 12, 0)
-    banner.text:SetWidth(WIDTH - 2 * PAD - 190)
-    banner.yes = T.FlatButton(banner, L.PLAN_TAKE, 84, 22)
-    banner.yes:SetPrimary(true)
-    banner.yes:SetPoint("RIGHT", -94, 0)
-    banner.yes:SetScript("OnClick", function() ns.Group.TakePlan() end)
-    banner.no = T.FlatButton(banner, L.PLAN_DECLINE, 84, 22)
-    banner.no:SetPoint("RIGHT", -6, 0)
-    banner.no:SetScript("OnClick", function() ns.Group.DeclinePlan() end)
-    banner:Hide()
-    f.banner = banner
-
     -- search box
     local box = T.Input(f, WIDTH - 2 * PAD, 26)
     box:SetScript("OnTextChanged", function(self, user)
@@ -137,16 +120,6 @@ function UI.Render()
     UI.lastModel = model
 
     local y = -74
-    local plan = ns.Group and ns.Group.PendingPlan()
-    if plan then
-        f.banner:ClearAllPoints()
-        f.banner:SetPoint("TOPLEFT", PAD, y)
-        f.banner.text:SetText(string.format(L.PLAN_FROM, plan.from) .. " – " .. L["PLAN_" .. plan.kind])
-        f.banner:Show()
-        y = y - 40
-    else
-        f.banner:Hide()
-    end
     if model.search then
         f.box:ClearAllPoints()
         f.box:SetPoint("TOPLEFT", PAD, y)

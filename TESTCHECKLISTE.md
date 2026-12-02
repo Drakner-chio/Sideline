@@ -60,9 +60,12 @@ Vorher: RestedXP und QuestieDB aktiv, Sideline 0.4.0 installiert. Einmal mit und
 ## 7. Gruppe (Syncline 0.22)
 - [ ] Syncline-Gruppenfenster: Karte „Sideline“ mit Lücken/Nachhol-Quests je Spieler (Ansichten Komplett, Quests, Kompakt; im Ansichts-Menü schaltbar).
 - [ ] Syncline-Leiste: Zeile „Sideline: N mit Lücke“ (im Zahnrad-Menü schaltbar); Klick öffnet Sideline.
-- [ ] Leiter: „Lücke für alle füllen“ → alle bekommen „Plan von …“ (Banner in Sideline, Zeile in der Leiste); „Übernehmen“ lädt denselben Mini-Guide.
+- [ ] Leiter: „Lücke für alle füllen“ → bei allen erscheint „Alex hat einen Mini-Guide gestartet – er liegt bereit“, und Syncline wechselt alle in denselben Guide (bei Syncline-Einstellung „fragen“: Syncline-Nachfrage). Kein „Guide fehlt“.
 - [ ] Leiter: „Nachholen für alle“ → Nachhol-Guide bei allen; was jemand schon erledigt hat, überspringt RestedXP bei ihm.
-- [ ] Ein Nicht-Leiter kann keinen Plan schicken.
+- [ ] Leiter: auch „Nachholen“ (nur für sich) landet bei allen per Syncline.
+- [ ] Syncline-Gruppenfenster: alle im selben Guide („Sideline: Nachholen (12)“), Schritte vergleichbar; Überspringen/Herholen funktioniert.
+- [ ] Mitglied macht `/reload` im Mini-Guide: Guide ist danach noch da und geladen.
+- [ ] Am Ende springt jeder in seinen Hauptguide zurück, Syncline bleibt synchron.
 - [ ] Taschen-Check: Gegenstand, den ein anderer für eine Quest im Log braucht → „Bob braucht es noch“.
 - [ ] Gemischte Clients (Deutsch/Englisch): Questnamen jeweils in der eigenen Sprache.
 - [ ] Ohne Syncline: kein Fehler, Gruppenknöpfe fehlen.

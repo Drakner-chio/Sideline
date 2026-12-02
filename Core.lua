@@ -79,7 +79,6 @@ ns.defaults = {
     indexBudget = 250,       -- quests indexed per frame
     guidesAhead = 3,         -- bag check: how many coming guides to read
     announceCheck = true,    -- chat line when a new guide has quests that can't be done
-    groupAuto = false,       -- take the leader's mini guide without asking
     minimapButton = true,
     look = "auto",           -- auto: EllesmereUI / ElvUI / RestedXP theme when there; own: Sideline's
     ownLook = false,
@@ -95,7 +94,9 @@ function ns.InitDB()
         if ns.db[k] == nil then ns.db[k] = v end
     end
     ns.db.xpMax = type(ns.db.xpMax) == "table" and ns.db.xpMax or {}
-    ns.char.guideVersion = ns.char.guideVersion or 0
+    ns.char.guideVersion = nil
+    ns.char.guides = type(ns.char.guides) == "table" and ns.char.guides or {}
+    ns.char.guideOrder = type(ns.char.guideOrder) == "table" and ns.char.guideOrder or {}
 end
 
 function ns.Opt(key)
