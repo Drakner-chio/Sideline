@@ -640,7 +640,7 @@ test("group: the leader's mini guide is ready for everyone under the same name",
     -- member: same guide, same name, registered but not loaded (Syncline loads it)
     local sl2 = fakeSyncline(false, { { name = "Leader", lead = true }, { name = "Me", me = true } })
     local extra2, result2 = fakeWorld({ globals = { SynclineAPI = sl2.api } })
-    local ns2 = boot(extra2)
+    local ns2, env2 = boot(extra2)
     ns2.Refresh()
     sl2.def.onMessage("Leader-Realm", "p^2^f^Bad name^200")
     eq(result2(), nil, "only Sideline names")
@@ -650,6 +650,12 @@ test("group: the leader's mini guide is ready for everyone under the same name",
     has(text2, ".accept 200")
     eq(loaded2, nil, "not loaded by Sideline")
     has(STUB.lastPrint, "Syncline lädt ihn")
+    -- quests already turned in here: say that RestedXP skips their steps
+    local cql = env2.C_QuestLog or {}
+    env2.C_QuestLog = cql
+    cql.IsQuestFlaggedCompleted = function(id) return id == 200 end
+    sl2.def.onMessage("Leader-Realm", plan)
+    has(STUB.lastPrint, "1 der 1 Quests darin hast du schon abgegeben")
     -- kept for a reload: a fresh start registers it again
     local extra3, result3 = fakeWorld({ globals = { SidelineCharDB = ns2.char } })
     boot(extra3)

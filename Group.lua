@@ -256,7 +256,15 @@ function Group.OnPlan(sender, kind, name, ids, travel)
     for _, m in ipairs(ns.Call(api.Members) or {}) do
         if m.lead and Bare(m.name) == Bare(sender) then fromLeader = true end
     end
-    if ready and fromLeader then ns.Print(string.format(L().PLAN_READY, Bare(sender))) end
+    if ready and fromLeader then
+        ns.Print(string.format(L().PLAN_READY, Bare(sender)))
+        -- quests I already turned in: RestedXP skips their steps here by itself
+        local cql, done = _G.C_QuestLog, 0
+        for _, id in ipairs(ids) do
+            if ns.IsTrue(cql and ns.Call(cql.IsQuestFlaggedCompleted, id)) then done = done + 1 end
+        end
+        if done > 0 then ns.Print(string.format(L().PLAN_DONE_HERE, done, #ids)) end
+    end
 end
 
 -- my mini guide is still loaded: the plan again for whoever asks (reload, join)
