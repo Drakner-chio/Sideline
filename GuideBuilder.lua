@@ -80,6 +80,7 @@ end
 
 GuideBuilder.MAX_TEXT = 220
 GuideBuilder.MAX_COMPLETE = 6
+GuideBuilder.SHORT_TEXT = 70
 
 -- What to do: objective text, where (arrow to the nearest target), and one
 -- .complete line per objective so RestedXP shows the progress ("0/30").
@@ -91,17 +92,38 @@ local function completeLines(lines, p, L)
     local first = o.targets and o.targets[1]
     local g = first and gotoLine(first.point)
     if g then lines[#lines + 1] = g end
-    local text = string.format(L.G_COMPLETE, clean(p.name))
-    if o.text and o.text ~= "" then text = text .. ": " .. clean(o.text) end
-    if #text > GuideBuilder.MAX_TEXT then text = text:sub(1, GuideBuilder.MAX_TEXT - 3) .. "..." end
+    -- short: the arrow shows this line. "Quest: 9× Item" or "Erledige Quest";
+    -- the long objective text only when nothing better is known
+    local text
+    if o.goals and #o.goals > 0 then
+        local g = {}
+        for i, s in ipairs(o.goals) do
+            if i > 2 then break end
+            g[#g + 1] = clean(s)
+        end
+        text = clean(p.name) .. ": " .. table.concat(g, ", ")
+    elseif o.text and o.text ~= "" then
+        text = clean(p.name) .. ": " .. clean(o.text)
+    else
+        text = string.format(L.G_COMPLETE, clean(p.name))
+    end
+    if #text > GuideBuilder.SHORT_TEXT then
+        -- cut on a character boundary (UTF-8), not inside "ä" or "×"
+        local cut = GuideBuilder.SHORT_TEXT - 3
+        while cut > 1 and text:byte(cut + 1) and text:byte(cut + 1) >= 128 and text:byte(cut + 1) < 192 do cut = cut - 1 end
+        text = text:sub(1, cut) .. "..."
+    end
     lines[#lines + 1] = string.format("    >>%s", text)
     if o.targets and #o.targets > 0 then
-        local names = {}
-        for i, t in ipairs(o.targets) do
-            if i > 3 then break end
-            names[#names + 1] = clean(t.name)
+        local names, seen = {}, {}
+        for _, t in ipairs(o.targets) do
+            if #names >= 2 then break end
+            local n = clean(t.name)
+            if n ~= "" and not seen[n] then seen[n] = true; names[#names + 1] = n end
         end
-        lines[#lines + 1] = string.format("    >>%s", string.format(L.G_WHERE, table.concat(names, ", ")))
+        if #names > 0 then
+            lines[#lines + 1] = string.format("    >>%s", string.format(L.G_WHERE, table.concat(names, ", ")))
+        end
     end
     for i = 1, math.min(o.count or 0, GuideBuilder.MAX_COMPLETE) do
         lines[#lines + 1] = string.format("    .complete %d,%d", p.questId, i)

@@ -215,18 +215,32 @@ function QuestSource.Objectives(id, near)
     if not q then return nil end
     local obj = type(q.objectives) == "table" and q.objectives or {}
     local function list(i) return type(obj[i]) == "table" and obj[i] or {} end
-    local targets = {}
-    local function target(name, points)
+    local targets, goals = {}, {}
+    local function target(name, points, where)
         if not name then return end
         local pt = near and nearest(points, near) or points[1]
-        targets[#targets + 1] = { name = name, point = pt }
+        targets[#targets + 1] = { name = where or name, point = pt }
+    end
+    -- short goal: "9× Hauer der Bloodscalp"
+    local function goal(name, n)
+        if not name then return end
+        n = ns.Num(n)
+        goals[#goals + 1] = (n and n > 1) and (n .. "\195\151 " .. name) or name
     end
     local Npc, Obj, Item = lib.Npc, lib.Object, lib.Item
     for _, o in ipairs(list(1)) do
-        if type(o) == "table" then target(nameOf(Npc, o[1]), spawnPoints(Npc, o[1])) end
+        if type(o) == "table" then
+            local n = nameOf(Npc, o[1])
+            target(n, spawnPoints(Npc, o[1]))
+            goal(n, o[3])
+        end
     end
     for _, o in ipairs(list(2)) do
-        if type(o) == "table" then target(nameOf(Obj, o[1]), spawnPoints(Obj, o[1])) end
+        if type(o) == "table" then
+            local n = nameOf(Obj, o[1])
+            target(n, spawnPoints(Obj, o[1]))
+            goal(n, o[3])
+        end
     end
     for _, o in ipairs(list(3)) do
         if type(o) == "table" and Item then
@@ -243,17 +257,21 @@ function QuestSource.Objectives(id, near)
                 sources[#sources + 1] = nameOf(Obj, ob)
             end
             local itemName = nameOf(Item, o[1])
-            local name = itemName
-            if itemName and #sources > 0 then name = itemName .. " (" .. table.concat(sources, ", ", 1, math.min(#sources, 2)) .. ")" end
-            target(name, pts)
+            local where = #sources > 0 and table.concat(sources, ", ", 1, math.min(#sources, 2)) or nil
+            target(itemName, pts, where)
+            goal(itemName, o[3])
         end
     end
     for _, o in ipairs(list(5)) do
-        if type(o) == "table" then target(nameOf(Npc, o[2]), spawnPoints(Npc, o[2])) end
+        if type(o) == "table" then
+            local n = nameOf(Npc, o[2])
+            target(n, spawnPoints(Npc, o[2]))
+            goal(n)
+        end
     end
     local count = #list(1) + #list(2) + #list(3) + (type(obj[4]) == "table" and 1 or 0) + #list(5) + #list(6)
     local text = type(q.objectivesText) == "table" and table.concat(q.objectivesText, " ") or nil
-    return { text = text, count = count, targets = targets }
+    return { text = text, count = count, targets = targets, goals = goals }
 end
 
 -- Fields for Availability.Check

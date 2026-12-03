@@ -1060,7 +1060,7 @@ test("complete step: objective text, where, progress lines", function()
                   targets = { { name = "Bloodscalp-Kopfjäger", point = { map = 1434, x = 25.5, y = 22.25 } } } } },
         { questId = 583, name = "Viele", obj = { count = 9 } },
     }, nil, "Sideline C-000003", ns.L, { sequential = true })
-    has(text, "step\n    .goto 1434,25.50,22.25\n    >>Erledige Kopfjägerei: Bringt 30 Halsketten der Bloodscalp zu Nimboya.\n    >>Zu finden bei: Bloodscalp-Kopfjäger\n    .complete 582,1\n    .isQuestNotComplete 582\n")
+    has(text, "step\n    .goto 1434,25.50,22.25\n    >>Kopfjägerei: Bringt 30 Halsketten der Bloodscalp zu Nimboya.\n    >>Bei: Bloodscalp-Kopfjäger\n    .complete 582,1\n    .isQuestNotComplete 582\n")
     has(text, ".complete 583,6\n    .isQuestNotComplete 583")
     if text:find(".complete 583,7", 1, true) then error("capped at 6") end
 end)
@@ -1082,10 +1082,25 @@ test("integration: objectives from QuestieDB in the catch-up guide", function()
     STUB.level, STUB.xp = 5, 1000
     ns.StartCatchUp()
     local text = result()
-    has(text, ">>Erledige Kette 1: Tötet 5 Npc3 und bringt 10 Item950.")
-    has(text, ">>Zu finden bei: Npc3, Item950 (Npc2)")
+    has(text, ">>Kette 1: 5\195\151 Npc3, 10\195\151 Item950\n    >>Bei: Npc3, Npc2\n")
     has(text, ".complete 300,1\n    .complete 300,2\n    .isQuestNotComplete 300")
-    has(text, ".goto 1412,90.00,90.00\n    >>Erledige Kette 1")
+    has(text, ".goto 1412,90.00,90.00\n    >>Kette 1:")
+end)
+
+test("complete step: short line for the arrow, cut on a character", function()
+    local ns = boot()
+    local text = ns.GuideBuilder.Build({
+        { questId = 584, name = "Die Suche nach Yenniku",
+          obj = { text = "Bringt 9 Hauer der Bloodscalp zu Nimboya in das Basislager von Grom'gol.", count = 1,
+                  goals = { "9\195\151 Hauer der Bloodscalp" },
+                  targets = { { name = "Bloodscalp-Krieger, Bloodscalp-Jäger" } } } },
+        { questId = 585, name = string.rep("ä", 60), obj = { goals = { "x" } } },
+    }, nil, "Sideline C-000004", ns.L, { sequential = true })
+    has(text, ">>Die Suche nach Yenniku: 9\195\151 Hauer der Bloodscalp\n    >>Bei: Bloodscalp-Krieger, Bloodscalp-Jäger\n")
+    local long = text:match(">>(\195\164[^\n]*)")
+    if not long or #long > 70 or not long:find("%.%.%.$") then error("not cut: " .. tostring(long)) end
+    if not long:sub(1, -4):match("^[\195\164]*$") then error("cut inside a character") end
+    if (#long - 3) % 2 ~= 0 then error("odd byte count") end
 end)
 
 print(string.format("%d passed, %d failed", passed, failures))
