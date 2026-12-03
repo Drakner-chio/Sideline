@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.2 – 2026-12-03
+
+- Release- und Test-Workflow laufen auf Node 24 (`actions/checkout@v5`, `actions/setup-python@v6`); die Node-20-Warnung bei GitHub Actions ist weg.
+
 ## 0.4.1 – 2026-12-03
 
 - **„Erledige …“-Schritt mit Inhalt:** Statt nur „Erledige Kopfjägerei“ zeigt der Schritt den Zieltext der Quest („Bringt 30 Halsketten der Bloodscalp …“), wo die Mobs oder Gegenstände zu finden sind (mit Namen, bei Gegenständen auch wer sie fallen lässt), einen Pfeil zur nächsten Stelle und den Fortschritt je Questziel („0/30“) über RestedXPs `.complete`. Gilt für Nachhol- und Nebenquest-Guides.
