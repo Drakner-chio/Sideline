@@ -2,6 +2,9 @@
 
 ## 0.4.2 – 2026-12-03
 
+- **Gruppe auf denselben Schritten:** Syncline ordnet Schritte über ihre Zeile im Guide zu. Jeder baut den Mini-Guide selbst, und Zeilen, die nur ein Client hatte (z. B. `#next` zum eigenen Haupt-Guide oder „Bei:“), haben bei den anderen alle folgenden Schritte verschoben. Jetzt hat jeder Schritt auf jedem Client genau gleich viele Zeilen.
+- Mini-Guides tragen das Guide-Format im Namen: Nach einem Update baut niemand mehr einen alten, gemerkten Text unter demselben Namen nach.
+- **Versionswarnung:** Hat jemand in der Gruppe eine ältere oder neuere Sideline-Version, sagt Sideline das einmal im Chat. Mini-Guides von anderen Versionen werden nicht mehr übernommen, weil sie nicht zusammenpassen würden. (Gruppenprotokoll 3, 0.4.1 und älter reden nicht mehr mit 0.4.2.)
 - **Gruppe:** Kommt ein Mini-Guide vom Leiter, sagt Sideline, wie viele Quests darin man selbst schon abgegeben hat – deren Schritte überspringt RestedXP von selbst. Vorher sah das so aus, als würden Schritte grundlos übersprungen.
 - **`/sdl version`** zeigt die Version von Sideline und dazu QuestieDB, RestedXP, Syncline und TomTom (oder „nicht geladen“) – praktisch für Fehlermeldungen. Steht auch in `/sdl hilfe`.
 - **Kürzerer „Erledige“-Schritt:** Die Zeile am Pfeil zeigt nur noch Quest und Ziel („Die Suche nach Yenniku: 9× Hauer der Bloodscalp“) statt des ganzen Questtexts, darunter kurz „Bei: Bloodscalp-Krieger, …“. Höchstens 70 Zeichen; den Fortschritt („0/9“) zeigt RestedXP wie gehabt.

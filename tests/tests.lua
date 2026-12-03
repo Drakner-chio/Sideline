@@ -602,12 +602,12 @@ test("group: status out, peers in, card rows", function()
     local ns = boot(extra)
     eq(sl.name, "Sideline")
     ns.Refresh()
-    has(sl.last("s"), "s^2^grind^1800^6")
-    has(sl.last("n"), "n^2^")
-    sl.def.onMessage("Bob-Realm", "s^2^underlevel^2400^7^2^1")
-    sl.def.onMessage("Bob-Realm", "n^2^200,201")
-    sl.def.onMessage("Bob-Realm", "c^2^300,301")
-    sl.def.onMessage("Bob-Realm", "w^2^301")
+    has(sl.last("s"), "s^3^grind^1800^6")
+    has(sl.last("n"), "n^3^")
+    sl.def.onMessage("Bob-Realm", "s^3^underlevel^2400^7^2^1")
+    sl.def.onMessage("Bob-Realm", "n^3^200,201")
+    sl.def.onMessage("Bob-Realm", "c^3^300,301")
+    sl.def.onMessage("Bob-Realm", "w^3^301")
     sl.def.onMessage("Bob-Realm", "x^9^nonsense")
     eq(ns.Group.Peers().Bob.missing, 2400)
     eq(ns.Group.Missing(), 2400, "largest gap")
@@ -629,11 +629,11 @@ test("group: the leader's mini guide is ready for everyone under the same name",
     STUB.level, STUB.xp, STUB.xpMax = 5, 1000, 2800
     local ns = boot(extra)
     ns.Refresh()
-    sl.def.onMessage("Bob", "n^2^200")          -- Bob only has 200 nearby
+    sl.def.onMessage("Bob", "n^3^200")          -- Bob only has 200 nearby
     ns.Group.StartFillers()
     local name = ns.GuideBuilder.NameFor("fill", { 200 })
     local plan = sl.last("p")
-    eq(plan, "p^2^f^" .. name .. "^200^", "the plan before the guide")
+    eq(plan, "p^3^f^" .. name .. "^200^", "the plan before the guide")
     local text, loaded = result()
     has(text, ".accept 200")
     eq(loaded.name, name)
@@ -642,7 +642,7 @@ test("group: the leader's mini guide is ready for everyone under the same name",
     local extra2, result2 = fakeWorld({ globals = { SynclineAPI = sl2.api } })
     local ns2, env2 = boot(extra2)
     ns2.Refresh()
-    sl2.def.onMessage("Leader-Realm", "p^2^f^Bad name^200")
+    sl2.def.onMessage("Leader-Realm", "p^3^f^Bad name^200")
     eq(result2(), nil, "only Sideline names")
     sl2.def.onMessage("Leader-Realm", plan)
     local text2, loaded2 = result2()
@@ -1121,6 +1121,53 @@ test("/sdl version: Sideline and the addons it works with", function()
     eq(ns.version, "0.4.2")
     env.SlashCmdList.SIDELINE("version")
     has(STUB.lastPrint, "Sideline 0.4.2 · QuestieDB 1.2.3 · RestedXP ? · Syncline |cff9aa0aanicht geladen|r")
+end)
+
+test("guide lines: every step starts at the same line on every client", function()
+    local ns = boot()
+    local function starts(text)
+        local out, n = {}, 0
+        for line in text:gmatch("[^\n\r]+") do
+            n = n + 1
+            if line:match("^%s*step") then out[#out + 1] = n end
+        end
+        return out
+    end
+    local B = ns.GuideBuilder
+    -- leader: all data, a main guide to return to; member: little data, no main guide
+    local full = B.Build({
+        { questId = 1, name = "A", starter = { map = 1412, x = 1, y = 1 }, finisher = { map = 1412, x = 2, y = 2 },
+          obj = { count = 9, goals = { "x" }, targets = { { name = "Mob", point = { map = 1412, x = 3, y = 3 } } } } },
+        { questId = 2, name = "B", starter = { map = 1412, x = 1, y = 1 }, obj = { count = 1 } },
+    }, { group = "RestedXP", name = "Main" }, "Sideline C-000005", ns.L, { sequential = true, display = "D" })
+    local thin = B.Build({
+        { questId = 1, name = "A" },
+        { questId = 2, name = "B" },
+    }, nil, "Sideline C-000005", ns.L, { sequential = true })
+    eq(table.concat(starts(full), ","), table.concat(starts(thin), ","))
+    eq(starts(full)[1], B.HEADER_LINES + 1)
+    eq(starts(full)[2] - starts(full)[1], B.STEP_LINES)
+    -- no step is longer than STEP_LINES
+    local s = starts(full)
+    for i = 2, #s do if s[i] - s[i - 1] ~= B.STEP_LINES then error("step " .. (i - 1) .. " too long") end end
+    -- the format is part of the name
+    has(B.NameFor("catchup", { 1 }), "Sideline C-")
+    if B.NameFor("catchup", { 1 }) == "Sideline C-" .. "000000" then error("no hash") end
+end)
+
+test("group: someone with another Sideline version gets a warning, once", function()
+    local sl = fakeSyncline(false, { { name = "Me", me = true }, { name = "Bob" } })
+    local extra = fakeWorld({ globals = { SynclineAPI = sl.api } })
+    local ns = boot(extra)
+    STUB.lastPrint = nil
+    sl.def.onMessage("Bob-Realm", "s^2^grind^100^6^0^0")
+    has(STUB.lastPrint, "Bob hat eine ältere Sideline-Version")
+    STUB.lastPrint = nil
+    sl.def.onMessage("Bob-Realm", "p^2^c^Sideline C-123456^1,2^")
+    eq(STUB.lastPrint, nil, "only once, and no guide from it")
+    eq(ns.Group.Peers().Bob, nil)
+    sl.def.onMessage("Bob-Realm", "s^3^grind^100^6^0^0^0.4.2")
+    eq(ns.Group.Peers().Bob.version, "0.4.2")
 end)
 
 print(string.format("%d passed, %d failed", passed, failures))

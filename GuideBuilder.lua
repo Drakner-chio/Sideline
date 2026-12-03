@@ -39,10 +39,20 @@ local function hash(text)
     return string.format("%06x", h)
 end
 
+-- Bump FORMAT whenever the guide text changes shape (and Group's PROTO with
+-- it): a new name, so nobody reuses a text an older version built.
+GuideBuilder.FORMAT = 3
+-- Every step has the same number of lines on every client. Syncline matches
+-- steps by their line in the guide; a line one client has and another hasn't
+-- (no "From:", no #next, an older QuestieDB) would shift all later steps.
+GuideBuilder.HEADER_LINES = 8
+GuideBuilder.STEP_LINES = 12
+local FILL = "    #sl"
+
 function GuideBuilder.NameFor(kind, ids, travel)
     local list = {}
     for i, id in ipairs(ids or {}) do list[i] = tostring(id) end
-    local key = kind .. ":" .. table.concat(list, ",") .. (travel and travel ~= "" and ("/" .. travel) or "")
+    local key = "v" .. GuideBuilder.FORMAT .. ":" .. kind .. ":" .. table.concat(list, ",") .. (travel and travel ~= "" and ("/" .. travel) or "")
     return GuideBuilder.NAME .. " " .. (kind == "catchup" and "C" or "F") .. "-" .. hash(key)
 end
 
@@ -167,5 +177,23 @@ function GuideBuilder.Build(picks, main, name, L, opts)
         for _, p in ipairs(picks) do completeLines(lines, p, L) end
         for _, p in ipairs(picks) do turninLines(lines, p, L) end
     end
-    return table.concat(lines, "\n") .. "\n", name
+    return table.concat(GuideBuilder.Pad(lines), "\n") .. "\n", name
+end
+
+-- header and every step to a fixed number of lines (see STEP_LINES)
+function GuideBuilder.Pad(lines)
+    local out, size, inStep = {}, 0, false
+    local function fill(to)
+        while size < to do out[#out + 1] = inStep and FILL or "#sl"; size = size + 1 end
+    end
+    for _, line in ipairs(lines) do
+        if line == "step" then
+            fill(inStep and GuideBuilder.STEP_LINES or GuideBuilder.HEADER_LINES)
+            inStep, size = true, 0
+        end
+        out[#out + 1] = line
+        size = size + 1
+    end
+    fill(inStep and GuideBuilder.STEP_LINES or GuideBuilder.HEADER_LINES)
+    return out
 end

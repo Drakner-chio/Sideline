@@ -15,12 +15,14 @@ local _, ns = ...
 local Group = {}
 ns.Group = Group
 
-local PROTO = 2
+-- bump with GuideBuilder.FORMAT: clients that build other guides do not mix
+local PROTO = 3
 local NAME = "Sideline"
 local peers = {}        -- [bare name] = { gap, missing, target, blocked, skipped, near = set, catchup = list, wants = set, t }
 local api
 local lastSent = {}
 local lastPlan          -- my last "p" payload, sent again when someone asks
+local warned = {}       -- [bare name] = true: told about their other Sideline version
 
 local function Bare(name) return (tostring(name or ""):gsub("%-.*", "")) end
 
@@ -80,7 +82,7 @@ function Group.Publish(force)
     local blocked = check.result and #check.result.blocked or 0
     local skipped = check.result and #check.result.skipped or 0
     send("s", table.concat({ "s", PROTO, gap and gap.kind or "-", gap and gap.missing or 0,
-        gap and gap.targetLevel or 0, blocked, skipped }, "^"), force)
+        gap and gap.targetLevel or 0, blocked, skipped, ns.version }, "^"), force)
 
     local near = {}
     for _, c in ipairs(st.ranked or {}) do near[#near + 1] = c.questId end
@@ -105,8 +107,15 @@ end
 function Group.OnMessage(sender, payload)
     local f = {}
     for field in (tostring(payload) .. "^"):gmatch("(.-)%^") do f[#f + 1] = field end
-    if tonumber(f[2]) ~= PROTO then return end
     local who = Bare(sender)
+    if tonumber(f[2]) ~= PROTO then
+        -- another Sideline version: its guides don't match ours, say so once
+        if tonumber(f[2]) and not warned[who] then
+            warned[who] = true
+            ns.Print(string.format(L().OTHER_VERSION, who, tonumber(f[2]) < PROTO and L().OLDER or L().NEWER))
+        end
+        return
+    end
     local p = peers[who] or {}
     peers[who] = p
     local kind = f[1]
@@ -114,6 +123,7 @@ function Group.OnMessage(sender, payload)
         p.gap = f[3] ~= "-" and f[3] or nil
         p.missing, p.target = tonumber(f[4]) or 0, tonumber(f[5]) or 0
         p.blocked, p.skipped = tonumber(f[6]) or 0, tonumber(f[7]) or 0
+        p.version = f[8] ~= "" and f[8] or nil
     elseif kind == "n" then
         p.near = set(parseIds(f[3]))
     elseif kind == "c" then
