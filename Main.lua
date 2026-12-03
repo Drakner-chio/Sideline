@@ -243,6 +243,9 @@ end
 -- Builds the text of a mini guide and keeps it. Returns text, name.
 function ns.BuildGuide(picks, kind, main, name)
     name = name or ns.GuideBuilder.NameFor(kind, ids(picks), travelCode(picks))
+    for _, p in ipairs(picks) do
+        if not p.obj then p.obj = QS.Objectives(p.questId, p.starter) end
+    end
     local display = string.format(kind == "catchup" and L.G_TITLE_CATCHUP or L.G_TITLE_FILL, #picks)
     local text = ns.GuideBuilder.Build(picks, main, name, L, { sequential = kind == "catchup", display = display })
     local store = ns.char.guides

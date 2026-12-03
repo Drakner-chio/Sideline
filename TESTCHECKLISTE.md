@@ -34,6 +34,7 @@ Vorher: RestedXP und QuestieDB aktiv, Sideline 0.4.0 installiert. Einmal mit und
 ## 4. Mini-Guide
 - [ ] „Mini-Guide starten“ → RestedXP zeigt den Guide „Sideline“ mit Annehmen-, Erledigen- und Abgeben-Schritten.
 - [ ] Pfeil zeigt zum Questgeber, Annehmen/Abgeben wird abgehakt.
+- [ ] Der „Erledige …“-Schritt zeigt den Zieltext, „Zu finden bei: …“, einen Pfeil zu den Mobs/Gegenständen und die Fortschrittszeilen („0/30“), auf Deutsch.
 - [ ] Der „Erledige …“-Schritt bleibt stehen, bis die Quest fertig ist, und hakt sich dann ab (nicht sofort übersprungen).
 - [ ] Nach dem letzten Abgeben geht RestedXP zurück in den Hauptguide, an derselben Stelle.
 - [ ] Ein zweiter Mini-Guide ersetzt den ersten (kein doppelter Eintrag in der Guide-Liste).

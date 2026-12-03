@@ -195,6 +195,67 @@ local function nearest(points, from)
 end
 QuestSource.Nearest = nearest
 
+-- What a quest wants done: its objective text, how many objectives (for
+-- RestedXP's .complete lines), and where the targets are (nearest to `near`):
+-- { text = "…", count = n, targets = { { name, point } } }
+local function nameOf(db, id)
+    local n = db and ns.Call(db.name, id)
+    return type(n) == "string" and n or nil
+end
+
+local function spawnPoints(db, id)
+    local pts = {}
+    if db then addPoints(pts, ns.Call(db.spawns, id)) end
+    return pts
+end
+
+function QuestSource.Objectives(id, near)
+    if not QuestSource.Ready() then return nil end
+    local q = readAll(id, { "objectives", "objectivesText" })
+    if not q then return nil end
+    local obj = type(q.objectives) == "table" and q.objectives or {}
+    local function list(i) return type(obj[i]) == "table" and obj[i] or {} end
+    local targets = {}
+    local function target(name, points)
+        if not name then return end
+        local pt = near and nearest(points, near) or points[1]
+        targets[#targets + 1] = { name = name, point = pt }
+    end
+    local Npc, Obj, Item = lib.Npc, lib.Object, lib.Item
+    for _, o in ipairs(list(1)) do
+        if type(o) == "table" then target(nameOf(Npc, o[1]), spawnPoints(Npc, o[1])) end
+    end
+    for _, o in ipairs(list(2)) do
+        if type(o) == "table" then target(nameOf(Obj, o[1]), spawnPoints(Obj, o[1])) end
+    end
+    for _, o in ipairs(list(3)) do
+        if type(o) == "table" and Item then
+            -- where the item comes from: mobs that drop it, objects that hold it
+            local pts, sources = {}, {}
+            for i, npc in ipairs(ns.Call(Item.npcDrops, o[1]) or {}) do
+                if i > 4 then break end
+                for _, p in ipairs(spawnPoints(Npc, npc)) do pts[#pts + 1] = p end
+                sources[#sources + 1] = nameOf(Npc, npc)
+            end
+            for i, ob in ipairs(ns.Call(Item.objectDrops, o[1]) or {}) do
+                if i > 4 then break end
+                for _, p in ipairs(spawnPoints(Obj, ob)) do pts[#pts + 1] = p end
+                sources[#sources + 1] = nameOf(Obj, ob)
+            end
+            local itemName = nameOf(Item, o[1])
+            local name = itemName
+            if itemName and #sources > 0 then name = itemName .. " (" .. table.concat(sources, ", ", 1, math.min(#sources, 2)) .. ")" end
+            target(name, pts)
+        end
+    end
+    for _, o in ipairs(list(5)) do
+        if type(o) == "table" then target(nameOf(Npc, o[2]), spawnPoints(Npc, o[2])) end
+    end
+    local count = #list(1) + #list(2) + #list(3) + (type(obj[4]) == "table" and 1 or 0) + #list(5) + #list(6)
+    local text = type(q.objectivesText) == "table" and table.concat(q.objectivesText, " ") or nil
+    return { text = text, count = count, targets = targets }
+end
+
 -- Fields for Availability.Check
 function QuestSource.Fields(id)
     if not QuestSource.Ready() then return nil end

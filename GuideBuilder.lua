@@ -78,9 +78,34 @@ local function acceptLines(lines, p, L)
     lines[#lines + 1] = string.format("    .accept %d >>%s", p.questId, text)
 end
 
+GuideBuilder.MAX_TEXT = 220
+GuideBuilder.MAX_COMPLETE = 6
+
+-- What to do: objective text, where (arrow to the nearest target), and one
+-- .complete line per objective so RestedXP shows the progress ("0/30").
+-- .isQuestNotComplete keeps the step until the quest is done, even if the
+-- objective count from the data is off.
 local function completeLines(lines, p, L)
     lines[#lines + 1] = "step"
-    lines[#lines + 1] = string.format("    >>%s", string.format(L.G_COMPLETE, clean(p.name)))
+    local o = p.obj or {}
+    local first = o.targets and o.targets[1]
+    local g = first and gotoLine(first.point)
+    if g then lines[#lines + 1] = g end
+    local text = string.format(L.G_COMPLETE, clean(p.name))
+    if o.text and o.text ~= "" then text = text .. ": " .. clean(o.text) end
+    if #text > GuideBuilder.MAX_TEXT then text = text:sub(1, GuideBuilder.MAX_TEXT - 3) .. "..." end
+    lines[#lines + 1] = string.format("    >>%s", text)
+    if o.targets and #o.targets > 0 then
+        local names = {}
+        for i, t in ipairs(o.targets) do
+            if i > 3 then break end
+            names[#names + 1] = clean(t.name)
+        end
+        lines[#lines + 1] = string.format("    >>%s", string.format(L.G_WHERE, table.concat(names, ", ")))
+    end
+    for i = 1, math.min(o.count or 0, GuideBuilder.MAX_COMPLETE) do
+        lines[#lines + 1] = string.format("    .complete %d,%d", p.questId, i)
+    end
     lines[#lines + 1] = string.format("    .isQuestNotComplete %d", p.questId)
 end
 

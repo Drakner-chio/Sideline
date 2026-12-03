@@ -267,9 +267,12 @@ local function fakeWorld(cfg)
     local items = cfg.items or {}
     local lib = {
         Quest = Quest,
-        Npc = { spawns = function(id) return npcs[id] end },
+        Npc = { spawns = function(id) return npcs[id] end, name = function(id) return "Npc" .. id end },
         Object = { spawns = function() return nil end },
         Item = {
+            name = function(id) return "Item" .. id end,
+            npcDrops = function(id) return items[id] and items[id].drops end,
+            objectDrops = function() return nil end,
             relatedQuests = function(id) return items[id] and items[id].related end,
             startQuest = function(id) return items[id] and items[id].start or 0 end,
             class = function(id) return items[id] and items[id].class or 0 end,
@@ -1045,6 +1048,44 @@ test("group: the leader's travel steps reach the member unchanged", function()
     local steps = function(t) local n = 0 for _ in t:gmatch("\nstep") do n = n + 1 end return n end
     eq(steps(text2), steps(text), "same steps for everyone")
     has(text2, ".zone 1434")
+end)
+
+-- ---------------------------------------------------------------------------
+-- what to do in the "complete" step
+test("complete step: objective text, where, progress lines", function()
+    local ns = boot()
+    local text = ns.GuideBuilder.Build({
+        { questId = 582, name = "Kopfjägerei", starter = { map = 1434, x = 30, y = 30 },
+          obj = { text = "Bringt 30 Halsketten der Bloodscalp zu Nimboya.", count = 1,
+                  targets = { { name = "Bloodscalp-Kopfjäger", point = { map = 1434, x = 25.5, y = 22.25 } } } } },
+        { questId = 583, name = "Viele", obj = { count = 9 } },
+    }, nil, "Sideline C-000003", ns.L, { sequential = true })
+    has(text, "step\n    .goto 1434,25.50,22.25\n    >>Erledige Kopfjägerei: Bringt 30 Halsketten der Bloodscalp zu Nimboya.\n    >>Zu finden bei: Bloodscalp-Kopfjäger\n    .complete 582,1\n    .isQuestNotComplete 582\n")
+    has(text, ".complete 583,6\n    .isQuestNotComplete 583")
+    if text:find(".complete 583,7", 1, true) then error("capped at 6") end
+end)
+
+test("integration: objectives from QuestieDB in the catch-up guide", function()
+    local extra, result = chainWorld({
+        quests = {
+            [300] = { name = "Kette 1", npc = 2, level = 30, zoneOrSort = 215,
+                      objectives = { { { 3, nil, 5 } }, nil, { { 950, nil, 10 } } },
+                      objectivesText = { "Tötet 5 Npc3 und bringt 10 Item950." } },
+            [301] = { name = "Kette 2", npc = 2, level = 32, preQuestSingle = { 300 }, zoneOrSort = 215 },
+            [302] = { name = "Kette 3", npc = 3, level = 34, preQuestSingle = { 301 }, zoneOrSort = 215 },
+        },
+        items = { [950] = { drops = { 2 } } },
+    })
+    STUB.level, STUB.xp = 6, 100
+    local ns = boot(extra)
+    ns.Refresh()
+    STUB.level, STUB.xp = 5, 1000
+    ns.StartCatchUp()
+    local text = result()
+    has(text, ">>Erledige Kette 1: Tötet 5 Npc3 und bringt 10 Item950.")
+    has(text, ">>Zu finden bei: Npc3, Item950 (Npc2)")
+    has(text, ".complete 300,1\n    .complete 300,2\n    .isQuestNotComplete 300")
+    has(text, ".goto 1412,90.00,90.00\n    >>Erledige Kette 1")
 end)
 
 print(string.format("%d passed, %d failed", passed, failures))
