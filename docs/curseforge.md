@@ -15,7 +15,8 @@
 ### Guide check and catch-up guides
 
 - **When a guide loads**, Sideline checks it: which of its quests you **can't pick up yet** because an earlier quest of the chain is missing – a zone you skipped, a dungeon instead of a route – and which quests you **walked past without accepting** although the guide still needs them
-- **Catch-up guide:** one click builds a RestedXP guide that does the missing earlier quests **in the right order**, quest by quest, with waypoints across zones – then sends you back to your guide
+- **Catch-up guide:** one click builds a RestedXP guide that does the missing earlier quests **in the right order**, quest by quest – then sends you back to your guide
+- **Travel included:** far away or on the other continent? The guide adds the trip as its own steps – to the flight master and fly (only flight paths you know, only when it's faster), or take the zeppelin or boat
 - **Worth the detour?** Levels and the XP the catch-up brings you, right next to the button. Quests not for your race or class are listed apart
 
 ![See the chain. Not one quest.](https://raw.githubusercontent.com/Drakner-chio/Sideline/main/docs/images/sideline-3.jpg)

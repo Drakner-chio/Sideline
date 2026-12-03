@@ -7,7 +7,8 @@ local _, ns = ...
 --   n^<proto>^<ids>      quests I could take nearby (for group fillers)
 --   c^<proto>^<ids>      my catch-up list (missing prerequisites, skipped quests)
 --   w^<proto>^<ids>      quests in my log and coming guides (bag check: who needs an item)
---   p^<proto>^f|c^<name>^<ids>  I started this mini guide (f: fillers, c: catch-up):
+--   p^<proto>^f|c^<name>^<ids>^<travel>  I started this mini guide (f: fillers, c: catch-up):
+--                         travel: "2>F58-30,T3;2<F30-58" (before accept / before turn-in of pick 2)
 --                         everyone builds the same guide under the same name,
 --                         not loaded – Syncline loads the leader's guide for all.
 -- ids are comma separated and cut to fit one message.
@@ -120,7 +121,7 @@ function Group.OnMessage(sender, payload)
     elseif kind == "w" then
         p.wants = set(parseIds(f[3]))
     elseif kind == "p" then
-        Group.OnPlan(sender, f[3], f[4], parseIds(f[5]))
+        Group.OnPlan(sender, f[3], f[4], parseIds(f[5]), f[6])
         return
     end
     if api then ns.Call(api.Changed) end
@@ -196,10 +197,22 @@ function Group.PlanFillers()
     return picks, state
 end
 
+local function planRoom()
+    return (ns.Call(api.MaxPayload, NAME) or 200) - 4 - 2 - 2 - 18 - 2 - 1
+end
+
+-- Do these ids and travel fit into one plan message?
+function Group.Fits(ids, travel)
+    if not api then return true end
+    local n = #(travel or "")
+    for _, id in ipairs(ids) do n = n + #tostring(id) + 1 end
+    return n <= planRoom()
+end
+
 -- The quests that fit into one plan message (the guide is built from exactly these).
 function Group.Fit(picks)
     if not api then return picks end
-    local room = (ns.Call(api.MaxPayload, NAME) or 200) - 4 - 2 - 2 - 18 - 2
+    local room = planRoom()
     local out, len = {}, 0
     for _, p in ipairs(picks) do
         local n = #tostring(p.questId) + 1
@@ -211,11 +224,11 @@ function Group.Fit(picks)
 end
 
 -- Before I load a mini guide: tell the group which one (ns.StartGuide).
-function Group.Announce(kind, name, ids)
+function Group.Announce(kind, name, ids, travel)
     if not (api and Group.Active()) then return end
     local list = {}
     for i, id in ipairs(ids) do list[i] = tostring(id) end
-    lastPlan = table.concat({ "p", PROTO, kind == "catchup" and "c" or "f", name, table.concat(list, ",") }, "^")
+    lastPlan = table.concat({ "p", PROTO, kind == "catchup" and "c" or "f", name, table.concat(list, ","), travel or "" }, "^")
     send("p", lastPlan, true)
 end
 
@@ -236,9 +249,9 @@ end
 
 -- Someone started a mini guide: prepare the same one here. When it is the
 -- leader's, Syncline loads it with everyone's own Syncline setting.
-function Group.OnPlan(sender, kind, name, ids)
+function Group.OnPlan(sender, kind, name, ids, travel)
     if #ids == 0 or type(name) ~= "string" or not name:find("^Sideline [CF]%-%x+$") then return end
-    local ready = ns.PrepareGuide(kind == "c" and "catchup" or "fill", name, ids)
+    local ready = ns.PrepareGuide(kind == "c" and "catchup" or "fill", name, ids, travel)
     local fromLeader = false
     for _, m in ipairs(ns.Call(api.Members) or {}) do
         if m.lead and Bare(m.name) == Bare(sender) then fromLeader = true end

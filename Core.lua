@@ -80,6 +80,7 @@ ns.defaults = {
     guidesAhead = 3,         -- bag check: how many coming guides to read
     announceCheck = true,    -- chat line when a new guide has quests that can't be done
     minimapButton = true,
+    travel = true,           -- catch-up guides: flights, zeppelins and boats as steps
     look = "auto",           -- auto: EllesmereUI / ElvUI / RestedXP theme when there; own: Sideline's
     ownLook = false,
 }

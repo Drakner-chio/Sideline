@@ -26,6 +26,7 @@ Geo.lua
 Gap.lua
 Planner.lua
 Chains.lua
+Travel.lua
 GuideCheck.lua
 Bags.lua
 GuideBuilder.lua

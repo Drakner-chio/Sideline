@@ -12,7 +12,7 @@ Benötigt: **RestedXP Guides** und das Addon **QuestieDB** (Questdaten über des
 
 **Lücken** – Grind-Schritte („bis Stufe X“) und Quests, die zu hoch für dich sind, erkennt Sideline und schlägt Nebenquests in der Nähe vor, nach EP pro Minute sortiert. Ein Klick macht daraus einen kleinen RestedXP-Guide; danach geht es im Hauptguide weiter.
 
-**Guide-Check** – Beim Laden eines Guides: welche Quests noch nicht gehen, weil eine frühere Quest fehlt, und welche du unterwegs nicht angenommen hast. Der **Nachhol-Guide** macht die fehlenden Quests in der richtigen Reihenfolge und springt zurück.
+**Guide-Check** – Beim Laden eines Guides: welche Quests noch nicht gehen, weil eine frühere Quest fehlt, und welche du unterwegs nicht angenommen hast. Der **Nachhol-Guide** macht die fehlenden Quests in der richtigen Reihenfolge – mit Flug, Zeppelin oder Schiff als eigenen Schritten, wenn der Questgeber weit weg ist – und springt zurück.
 
 **Suche** – Quest nach Name oder ID: erledigt? Wo steht sie in ihrer Kette?
 

@@ -39,11 +39,35 @@ local function hash(text)
     return string.format("%06x", h)
 end
 
-function GuideBuilder.NameFor(kind, ids)
+function GuideBuilder.NameFor(kind, ids, travel)
     local list = {}
     for i, id in ipairs(ids or {}) do list[i] = tostring(id) end
-    return GuideBuilder.NAME .. " " .. (kind == "catchup" and "C" or "F") .. "-" .. hash(kind .. ":" .. table.concat(list, ","))
+    local key = kind .. ":" .. table.concat(list, ",") .. (travel and travel ~= "" and ("/" .. travel) or "")
+    return GuideBuilder.NAME .. " " .. (kind == "catchup" and "C" or "F") .. "-" .. hash(key)
 end
+
+-- travel steps: fly from a flight master, or take a zeppelin/boat (Travel.lua)
+local function travelLines(lines, legs, L)
+    for _, leg in ipairs(legs or {}) do
+        lines[#lines + 1] = "step"
+        if leg.kind == "fly" then
+            local g = gotoLine(leg.from)
+            if g then lines[#lines + 1] = g end
+            -- RestedXP picks the flight by this name (English, from its own data);
+            -- no comma: that would split the line's arguments
+            local target = clean(tostring(leg.to.name):match("^([^,]+)") or leg.to.name)
+            lines[#lines + 1] = string.format("    .fly %s >>%s", target, string.format(L.G_FLY, target))
+        elseif leg.kind == "ship" then
+            local tr = leg.transport
+            local g = gotoLine(tr.from)
+            if g then lines[#lines + 1] = g end
+            local zone = clean(tr.toZoneName or tostring(tr.toZone))
+            local text = string.format(tr.kind == "zeppelin" and L.G_ZEPPELIN or L.G_BOAT, zone)
+            lines[#lines + 1] = string.format("    .zone %d >>%s", tr.toZone, text)
+        end
+    end
+end
+GuideBuilder.TravelLines = travelLines
 
 local function acceptLines(lines, p, L)
     lines[#lines + 1] = "step"
@@ -85,8 +109,10 @@ function GuideBuilder.Build(picks, main, name, L, opts)
     end
     if opts.sequential then
         for _, p in ipairs(picks) do
+            travelLines(lines, p.travel, L)
             acceptLines(lines, p, L)
             completeLines(lines, p, L)
+            travelLines(lines, p.travelTurnin, L)
             turninLines(lines, p, L)
         end
     else

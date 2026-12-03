@@ -44,6 +44,11 @@ Vorher: RestedXP und QuestieDB aktiv, Sideline 0.4.0 installiert. Einmal mit und
 - [ ] Reiter „Guide-Check“: rote Quests (Vorquest fehlt) mit Schritt und fehlenden Quests, orange übersprungene Quests.
 - [ ] „Nachholen“: RestedXP lädt „Sideline N“ mit den fehlenden Quests in sinnvoller Reihenfolge, Wegpunkte auch in anderen Gebieten.
 - [ ] Nach dem letzten Schritt zurück im ursprünglichen Guide an derselben Stelle.
+- [ ] Nachholen mit Questgeber auf dem anderen Kontinent (z. B. in Feralas eine fehlende Schlingendorntal-Quest): Schritte „Flieg nach Orgrimmar“ (wenn bekannt), „Nimm den Zeppelin nach Schlingendorntal“ (Pfeil zum richtigen Turm), Schritt hakt sich bei Ankunft ab, danach weiter.
+- [ ] Flug-Schritt: RestedXP wählt am Flugmeister das richtige Ziel automatisch (RestedXP-Einstellung „Flugautomatik“ an).
+- [ ] Unbekannter Flugpunkt wird nicht verwendet; kurze Wege ohne Flug.
+- [ ] Boote (Ratschet ↔ Beutebucht): Pfeil zum Anleger stimmt? (Positionen aus Classic – bitte melden, wenn er daneben liegt.)
+- [ ] Einstellungen: „Reise im Nachhol-Guide“ aus → keine Reise-Schritte.
 - [ ] Quest, die Syncline als „Fehlende Quests“ meldet (z. B. Kreischergeister in 44-45 Feralas): steht im Guide-Check orange als „nicht im Questlog“; „Nachholen“ führt zum Questgeber.
 - [ ] Quests für andere Völker/Klassen stehen grau als „nicht für dein Volk/deine Klasse“ da und sind nicht im Nachhol-Guide.
 

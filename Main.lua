@@ -200,9 +200,49 @@ local function ids(picks)
     return out
 end
 
+-- Travel steps for a catch-up guide (Travel.lua): per pick p.travel (before
+-- accepting) and p.travelTurnin. code: the same as text, for group plans.
+local function travelCode(picks)
+    local parts = {}
+    for i, p in ipairs(picks) do
+        if p.travel and #p.travel > 0 then parts[#parts + 1] = i .. ">" .. ns.Travel.Encode(p.travel) end
+        if p.travelTurnin and #p.travelTurnin > 0 then parts[#parts + 1] = i .. "<" .. ns.Travel.Encode(p.travelTurnin) end
+    end
+    return table.concat(parts, ";")
+end
+ns.TravelCode = travelCode
+
+local function applyTravelCode(picks, code, ctx)
+    for part in tostring(code or ""):gmatch("[^;]+") do
+        local i, dir, legs = part:match("^(%d+)([<>])(.+)$")
+        local p = i and picks[tonumber(i)]
+        if p then
+            if dir == ">" then p.travel = ns.Travel.Decode(legs, ctx) else p.travelTurnin = ns.Travel.Decode(legs, ctx) end
+        end
+    end
+end
+
+local function zoneNames(ctx)
+    local cmap = _G.C_Map
+    for _, tr in pairs(ctx.transports) do
+        local info = cmap and ns.Call(cmap.GetMapInfo, tr.toZone)
+        tr.toZoneName = type(info) == "table" and ns.Plain(info.name) or nil
+    end
+end
+
+function ns.AddTravel(picks)
+    if not ns.Opt("travel") then return picks end
+    local level = playerXP()
+    local ctx = ns.Travel.Context(level)
+    zoneNames(ctx)
+    local before, turnin = ns.Travel.ForPicks(picks, ns.Geo.Player(), ctx)
+    for i, p in ipairs(picks) do p.travel, p.travelTurnin = before[i], turnin[i] end
+    return picks
+end
+
 -- Builds the text of a mini guide and keeps it. Returns text, name.
 function ns.BuildGuide(picks, kind, main, name)
-    name = name or ns.GuideBuilder.NameFor(kind, ids(picks))
+    name = name or ns.GuideBuilder.NameFor(kind, ids(picks), travelCode(picks))
     local display = string.format(kind == "catchup" and L.G_TITLE_CATCHUP or L.G_TITLE_FILL, #picks)
     local text = ns.GuideBuilder.Build(picks, main, name, L, { sequential = kind == "catchup", display = display })
     local store = ns.char.guides
@@ -226,8 +266,15 @@ function ns.StartGuide(picks, kind, main)
     if ns.Group and ns.Group.Active() then
         picks = ns.Group.Fit(picks)
     end
+    if kind == "catchup" then
+        ns.AddTravel(picks)
+        -- in a group the travel has to fit into the plan message too
+        if ns.Group and ns.Group.Active() and not ns.Group.Fits(ids(picks), travelCode(picks)) then
+            for _, p in ipairs(picks) do p.travel, p.travelTurnin = nil, nil end
+        end
+    end
     local text, name = ns.BuildGuide(picks, kind, main)
-    if ns.Group then ns.Group.Announce(kind, name, ids(picks)) end
+    if ns.Group then ns.Group.Announce(kind, name, ids(picks), travelCode(picks)) end
     if RXPA.StartGuide(text, name) then
         ns.Print(string.format(L.STARTED, tostring(main and main.name or "?")))
         return true
@@ -238,10 +285,19 @@ end
 
 -- Somebody in the group started a mini guide: build the same one here, not
 -- loaded – Syncline loads it like any guide of the leader.
-function ns.PrepareGuide(kind, name, questIds)
+function ns.PrepareGuide(kind, name, questIds, travel)
     if not (QS.Ready() and name and #questIds > 0) then return false end
     local text = ns.char.guides[name]
-    if not text then text = ns.BuildGuide(ns.PicksFor(questIds), kind, mainGuide(), name) end
+    if not text then
+        local picks = ns.PicksFor(questIds)
+        if travel and travel ~= "" then
+            local level = playerXP()
+            local ctx = ns.Travel.Context(level)
+            zoneNames(ctx)
+            applyTravelCode(picks, travel, ctx)
+        end
+        text = ns.BuildGuide(picks, kind, mainGuide(), name)
+    end
     return RXPA.RegisterGuide(text, name) ~= nil
 end
 

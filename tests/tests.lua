@@ -630,7 +630,7 @@ test("group: the leader's mini guide is ready for everyone under the same name",
     ns.Group.StartFillers()
     local name = ns.GuideBuilder.NameFor("fill", { 200 })
     local plan = sl.last("p")
-    eq(plan, "p^2^f^" .. name .. "^200", "the plan before the guide")
+    eq(plan, "p^2^f^" .. name .. "^200^", "the plan before the guide")
     local text, loaded = result()
     has(text, ".accept 200")
     eq(loaded.name, name)
@@ -820,8 +820,8 @@ test("minimap button, clicks, compartment, settings page", function()
     eq(ns.UI.IsShown(), false, "left click toggles")
     eq(registered.name, "Sideline")
     registered.panel.scripts.OnShow(registered.panel)
-    eq(#ns.Options.switches, 4)
-    ns.Options.switches[4].scripts.OnClick()
+    eq(#ns.Options.switches, 5)
+    ns.Options.switches[5].scripts.OnClick()
     eq(ns.db.look, "own")
     env.SlashCmdList.SIDELINE("optionen")
     eq(registered.opened, 7)
@@ -907,6 +907,144 @@ test("guide check view: not in the log", function()
     has(m.rows[1].text, "Kette 1")
     has(m.rows[1].text, "Schritt 3")
     has(m.rows[1].info, "nicht im Questlog")
+end)
+
+-- ---------------------------------------------------------------------------
+-- travel
+local function P(instance, wx, wy, map, x, y) return { instance = instance, wx = wx, wy = wy, map = map or 1, x = x or 0, y = y or 0 } end
+
+local function travelCtx()
+    return {
+        speed = 10,
+        fps = {
+            { id = 1, name = "Crossroads, The Barrens", known = true, instance = 1, wx = 100, wy = 0, map = 1413, x = 50, y = 30 },
+            { id = 2, name = "Freewind Post, Thousand Needles", known = true, instance = 1, wx = 4000, wy = 0, map = 1441, x = 45, y = 50 },
+            { id = 3, name = "Camp Taurajo, The Barrens", known = false, instance = 1, wx = 2000, wy = 0, map = 1413, x = 44, y = 59 },
+            { id = 4, name = "Grom'gol, Stranglethorn", known = true, instance = 0, wx = 0, wy = 4000, map = 1434, x = 32, y = 29 },
+        },
+        flightTime = function(a, b) if (a == 1 and b == 2) or (a == 2 and b == 1) then return 120 end end,
+        transports = {
+            [3] = { kind = "zeppelin", from = P(1, 0, 50, 1411, 50, 13), to = P(0, 0, 3950, 1434, 31, 30), toZone = 1434, toZoneName = "Schlingendorntal" },
+        },
+    }
+end
+
+test("travel: walk when close, fly when it saves time, skip unknown flight masters", function()
+    local ns = boot()
+    local ctx = travelCtx()
+    local legs, t = ns.Travel.Leg(P(1, 0, 0), P(1, 600, 0), ctx)
+    eq(#legs, 0); eq(t, 60)
+    legs, t = ns.Travel.Leg(P(1, 0, 0), P(1, 4100, 0), ctx)
+    eq(#legs, 1); eq(legs[1].kind, "fly"); eq(legs[1].from.id, 1); eq(legs[1].to.id, 2)
+    eq(t, 10 + 120 + 25 + 10)
+    -- the only flight master near the goal is unknown: walk
+    legs = ns.Travel.Leg(P(1, 0, 0), P(1, 2050, 0), ctx)
+    eq(#legs, 0)
+end)
+
+test("travel: another continent by zeppelin", function()
+    local ns = boot()
+    local ctx = travelCtx()
+    local legs = ns.Travel.Plan(P(1, 0, 0), P(0, 0, 4100), ctx)
+    eq(#legs, 1); eq(legs[1].kind, "ship"); eq(legs[1].n, 3)
+    eq(ns.Travel.Plan(P(1, 0, 0), P(2, 0, 0), ctx), nil, "no way")
+    local code = ns.Travel.Encode({ { kind = "fly", from = ctx.fps[1], to = ctx.fps[2] }, legs[1] })
+    eq(code, "F1-2,T3")
+    local back = ns.Travel.Decode(code, ctx)
+    eq(#back, 2); eq(back[1].to.id, 2); eq(back[2].transport.toZone, 1434)
+end)
+
+test("travel steps in the guide text", function()
+    local ns = boot()
+    local ctx = travelCtx()
+    local text = ns.GuideBuilder.Build({
+        { questId = 10, name = "Erste", starter = { map = 1434, x = 30, y = 30 },
+          travel = { { kind = "fly", from = ctx.fps[1], to = ctx.fps[2] }, { kind = "ship", n = 3, transport = ctx.transports[3] } } },
+    }, { group = "G", name = "N" }, "Sideline C-000002", ns.L, { sequential = true })
+    has(text, "step\n    .goto 1413,50.00,30.00\n    .fly Freewind Post >>Flieg nach Freewind Post\n")
+    has(text, "step\n    .goto 1411,50.00,13.00\n    .zone 1434 >>Nimm den Zeppelin nach Schlingendorntal\n")
+    if text:find(".accept 10", 1, true) < text:find(".zone 1434", 1, true) then error("travel after accept") end
+end)
+
+local function travelWorld(cfg)
+    cfg = cfg or {}
+    cfg.quests = cfg.quests or { [600] = { name = "Ferne Quest", level = 44, npc = 7, zoneOrSort = 33 } }
+    cfg.steps = cfg.steps or {
+        { elements = { { tag = "accept", questId = 100 } } },
+        { elements = { { tag = "turnin", questId = 600 } } },
+    }
+    local vec = function(x, y) return { x = x, y = y, GetXY = function(self) return self.x, self.y end } end
+    cfg.globals = cfg.globals or {}
+    cfg.globals.UnitFactionGroup = function() return "Horde" end
+    cfg.globals.RXPCData = { flightPaths = { [10] = "Crossroads" } }
+    cfg.globals.C_TaxiMap = { GetTaxiNodesForMap = function(continent)
+        if continent == 1414 then return { { nodeID = 10, position = vec(0.6, 0.5) } } end
+        return {}
+    end }
+    local extra, result, world = fakeWorld(cfg)
+    extra.RXP.FPDB = { Horde = { [10] = { name = "Crossroads, The Barrens" } } }
+    -- npc 7 (quest giver) in Stranglethorn (area 33 -> map 1434, other continent);
+    -- zeppelin masters 12136 (Durotar tower, Kalimdor) and 3149 (Grom'gol)
+    local lib = extra.LibQuestieDB
+    local oldSpawns = lib.Npc.spawns
+    lib.Npc.spawns = function(id)
+        if id == 7 then return { [33] = { { 32, 30 } } } end
+        if id == 12136 then return { [215] = { { 52, 50 } } } end
+        if id == 3149 then return { [33] = { { 31, 29 } } } end
+        return oldSpawns(id)
+    end
+    lib.Support.Get = (function(orig) return function(name)
+        if name == "ZoneDB" then
+            return { private = { areaIdToUiMapId = "return {[215] = 1412, [33] = 1434}", areaIdToUiMapIdOverride = "return {}",
+                uiMapIdToAreaId = "return {[1412] = 215, [1434] = 33}" } }
+        end
+        return orig(name)
+    end end)(lib.Support.Get)
+    -- map 1434 is on instance 0, everything else on 1
+    extra.C_Map.GetWorldPosFromMapPos = function(map, pos)
+        return (map == 1434 or map == 1415) and 0 or 1, vec((pos.x - 0.5) * 1000, (pos.y - 0.5) * 1000)
+    end
+    extra.C_Map.GetMapInfo = function(map) return { name = map == 1434 and "Schlingendorntal" or "Durotar" } end
+    return extra, result, world
+end
+
+test("integration: catch-up guide takes the zeppelin to the other continent", function()
+    local extra, result = travelWorld()
+    local ns = boot(extra)
+    ns.Refresh()
+    eq(table.concat(ns.check.list, ","), "600")
+    ns.StartCatchUp()
+    local text = result()
+    has(text, ".zone 1434 >>Nimm den Zeppelin nach Schlingendorntal")
+    if text:find(".accept 600", 1, true) < text:find(".zone 1434", 1, true) then error("zeppelin after accept:\n" .. text) end
+    -- switched off: no travel steps
+    local extra2, result2 = travelWorld()
+    local ns2 = boot(extra2)
+    ns2.db.travel = false
+    ns2.Refresh()
+    ns2.StartCatchUp()
+    if result2():find(".zone 1434", 1, true) then error("travel although switched off") end
+end)
+
+test("group: the leader's travel steps reach the member unchanged", function()
+    local sl = fakeSyncline(true, { { name = "Me", me = true, lead = true }, { name = "Bob" } })
+    local extra, result = travelWorld({ globals = { SynclineAPI = sl.api } })
+    local ns = boot(extra)
+    ns.Refresh()
+    ns.StartCatchUp()
+    local plan = sl.last("p")
+    has(plan, "^1>T3")
+    local text = result()
+    local sl2 = fakeSyncline(false, { { name = "Leader", lead = true }, { name = "Me", me = true } })
+    local extra2, result2 = travelWorld({ globals = { SynclineAPI = sl2.api } })
+    local ns2 = boot(extra2)
+    ns2.Refresh()
+    sl2.def.onMessage("Leader", plan)
+    local text2, loaded2 = result2()
+    eq(loaded2, nil)
+    local steps = function(t) local n = 0 for _ in t:gmatch("\nstep") do n = n + 1 end return n end
+    eq(steps(text2), steps(text), "same steps for everyone")
+    has(text2, ".zone 1434")
 end)
 
 print(string.format("%d passed, %d failed", passed, failures))
