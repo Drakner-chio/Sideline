@@ -74,6 +74,7 @@ Made for **World of Warcraft: Forever**.
 | `/sdl minimap` | show or hide the minimap button |
 | `/sdl look` | own look or your skin's |
 | `/sdl options` | settings |
+| `/sdl version` | versions of Sideline, QuestieDB, RestedXP, Syncline, TomTom (handy for bug reports) |
 
 German clients can use the German words too (`/sdl prüfen`, `/sdl taschen`, `/sdl ketten`, `/sdl suche`, `/sdl optionen`).
 

@@ -2,6 +2,7 @@
 
 ## 0.4.2 – 2026-12-03
 
+- **`/sdl version`** zeigt die Version von Sideline und dazu QuestieDB, RestedXP, Syncline und TomTom (oder „nicht geladen“) – praktisch für Fehlermeldungen. Steht auch in `/sdl hilfe`.
 - **Kürzerer „Erledige“-Schritt:** Die Zeile am Pfeil zeigt nur noch Quest und Ziel („Die Suche nach Yenniku: 9× Hauer der Bloodscalp“) statt des ganzen Questtexts, darunter kurz „Bei: Bloodscalp-Krieger, …“. Höchstens 70 Zeichen; den Fortschritt („0/9“) zeigt RestedXP wie gehabt.
 - Release- und Test-Workflow laufen auf Node 24 (`actions/checkout@v5`, `actions/setup-python@v6`); die Node-20-Warnung bei GitHub Actions ist weg.
 

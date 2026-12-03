@@ -8,6 +8,18 @@ do
     ns.version = (ok and type(v) == "string" and not v:find("@", 1, true)) and v or "dev"
 end
 
+-- version of another addon, nil if it isn't loaded
+function ns.AddonVersion(name)
+    local A = _G.C_AddOns
+    local loaded = A and A.IsAddOnLoaded or _G.IsAddOnLoaded
+    local okL, isLoaded = pcall(loaded or function() end, name)
+    if not okL or isLoaded ~= true then return nil end
+    local get = (A and A.GetAddOnMetadata) or _G.GetAddOnMetadata
+    local ok, v = pcall(get or function() end, name, "Version")
+    if ok and type(v) == "string" and v ~= "" and not v:find("@", 1, true) then return v end
+    return "?"
+end
+
 -- Secret values: game queries may return protected values. Never compare or
 -- do arithmetic on them directly; only plain values pass these helpers.
 local issecretvalue = _G.issecretvalue

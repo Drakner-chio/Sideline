@@ -1103,5 +1103,19 @@ test("complete step: short line for the arrow, cut on a character", function()
     if (#long - 3) % 2 ~= 0 then error("odd byte count") end
 end)
 
+test("/sdl version: Sideline and the addons it works with", function()
+    local extra = { C_AddOns = {
+        IsAddOnLoaded = function(n) return n == "QuestieDB" or n == "RXPGuides" or n == "Sideline" end,
+        GetAddOnMetadata = function(n, key)
+            if key ~= "Version" then return nil end
+            return ({ Sideline = "0.4.2", QuestieDB = "1.2.3", RXPGuides = "@project-version@" })[n]
+        end,
+    } }
+    local ns, env = boot(extra)
+    eq(ns.version, "0.4.2")
+    env.SlashCmdList.SIDELINE("version")
+    has(STUB.lastPrint, "Sideline 0.4.2 · QuestieDB 1.2.3 · RestedXP ? · Syncline |cff9aa0aanicht geladen|r")
+end)
+
 print(string.format("%d passed, %d failed", passed, failures))
 return failures

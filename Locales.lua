@@ -26,7 +26,8 @@ local enUS = {
     STARTED = "Mini guide started. RestedXP returns to \"%s\" afterwards.",
     START_FAILED = "RestedXP did not accept the mini guide.",
     IN_SIDELINE = "Mini guide running. Your main guide continues afterwards.",
-    HELP = "/sideline (or /sdl) – window · check – guide check · bags – bag check · chains – quest chains · search <text> – quest search · auto – auto-open on gaps on/off · minimap – button on/off · look – own look/skin · options",
+    HELP = "/sideline (or /sdl) – window · check – guide check · bags – bag check · chains – quest chains · search <text> – quest search · auto – auto-open on gaps on/off · minimap – button on/off · look – own look/skin · options · version",
+    NOT_LOADED = "not loaded",
     AUTO_ON = "Auto-open on gaps: on",
     AUTO_OFF = "Auto-open on gaps: off",
 
@@ -156,7 +157,8 @@ local deDE = {
     STARTED = "Mini-Guide gestartet. Danach geht RestedXP zurück zu „%s“.",
     START_FAILED = "RestedXP hat den Mini-Guide nicht angenommen.",
     IN_SIDELINE = "Mini-Guide läuft. Danach geht dein Hauptguide weiter.",
-    HELP = "/sideline (oder /sdl) – Fenster · prüfen – Guide-Check · taschen – Taschen-Check · ketten – Questketten · suche <Text> – Questsuche · auto – bei Lücken öffnen an/aus · minimap – Button an/aus · look – eigener Look/Skin · optionen",
+    HELP = "/sideline (oder /sdl) – Fenster · prüfen – Guide-Check · taschen – Taschen-Check · ketten – Questketten · suche <Text> – Questsuche · auto – bei Lücken öffnen an/aus · minimap – Button an/aus · look – eigener Look/Skin · optionen · version",
+    NOT_LOADED = "nicht geladen",
     AUTO_ON = "Automatisch öffnen bei Lücken: an",
     AUTO_OFF = "Automatisch öffnen bei Lücken: aus",
 

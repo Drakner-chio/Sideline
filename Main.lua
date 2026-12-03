@@ -453,6 +453,15 @@ local COMMANDS = {
     gaps = "gaps", luecken = "gaps", ["lücken"] = "gaps",
 }
 
+-- for bug reports: Sideline and the addons it works with
+function ns.PrintVersion()
+    local parts = { "Sideline " .. ns.version }
+    for _, a in ipairs({ { "QuestieDB", "QuestieDB" }, { "RXPGuides", "RestedXP" }, { "Syncline", "Syncline" }, { "TomTom", "TomTom" } }) do
+        parts[#parts + 1] = a[2] .. " " .. (ns.AddonVersion(a[1]) or ("|cff9aa0aa" .. L.NOT_LOADED .. "|r"))
+    end
+    ns.Print(table.concat(parts, " · "))
+end
+
 SLASH_SIDELINE1 = "/sideline"
 SLASH_SIDELINE2 = "/sdl"
 SlashCmdList["SIDELINE"] = function(msg)
@@ -472,6 +481,8 @@ SlashCmdList["SIDELINE"] = function(msg)
         ns.db.look = ns.db.look == "own" and "auto" or "own"
         ns.db.ownLook = ns.db.look == "own"
         ns.UI.Restyle()
+    elseif cmd == "version" or cmd == "ver" or cmd == "v" then
+        ns.PrintVersion()
     elseif cmd == "help" or cmd == "hilfe" then
         ns.Print(L.HELP)
     elseif cmd and COMMANDS[cmd] then
