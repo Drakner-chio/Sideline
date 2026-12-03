@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.1 – 2026-12-03
+
+- **„Erledige …“-Schritt mit Inhalt:** Statt nur „Erledige Kopfjägerei“ zeigt der Schritt den Zieltext der Quest („Bringt 30 Halsketten der Bloodscalp …“), wo die Mobs oder Gegenstände zu finden sind (mit Namen, bei Gegenständen auch wer sie fallen lässt), einen Pfeil zur nächsten Stelle und den Fortschritt je Questziel („0/30“) über RestedXPs `.complete`. Gilt für Nachhol- und Nebenquest-Guides.
+
 ## 0.4.0 – 2026-12-02
 
 - **Neuer Look wie Syncline:** dunkle Fenster mit Haarlinien, flache Knöpfe, Reiter mit Akzentfarbe, Kopfzeile mit Logo. Übernimmt automatisch den Look von **EllesmereUI** (mit EUI-RestedXP), **ElvUI** oder dem **RestedXP-Theme** – Schrift, Hintergrund, Rand und Akzentfarbe. Mit `/sdl look` oder in den Einstellungen auf den eigenen Look umschalten. Auch das Kettendiagramm.
@@ -11,7 +15,6 @@
 - Mini-Guides heißen jetzt nach ihrem Inhalt („Sideline C-3f2a1b“) – auf allen Rechnern und in allen Sprachen gleich, damit Syncline sie als denselben Guide erkennt. RestedXP zeigt als Titel „Sideline: Nachholen (12)“ bzw. „Sideline: Nebenquests (3)“.
 - Fehler behoben: Nach `/reload` oder Login war ein geladener Mini-Guide weg. Die letzten sechs Mini-Guides werden jetzt gespeichert und wieder angemeldet.
 - Gruppenprotokoll 2: Mitglieder brauchen alle Sideline 0.4.0.
-- **„Erledige …“-Schritt mit Inhalt:** Statt nur „Erledige Kopfjägerei“ zeigt der Schritt den Zieltext der Quest („Bringt 30 Halsketten der Bloodscalp …“), wo die Mobs oder Gegenstände zu finden sind (mit Namen, bei Gegenständen auch wer sie fallen lässt), einen Pfeil zur nächsten Stelle und den Fortschritt je Questziel („0/30“) über RestedXPs `.complete`. Gilt für Nachhol- und Nebenquest-Guides.
 - **Reise im Nachhol-Guide:** Liegt der nächste Questgeber weit weg oder auf dem anderen Kontinent, baut Sideline die Reise als eigene Schritte ein: zum Flugmeister und `.fly` (nur Flugpunkte, die du kennst, und nur wenn es mindestens ein Viertel Zeit spart; Flugzeiten aus RestedXPs Forever-Daten), Zeppelin (Orgrimmar ↔ Unterstadt ↔ Grom'gol, Türme über die Zeppelinmeister aus QuestieDB) oder Schiff (Ratschet ↔ Beutebucht; Allianz: Menethil ↔ Auberdine/Theramore) mit `.zone`, das sich bei Ankunft abhakt. In der Gruppe plant der Leiter die Reise und schickt sie mit, damit alle dieselben Schritte haben. Abschaltbar in den Einstellungen.
 - Guide-Check: Quests, die der Guide noch erledigen oder abgeben will, die aber nicht im Questlog sind, werden jetzt immer gemeldet („fehlen im Questlog“) – auch wenn sie in einem früheren Guide angenommen werden sollten (z. B. Kreischergeister in „44-45 Feralas“). Vorher nur, wenn das Annehmen im selben Guide stand. „Nachholen“ führt dann zum Questgeber. Das passt zu Syncline: Syncline meldet die fehlende Quest, Sideline holt sie.
 - Taschen: Questbeute (z. B. Gnollmähnen, Flügel, Köpfe) wurde als „Optional – keine Quest dazu bekannt“ gezeigt, weil QuestieDB die Verbindung oft nur bei der Quest einträgt (Questziele, mitgegebene und zum Annehmen nötige Gegenstände). Sideline liest jetzt beide Seiten – solche Gegenstände stehen bei „Behalten“ mit Quest oder Guide.
