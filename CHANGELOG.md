@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.4.2 – 2026-12-03
+## 0.4.4 – 2026-12-04
 
 - **Routenplanung:** Mini-Guides gehen nicht mehr stur Quest für Quest vor. Jede Quest besteht aus drei Stationen (annehmen, erledigen, abgeben), und die Route nimmt immer die nächstgelegene Station, die schon dran sein darf. Danach wird sie noch einmal verkürzt, indem einzelne Stationen an bessere Stellen rücken.
   - Questgeber nah beieinander → mehrere Quests auf einmal annehmen, Ziele in derselben Gegend nebeneinander erledigen, dann gesammelt abgeben.
@@ -8,6 +8,10 @@
   - Questreihen bleiben in Ordnung: Teil 2 erst nach der Abgabe von Teil 1.
   - Reise-Schritte (Flug, Zeppelin, Boot) kommen zwischen die Stationen, wo der Weg weit ist.
   - In der Gruppe schickt der Leiter seinen Startpunkt mit; alle bauen daraus dieselbe Route.
+- Gruppenprotokoll 5: 0.4.3 und älter arbeiten in der Gruppe nicht mit 0.4.4 zusammen (Sideline warnt im Chat).
+
+## 0.4.3 – 2026-12-04
+
 - **Mini-Guides wie RestedXP:** Schritte sind jetzt so aufgebaut und formuliert wie in den RestedXP-Guides:
   - Sprechblase + „Sprecht mit |grüner Name|“, „Akzeptiert die Quest …“, „Gebt die Quest … ab“ und `.target` zum Anwählen des NPCs.
   - Abgeben und Annehmen beim selben Questgeber in *einem* Schritt (z. B. Teil 1 abgeben, Teil 2 annehmen); bei Nebenquests werden alle Quests eines Questgebers zusammen angenommen und abgegeben.
@@ -17,9 +21,12 @@
   - In der Gruppe nimmt jeder denselben Questgeber, wenn eine Quest mehrere hat – sonst wären die Schritte nicht bei allen gleich.
 - **Gruppe auf denselben Schritten:** Syncline ordnet Schritte über ihre Zeile im Guide zu. Jeder baut den Mini-Guide selbst, und Zeilen, die nur ein Client hatte (z. B. `#next` zum eigenen Haupt-Guide oder „Bei:“), haben bei den anderen alle folgenden Schritte verschoben. Jetzt hat jeder Schritt auf jedem Client genau gleich viele Zeilen.
 - Mini-Guides tragen das Guide-Format im Namen: Nach einem Update baut niemand mehr einen alten, gemerkten Text unter demselben Namen nach.
-- **Versionswarnung:** Hat jemand in der Gruppe eine ältere oder neuere Sideline-Version, sagt Sideline das einmal im Chat. Mini-Guides von anderen Versionen werden nicht mehr übernommen, weil sie nicht zusammenpassen würden. (Gruppenprotokoll 3, 0.4.1 und älter reden nicht mehr mit 0.4.2.)
+- **Versionswarnung:** Hat jemand in der Gruppe eine ältere oder neuere Sideline-Version, sagt Sideline das einmal im Chat. Mini-Guides von anderen Versionen werden nicht mehr übernommen, weil sie nicht zusammenpassen würden.
 - **Gruppe:** Kommt ein Mini-Guide vom Leiter, sagt Sideline, wie viele Quests darin man selbst schon abgegeben hat – deren Schritte überspringt RestedXP von selbst. Vorher sah das so aus, als würden Schritte grundlos übersprungen.
 - **`/sdl version`** zeigt die Version von Sideline und dazu QuestieDB, RestedXP, Syncline und TomTom (oder „nicht geladen“) – praktisch für Fehlermeldungen. Steht auch in `/sdl hilfe`.
+
+## 0.4.2 – 2026-12-03
+
 - **Kürzerer „Erledige“-Schritt:** Die Zeile am Pfeil zeigt nur noch Quest und Ziel („Die Suche nach Yenniku: 9× Hauer der Bloodscalp“) statt des ganzen Questtexts, darunter kurz „Bei: Bloodscalp-Krieger, …“. Höchstens 70 Zeichen; den Fortschritt („0/9“) zeigt RestedXP wie gehabt.
 - Release- und Test-Workflow laufen auf Node 24 (`actions/checkout@v5`, `actions/setup-python@v6`); die Node-20-Warnung bei GitHub Actions ist weg.
 
