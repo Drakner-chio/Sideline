@@ -130,10 +130,10 @@ test("guide text", function()
     has(text, "#displayname Sideline: Nebenquests (2)\n")
     has(text, "#group Sideline\n")
     has(text, "#next RestedXP Forever Guide (H)\\6-12 Mulgore\n")
-    has(text, ".goto 1412,46.05,75.30\n    .accept 11 >>Nimm Wolf > [Pelze] an")
-    has(text, ">>Erledige Wolf > [Pelze]\n    .isQuestNotComplete 11")
+    has(text, ".goto 1412,46.05,75.30\n    .accept 11 >>Akzeptiert die Quest Wolf > [Pelze]")
+    has(text, ">>Erledigt Wolf > [Pelze]\n    .isQuestNotComplete 11")
     has(text, ".goto 1412,47.00,76.00\n    .turnin 11")
-    has(text, ".turnin 12 >>Gib Brief ab")
+    has(text, ".turnin 12 >>Gebt die Quest Brief ab")
 end)
 
 test("secret values never pass", function()
@@ -491,7 +491,7 @@ test("catch-up guide text goes quest by quest", function()
     local a10, c10, t10 = text:find(".accept 10", 1, true), text:find(".isQuestNotComplete 10", 1, true), text:find(".turnin 10", 1, true)
     local a11 = text:find(".accept 11", 1, true)
     if not (a10 < c10 and c10 < t10 and t10 < a11) then error("order:\n" .. text) end
-    has(text, "Nimm Zweite an (startet über einen Gegenstand")
+    has(text, "Akzeptiert die Quest Zweite (startet über einen Gegenstand")
 end)
 
 test("eligible ignores prerequisites but not race/class", function()
@@ -602,12 +602,12 @@ test("group: status out, peers in, card rows", function()
     local ns = boot(extra)
     eq(sl.name, "Sideline")
     ns.Refresh()
-    has(sl.last("s"), "s^3^grind^1800^6")
-    has(sl.last("n"), "n^3^")
-    sl.def.onMessage("Bob-Realm", "s^3^underlevel^2400^7^2^1")
-    sl.def.onMessage("Bob-Realm", "n^3^200,201")
-    sl.def.onMessage("Bob-Realm", "c^3^300,301")
-    sl.def.onMessage("Bob-Realm", "w^3^301")
+    has(sl.last("s"), "s^4^grind^1800^6")
+    has(sl.last("n"), "n^4^")
+    sl.def.onMessage("Bob-Realm", "s^4^underlevel^2400^7^2^1")
+    sl.def.onMessage("Bob-Realm", "n^4^200,201")
+    sl.def.onMessage("Bob-Realm", "c^4^300,301")
+    sl.def.onMessage("Bob-Realm", "w^4^301")
     sl.def.onMessage("Bob-Realm", "x^9^nonsense")
     eq(ns.Group.Peers().Bob.missing, 2400)
     eq(ns.Group.Missing(), 2400, "largest gap")
@@ -629,11 +629,11 @@ test("group: the leader's mini guide is ready for everyone under the same name",
     STUB.level, STUB.xp, STUB.xpMax = 5, 1000, 2800
     local ns = boot(extra)
     ns.Refresh()
-    sl.def.onMessage("Bob", "n^3^200")          -- Bob only has 200 nearby
+    sl.def.onMessage("Bob", "n^4^200")          -- Bob only has 200 nearby
     ns.Group.StartFillers()
     local name = ns.GuideBuilder.NameFor("fill", { 200 })
     local plan = sl.last("p")
-    eq(plan, "p^3^f^" .. name .. "^200^", "the plan before the guide")
+    eq(plan, "p^4^f^" .. name .. "^200^", "the plan before the guide")
     local text, loaded = result()
     has(text, ".accept 200")
     eq(loaded.name, name)
@@ -642,7 +642,7 @@ test("group: the leader's mini guide is ready for everyone under the same name",
     local extra2, result2 = fakeWorld({ globals = { SynclineAPI = sl2.api } })
     local ns2, env2 = boot(extra2)
     ns2.Refresh()
-    sl2.def.onMessage("Leader-Realm", "p^3^f^Bad name^200")
+    sl2.def.onMessage("Leader-Realm", "p^4^f^Bad name^200")
     eq(result2(), nil, "only Sideline names")
     sl2.def.onMessage("Leader-Realm", plan)
     local text2, loaded2 = result2()
@@ -725,7 +725,7 @@ test("labels in the guide check and the catch-up guide", function()
     has(m.rows[1].info, "Verzauberung (Teil 1), Verzauberung (Teil 2)")
     has(m.summary, "2 Quests (Stufe 30–32")
     ns.StartCatchUp()
-    has(result(), "Nimm Verzauberung (Teil 1) an")
+    has(result(), "Akzeptiert die Quest Verzauberung (Teil 1)")
 end)
 
 test("long chains wrap into bands", function()
@@ -970,8 +970,8 @@ test("travel steps in the guide text", function()
         { questId = 10, name = "Erste", starter = { map = 1434, x = 30, y = 30 },
           travel = { { kind = "fly", from = ctx.fps[1], to = ctx.fps[2] }, { kind = "ship", n = 3, transport = ctx.transports[3] } } },
     }, { group = "G", name = "N" }, "Sideline C-000002", ns.L, { sequential = true })
-    has(text, "step\n    .goto 1413,50.00,30.00\n    .fly Freewind Post >>Flieg nach Freewind Post\n")
-    has(text, "step\n    .goto 1411,50.00,13.00\n    .zone 1434 >>Nimm den Zeppelin nach Schlingendorntal\n")
+    has(text, "step\n    .goto 1413,50.00,30.00\n    .fly Freewind Post >>Fliegt nach Freewind Post\n")
+    has(text, "step\n    .goto 1411,50.00,13.00\n    .zone 1434 >>Nehmt den Zeppelin nach Schlingendorntal\n")
     if text:find(".accept 10", 1, true) < text:find(".zone 1434", 1, true) then error("travel after accept") end
 end)
 
@@ -1024,7 +1024,7 @@ test("integration: catch-up guide takes the zeppelin to the other continent", fu
     eq(table.concat(ns.check.list, ","), "600")
     ns.StartCatchUp()
     local text = result()
-    has(text, ".zone 1434 >>Nimm den Zeppelin nach Schlingendorntal")
+    has(text, ".zone 1434 >>Nehmt den Zeppelin nach Schlingendorntal")
     if text:find(".accept 600", 1, true) < text:find(".zone 1434", 1, true) then error("zeppelin after accept:\n" .. text) end
     -- switched off: no travel steps
     local extra2, result2 = travelWorld()
@@ -1066,7 +1066,7 @@ test("complete step: objective text, where, progress lines", function()
                   targets = { { name = "Bloodscalp-Kopfjäger", point = { map = 1434, x = 25.5, y = 22.25 } } } } },
         { questId = 583, name = "Viele", obj = { count = 9 } },
     }, nil, "Sideline C-000003", ns.L, { sequential = true })
-    has(text, "step\n    .goto 1434,25.50,22.25\n    >>Kopfjägerei: Bringt 30 Halsketten der Bloodscalp zu Nimboya.\n    >>Bei: Bloodscalp-Kopfjäger\n    .complete 582,1\n    .isQuestNotComplete 582\n")
+    has(text, "step\n    .goto 1434,25.50,22.25\n    >>Kopfjägerei: Bringt 30 Halsketten der Bloodscalp zu Nimboya.\n    .complete 582,1\n    .isQuestNotComplete 582\n")
     has(text, ".complete 583,6\n    .isQuestNotComplete 583")
     if text:find(".complete 583,7", 1, true) then error("capped at 6") end
 end)
@@ -1088,21 +1088,25 @@ test("integration: objectives from QuestieDB in the catch-up guide", function()
     STUB.level, STUB.xp = 5, 1000
     ns.StartCatchUp()
     local text = result()
-    has(text, ">>Kette 1: 5\195\151 Npc3, 10\195\151 Item950\n    >>Bei: Npc3, Npc2\n")
-    has(text, ".complete 300,1\n    .complete 300,2\n    .isQuestNotComplete 300")
-    has(text, ".goto 1412,90.00,90.00\n    >>Kette 1:")
+    -- as RestedXP writes it: kill, loot, progress, mobs marked
+    has(text, ".goto 1412,90.00,90.00\n    >>Tötet |cRXP_ENEMY_Npc3|r\n    >>Tötet |cRXP_ENEMY_Npc2|r. Plündert sie für |cRXP_LOOT_Item950|r\n")
+    has(text, ".complete 300,1\n    .complete 300,2\n    .mob Npc3,Npc2\n    .isQuestNotComplete 300")
+    -- talk to the giver: chat bubble, target; turn in and accept the next part in one step
+    has(text, "|Tinterface/worldmap/chatbubble_64grey.blp:20|tSprecht mit |cRXP_FRIENDLY_Npc2|r\n    .accept 300 >>Akzeptiert die Quest Kette 1\n    .target Npc2\n")
+    has(text, "    .turnin 300 >>Gebt die Quest Kette 1 ab\n    .accept 301 >>Akzeptiert die Quest Kette 2\n    .target Npc2\n")
 end)
 
-test("complete step: short line for the arrow, cut on a character", function()
+test("complete step without data: the quest text, cut on a character", function()
     local ns = boot()
     local text = ns.GuideBuilder.Build({
         { questId = 584, name = "Die Suche nach Yenniku",
           obj = { text = "Bringt 9 Hauer der Bloodscalp zu Nimboya in das Basislager von Grom'gol.", count = 1,
                   goals = { "9\195\151 Hauer der Bloodscalp" },
                   targets = { { name = "Bloodscalp-Krieger, Bloodscalp-Jäger" } } } },
-        { questId = 585, name = string.rep("ä", 60), obj = { goals = { "x" } } },
+        { questId = 585, name = string.rep("ä", 60), obj = { text = "x" } },
     }, nil, "Sideline C-000004", ns.L, { sequential = true })
-    has(text, ">>Die Suche nach Yenniku: 9\195\151 Hauer der Bloodscalp\n    >>Bei: Bloodscalp-Krieger, Bloodscalp-Jäger\n")
+    -- no structured objectives: the quest's own words, cut short
+    has(text, ">>Die Suche nach Yenniku: Bringt 9 Hauer der Bloodscalp zu Nimboya in...\n")
     local long = text:match(">>(\195\164[^\n]*)")
     if not long or #long > 70 or not long:find("%.%.%.$") then error("not cut: " .. tostring(long)) end
     if not long:sub(1, -4):match("^[\195\164]*$") then error("cut inside a character") end
@@ -1166,8 +1170,48 @@ test("group: someone with another Sideline version gets a warning, once", functi
     sl.def.onMessage("Bob-Realm", "p^2^c^Sideline C-123456^1,2^")
     eq(STUB.lastPrint, nil, "only once, and no guide from it")
     eq(ns.Group.Peers().Bob, nil)
-    sl.def.onMessage("Bob-Realm", "s^3^grind^100^6^0^0^0.4.2")
+    sl.def.onMessage("Bob-Realm", "s^4^grind^100^6^0^0^0.4.2")
     eq(ns.Group.Peers().Bob.version, "0.4.2")
+end)
+
+test("guide steps like RestedXP: givers, merged talks, item and object starts", function()
+    local ns = boot()
+    local npc = function(id, name) return { kind = "npc", id = id, name = name, map = 1412, x = 10, y = 10 } end
+    local B = ns.GuideBuilder
+    -- fillers: accepts at the same giver in one step, even if not next to each other
+    local text = B.Build({
+        { questId = 1, name = "A", starter = npc(5, "Gorn"), finisher = npc(6, "Tara") },
+        { questId = 2, name = "B", starter = npc(7, "Ulf"), finisher = npc(6, "Tara") },
+        { questId = 3, name = "C", starter = npc(5, "Gorn"), finisher = npc(6, "Tara") },
+        { questId = 4, name = "D", starter = { kind = "item", id = 777, name = "Alte Karte" } },
+        { questId = 5, name = "E", starter = { kind = "object", id = 88, name = "Steckbrief", map = 1412, x = 1, y = 1 },
+          finisher = npc(6, "Tara") },
+    }, nil, "Sideline F-000009", ns.L, {})
+    has(text, "Sprecht mit |cRXP_FRIENDLY_Gorn|r\n    .accept 1 >>Akzeptiert die Quest A\n    .accept 3 >>Akzeptiert die Quest C\n    .target Gorn\n")
+    has(text, "    .use 777 >>Benutzt |cRXP_LOOT_Alte Karte|r, um die Quest zu starten\n    .accept 4 >>Akzeptiert die Quest D\n")
+    has(text, "    >>Klickt auf |cRXP_PICK_Steckbrief|r\n    .accept 5 >>Akzeptiert die Quest E\n")
+    has(text, "Sprecht mit |cRXP_FRIENDLY_Tara|r\n    .turnin 1 >>Gebt die Quest A ab\n    .turnin 2 >>Gebt die Quest B ab\n    .turnin 3 >>Gebt die Quest C ab\n    .turnin 5 >>Gebt die Quest E ab\n    .target Tara\n")
+    if text:find(".target Steckbrief", 1, true) then error("no .target for objects") end
+    -- a full step stays within STEP_LINES
+    local many = {}
+    for i = 1, 12 do many[i] = { questId = 100 + i, name = "Q" .. i, starter = npc(5, "Gorn"), finisher = npc(5, "Gorn"),
+        obj = { count = 9, parts = {
+            { kind = "kill", name = "Eber", mobs = { "Eber" } },
+            { kind = "loot", name = "Hauer", sources = { "Eber", "Keiler, alt" }, mobs = { "Eber", "Keiler, alt" } },
+            { kind = "pick", name = "Kiste", sources = { "Truhe" } },
+            { kind = "click", name = "Fass" } },
+          targets = { { name = "Eber", point = { map = 1412, x = 2, y = 2 } } } } } end
+    local big = B.Build(many, { name = "Main" }, "Sideline F-00000a", ns.L, { display = "x" })
+    local n, size, max = 0, 0, 0
+    for line in big:gmatch("[^\n]+") do
+        if line:match("^step") then max = math.max(max, size); size = 0 end
+        size = size + 1
+    end
+    max = math.max(max, size)
+    eq(max, B.STEP_LINES, "every step padded to, never above, STEP_LINES")
+    has(big, ".mob Eber,Keiler alt\n")
+    has(big, ">>Plündert |cRXP_PICK_Truhe|r für |cRXP_LOOT_Kiste|r")
+    if big:find("Fass", 1, true) then error("only 3 objective lines") end
 end)
 
 print(string.format("%d passed, %d failed", passed, failures))

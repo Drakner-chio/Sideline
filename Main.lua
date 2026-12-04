@@ -176,11 +176,15 @@ end
 function ns.PicksFor(ids)
     local picks = {}
     local from = ns.Geo.Player()
+    -- in a group everyone builds the leader's guide: the same givers for all
+    local same = ns.Group and ns.Group.Active and ns.Group.Active() or false
     for _, id in ipairs(ids) do
-        local starter = QS.Nearest(QS.Givers(id, "s"), from) or QS.Givers(id, "s")[1]
-        local finisher = QS.Nearest(QS.Givers(id, "f"), starter or from) or QS.Givers(id, "f")[1]
-        picks[#picks + 1] = { questId = id, name = ns.QuestLabel(id), starter = starter, finisher = finisher or starter }
-        from = finisher or starter or from
+        local starter = QS.PickGiver(id, "s", from, same)
+        local placed = starter and starter.map and starter or nil
+        local finisher = QS.PickGiver(id, "f", placed or from, same)
+        if finisher and not finisher.map then finisher = nil end
+        picks[#picks + 1] = { questId = id, name = ns.QuestLabel(id), starter = starter, finisher = finisher or placed }
+        from = finisher or placed or from
     end
     return picks
 end
@@ -244,7 +248,7 @@ end
 function ns.BuildGuide(picks, kind, main, name)
     name = name or ns.GuideBuilder.NameFor(kind, ids(picks), travelCode(picks))
     for _, p in ipairs(picks) do
-        if not p.obj then p.obj = QS.Objectives(p.questId, p.starter) end
+        if not p.obj then p.obj = QS.Objectives(p.questId, p.starter and p.starter.map and p.starter or nil) end
     end
     local display = string.format(kind == "catchup" and L.G_TITLE_CATCHUP or L.G_TITLE_FILL, #picks)
     local text = ns.GuideBuilder.Build(picks, main, name, L, { sequential = kind == "catchup", display = display })

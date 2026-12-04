@@ -34,8 +34,11 @@ Vorher: RestedXP und QuestieDB aktiv, Sideline 0.4.2 installiert. Einmal mit und
 ## 4. Mini-Guide
 - [ ] „Mini-Guide starten“ → RestedXP zeigt den Guide „Sideline“ mit Annehmen-, Erledigen- und Abgeben-Schritten.
 - [ ] Pfeil zeigt zum Questgeber, Annehmen/Abgeben wird abgehakt.
-- [ ] Der „Erledige …“-Schritt zeigt den Zieltext, „Zu finden bei: …“, einen Pfeil zu den Mobs/Gegenständen und die Fortschrittszeilen („0/30“), auf Deutsch.
-- [ ] Der „Erledige …“-Schritt bleibt stehen, bis die Quest fertig ist, und hakt sich dann ab (nicht sofort übersprungen).
+- [ ] Schritte sehen aus wie in RestedXP: Sprechblase + „Sprecht mit <grüner Name>“, „Akzeptiert die Quest …“ / „Gebt die Quest … ab“, Ziel-Knopf (.target) wählt den NPC an.
+- [ ] Abgeben und nächste Quest annehmen beim selben NPC ist *ein* Schritt.
+- [ ] Ziel-Schritt: „Tötet <roter Mob>. Plündert sie für <blauer Gegenstand>“, Fortschritt („0/9“), Mobs werden markiert (.mob), Pfeil zu den Mobs.
+- [ ] Quest, die über einen Gegenstand startet: Schritt „Benutzt <Gegenstand>, um die Quest zu starten“ mit Benutzen-Knopf.
+- [ ] Der Ziel-Schritt bleibt stehen, bis die Quest fertig ist, und hakt sich dann ab (nicht sofort übersprungen).
 - [ ] Nach dem letzten Abgeben geht RestedXP zurück in den Hauptguide, an derselben Stelle.
 - [ ] Ein zweiter Mini-Guide ersetzt den ersten (kein doppelter Eintrag in der Guide-Liste).
 - [ ] Mit EUI-RestedXP-Skin: Mini-Guide wird im Skin-Fenster angezeigt.
@@ -45,7 +48,7 @@ Vorher: RestedXP und QuestieDB aktiv, Sideline 0.4.2 installiert. Einmal mit und
 - [ ] Reiter „Guide-Check“: rote Quests (Vorquest fehlt) mit Schritt und fehlenden Quests, orange übersprungene Quests.
 - [ ] „Nachholen“: RestedXP lädt „Sideline N“ mit den fehlenden Quests in sinnvoller Reihenfolge, Wegpunkte auch in anderen Gebieten.
 - [ ] Nach dem letzten Schritt zurück im ursprünglichen Guide an derselben Stelle.
-- [ ] Nachholen mit Questgeber auf dem anderen Kontinent (z. B. in Feralas eine fehlende Schlingendorntal-Quest): Schritte „Flieg nach Orgrimmar“ (wenn bekannt), „Nimm den Zeppelin nach Schlingendorntal“ (Pfeil zum richtigen Turm), Schritt hakt sich bei Ankunft ab, danach weiter.
+- [ ] Nachholen mit Questgeber auf dem anderen Kontinent (z. B. in Feralas eine fehlende Schlingendorntal-Quest): Schritte „Fliegt nach Orgrimmar“ (wenn bekannt), „Nehmt den Zeppelin nach Schlingendorntal“ (Pfeil zum richtigen Turm), Schritt hakt sich bei Ankunft ab, danach weiter.
 - [ ] Flug-Schritt: RestedXP wählt am Flugmeister das richtige Ziel automatisch (RestedXP-Einstellung „Flugautomatik“ an).
 - [ ] Unbekannter Flugpunkt wird nicht verwendet; kurze Wege ohne Flug.
 - [ ] Boote (Ratschet ↔ Beutebucht): Pfeil zum Anleger stimmt? (Positionen aus Classic – bitte melden, wenn er daneben liegt.)

@@ -215,7 +215,8 @@ function QuestSource.Objectives(id, near)
     if not q then return nil end
     local obj = type(q.objectives) == "table" and q.objectives or {}
     local function list(i) return type(obj[i]) == "table" and obj[i] or {} end
-    local targets, goals = {}, {}
+    -- parts: one per objective, for RestedXP-style lines ("Kill X. Loot them for Y")
+    local targets, goals, parts = {}, {}, {}
     local function target(name, points, where)
         if not name then return end
         local pt = near and nearest(points, near) or points[1]
@@ -233,6 +234,7 @@ function QuestSource.Objectives(id, near)
             local n = nameOf(Npc, o[1])
             target(n, spawnPoints(Npc, o[1]))
             goal(n, o[3])
+            if n then parts[#parts + 1] = { kind = "kill", name = n, count = ns.Num(o[3]), mobs = { n } } end
         end
     end
     for _, o in ipairs(list(2)) do
@@ -240,25 +242,37 @@ function QuestSource.Objectives(id, near)
             local n = nameOf(Obj, o[1])
             target(n, spawnPoints(Obj, o[1]))
             goal(n, o[3])
+            if n then parts[#parts + 1] = { kind = "click", name = n, count = ns.Num(o[3]) } end
         end
     end
     for _, o in ipairs(list(3)) do
         if type(o) == "table" and Item then
             -- where the item comes from: mobs that drop it, objects that hold it
-            local pts, sources = {}, {}
+            local pts, sources, mobs, objs = {}, {}, {}, {}
             for i, npc in ipairs(ns.Call(Item.npcDrops, o[1]) or {}) do
                 if i > 4 then break end
                 for _, p in ipairs(spawnPoints(Npc, npc)) do pts[#pts + 1] = p end
-                sources[#sources + 1] = nameOf(Npc, npc)
+                local n = nameOf(Npc, npc)
+                sources[#sources + 1] = n
+                mobs[#mobs + 1] = n
             end
             for i, ob in ipairs(ns.Call(Item.objectDrops, o[1]) or {}) do
                 if i > 4 then break end
                 for _, p in ipairs(spawnPoints(Obj, ob)) do pts[#pts + 1] = p end
-                sources[#sources + 1] = nameOf(Obj, ob)
+                local n = nameOf(Obj, ob)
+                sources[#sources + 1] = n
+                objs[#objs + 1] = n
             end
             local itemName = nameOf(Item, o[1])
             local where = #sources > 0 and table.concat(sources, ", ", 1, math.min(#sources, 2)) or nil
             target(itemName, pts, where)
+            if itemName then
+                parts[#parts + 1] = {
+                    kind = #mobs > 0 and "loot" or #objs > 0 and "pick" or "collect",
+                    name = itemName, count = ns.Num(o[3]), item = o[1],
+                    sources = #mobs > 0 and mobs or objs, mobs = mobs,
+                }
+            end
             goal(itemName, o[3])
         end
     end
@@ -267,11 +281,56 @@ function QuestSource.Objectives(id, near)
             local n = nameOf(Npc, o[2])
             target(n, spawnPoints(Npc, o[2]))
             goal(n)
+            if n then parts[#parts + 1] = { kind = "kill", name = n, mobs = { n } } end
         end
     end
     local count = #list(1) + #list(2) + #list(3) + (type(obj[4]) == "table" and 1 or 0) + #list(5) + #list(6)
     local text = type(q.objectivesText) == "table" and table.concat(q.objectivesText, " ") or nil
-    return { text = text, count = count, targets = targets, goals = goals }
+    return { text = text, count = count, targets = targets, goals = goals, parts = parts }
+end
+
+-- Who starts (which = "s") or ends ("f") a quest, as one spot to go to:
+-- { map, x, y, …, kind = "npc"|"object"|"item", id, name }. deterministic:
+-- the same giver on every client (lowest id; for group guides), otherwise
+-- the nearest one to `from`.
+local KIND_ORDER = { npc = 1, object = 2, item = 3 }
+function QuestSource.PickGiver(id, which, from, deterministic)
+    if not QuestSource.Ready() then return nil end
+    local field = which == "f" and lib.Quest.finishedBy or lib.Quest.startedBy
+    local list = ns.Call(field, id)
+    if type(list) ~= "table" then return nil end
+    local cands = {}
+    local function add(kind, db, eid)
+        if type(eid) ~= "number" then return end
+        local pts = kind ~= "item" and spawnPoints(db, eid) or {}
+        cands[#cands + 1] = { kind = kind, id = eid, name = nameOf(db, eid), points = pts }
+    end
+    for _, n in ipairs(list[1] or {}) do add("npc", lib.Npc, n) end
+    for _, o in ipairs(list[2] or {}) do add("object", lib.Object, o) end
+    if which ~= "f" then for _, it in ipairs(list[3] or {}) do add("item", lib.Item, it) end end
+    if #cands == 0 then return nil end
+    table.sort(cands, function(a, b)
+        if a.kind ~= b.kind then return KIND_ORDER[a.kind] < KIND_ORDER[b.kind] end
+        return a.id < b.id
+    end)
+    local best, bestPt, bestD
+    for _, c in ipairs(cands) do
+        if #c.points > 0 then
+            local pt, d = nil, nil
+            if from then pt, d = nearest(c.points, from) end
+            pt = pt or c.points[1]
+            if deterministic then best, bestPt = c, pt; break end
+            if not best or (d and (not bestD or d < bestD)) then best, bestPt, bestD = c, pt, d end
+        end
+    end
+    if not best then
+        -- only an item (or nothing with a place): no spot, but who it is
+        local c = cands[1]
+        return { kind = c.kind, id = c.id, name = c.name }
+    end
+    local out = { kind = best.kind, id = best.id, name = best.name }
+    for k, v in pairs(bestPt) do out[k] = v end
+    return out
 end
 
 -- Fields for Availability.Check

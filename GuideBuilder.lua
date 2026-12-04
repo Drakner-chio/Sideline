@@ -41,12 +41,12 @@ end
 
 -- Bump FORMAT whenever the guide text changes shape (and Group's PROTO with
 -- it): a new name, so nobody reuses a text an older version built.
-GuideBuilder.FORMAT = 3
+GuideBuilder.FORMAT = 4
 -- Every step has the same number of lines on every client. Syncline matches
 -- steps by their line in the guide; a line one client has and another hasn't
 -- (no "From:", no #next, an older QuestieDB) would shift all later steps.
 GuideBuilder.HEADER_LINES = 8
-GuideBuilder.STEP_LINES = 12
+GuideBuilder.STEP_LINES = 14
 local FILL = "    #sl"
 
 function GuideBuilder.NameFor(kind, ids, travel)
@@ -56,96 +56,174 @@ function GuideBuilder.NameFor(kind, ids, travel)
     return GuideBuilder.NAME .. " " .. (kind == "catchup" and "C" or "F") .. "-" .. hash(key)
 end
 
--- travel steps: fly from a flight master, or take a zeppelin/boat (Travel.lua)
-local function travelLines(lines, legs, L)
-    for _, leg in ipairs(legs or {}) do
-        lines[#lines + 1] = "step"
-        if leg.kind == "fly" then
-            local g = gotoLine(leg.from)
-            if g then lines[#lines + 1] = g end
-            -- RestedXP picks the flight by this name (English, from its own data);
-            -- no comma: that would split the line's arguments
-            local target = clean(tostring(leg.to.name):match("^([^,]+)") or leg.to.name)
-            lines[#lines + 1] = string.format("    .fly %s >>%s", target, string.format(L.G_FLY, target))
-        elseif leg.kind == "ship" then
-            local tr = leg.transport
-            local g = gotoLine(tr.from)
-            if g then lines[#lines + 1] = g end
-            local zone = clean(tr.toZoneName or tostring(tr.toZone))
-            local text = string.format(tr.kind == "zeppelin" and L.G_ZEPPELIN or L.G_BOAT, zone)
-            lines[#lines + 1] = string.format("    .zone %d >>%s", tr.toZone, text)
-        end
-    end
-end
-GuideBuilder.TravelLines = travelLines
+-- RestedXP's look: the chat bubble for "talk to", colored names
+local BUBBLE = "|Tinterface/worldmap/chatbubble_64grey.blp:20|t"
+local function friendly(n) return "|cRXP_FRIENDLY_" .. n .. "|r" end
+local function enemy(n) return "|cRXP_ENEMY_" .. n .. "|r" end
+local function pick(n) return "|cRXP_PICK_" .. n .. "|r" end
+local function loot(n) return "|cRXP_LOOT_" .. n .. "|r" end
+-- names as arguments (.target/.mob): a comma would split them
+local function arg(n) return (clean(n):gsub(",", "")) end
 
-local function acceptLines(lines, p, L)
-    lines[#lines + 1] = "step"
-    local g = gotoLine(p.starter)
-    if g then lines[#lines + 1] = g end
-    local text = string.format(L.G_ACCEPT, clean(p.name))
-    if not p.starter then text = text .. " (" .. L.G_NO_GIVER .. ")" end
-    lines[#lines + 1] = string.format("    .accept %d >>%s", p.questId, text)
+local function short(text)
+    if #text <= GuideBuilder.SHORT_TEXT then return text end
+    -- cut on a character boundary (UTF-8), not inside "ä" or "×"
+    local cut = GuideBuilder.SHORT_TEXT - 3
+    while cut > 1 and text:byte(cut + 1) and text:byte(cut + 1) >= 128 and text:byte(cut + 1) < 192 do cut = cut - 1 end
+    return text:sub(1, cut) .. "..."
+end
+
+local function list(names, max)
+    local out, seen = {}, {}
+    for _, n in ipairs(names or {}) do
+        n = clean(n)
+        if n ~= "" and not seen[n] and #out < (max or 2) then seen[n] = true; out[#out + 1] = n end
+    end
+    return out
 end
 
 GuideBuilder.MAX_TEXT = 220
 GuideBuilder.MAX_COMPLETE = 6
 GuideBuilder.SHORT_TEXT = 70
+GuideBuilder.MAX_QUESTS_PER_TALK = 6
+GuideBuilder.MAX_PART_LINES = 3
 
--- What to do: objective text, where (arrow to the nearest target), and one
--- .complete line per objective so RestedXP shows the progress ("0/30").
+---------------------------------------------------------------------------
+-- Steps: built as a list first, then talks at the same giver are merged
+-- (turn in A + accept B at one NPC is one step, as in RestedXP's guides)
+---------------------------------------------------------------------------
+local function giverKey(g)
+    if not g then return nil end
+    if g.kind and g.id then return g.kind .. g.id end
+    return nil
+end
+
+local function talkStep(giver, quest, what)
+    return { kind = "talk", giver = giver, key = giverKey(giver),
+             turnins = what == "turnin" and { quest } or {}, accepts = what == "accept" and { quest } or {} }
+end
+
+local function mergeTalks(steps)
+    local out = {}
+    for _, st in ipairs(steps) do
+        local last = out[#out]
+        if st.kind == "talk" and last and last.kind == "talk" and st.key and st.key == last.key
+            and #last.turnins + #last.accepts < GuideBuilder.MAX_QUESTS_PER_TALK then
+            for _, q in ipairs(st.turnins) do last.turnins[#last.turnins + 1] = q end
+            for _, q in ipairs(st.accepts) do last.accepts[#last.accepts + 1] = q end
+        else
+            out[#out + 1] = st
+        end
+    end
+    return out
+end
+
+local function renderTalk(lines, st, L)
+    lines[#lines + 1] = "step"
+    local g = st.giver
+    local gl = g and gotoLine(g)
+    if gl then lines[#lines + 1] = gl end
+    local name = g and g.name and clean(g.name) or nil
+    if g and g.kind == "item" and g.id then
+        lines[#lines + 1] = string.format("    .use %d >>%s", g.id, string.format(L.G_USE_START, loot(name or ("#" .. g.id))))
+    elseif g and g.kind == "object" and name then
+        lines[#lines + 1] = "    >>" .. string.format(L.G_CLICK, pick(name))
+    elseif g and name then
+        lines[#lines + 1] = "    >>" .. BUBBLE .. string.format(L.G_TALK, friendly(name))
+    end
+    for _, q in ipairs(st.turnins) do
+        lines[#lines + 1] = string.format("    .turnin %d >>%s", q.questId, string.format(L.G_TURNIN, clean(q.name)))
+    end
+    for _, q in ipairs(st.accepts) do
+        local text = string.format(L.G_ACCEPT, clean(q.name))
+        if not g then text = text .. " (" .. L.G_NO_GIVER .. ")" end
+        lines[#lines + 1] = string.format("    .accept %d >>%s", q.questId, text)
+    end
+    if g and g.kind == "npc" and name then lines[#lines + 1] = "    .target " .. arg(name) end
+end
+
+-- What to do, as RestedXP writes it: "Kill X. Loot them for Y", progress
+-- per objective (.complete, "0/9"), the mobs marked (.mob).
 -- .isQuestNotComplete keeps the step until the quest is done, even if the
 -- objective count from the data is off.
-local function completeLines(lines, p, L)
+local function partLine(part, L)
+    local k = part.kind
+    if k == "kill" then
+        return string.format(L.G_KILL, enemy(clean(part.name)))
+    elseif k == "loot" then
+        return string.format(L.G_KILL_LOOT, enemy(table.concat(list(part.sources), ", ")), loot(clean(part.name)))
+    elseif k == "pick" then
+        return string.format(L.G_PICK_LOOT, pick(table.concat(list(part.sources, 1), ", ")), loot(clean(part.name)))
+    elseif k == "click" then
+        return string.format(L.G_CLICK, pick(clean(part.name)))
+    elseif k == "collect" then
+        return string.format(L.G_COLLECT, loot(clean(part.name)))
+    end
+end
+
+local function renderDo(lines, st, L)
+    local p = st.quest
     lines[#lines + 1] = "step"
     local o = p.obj or {}
     local first = o.targets and o.targets[1]
     local g = first and gotoLine(first.point)
     if g then lines[#lines + 1] = g end
-    -- short: the arrow shows this line. "Quest: 9× Item" or "Erledige Quest";
-    -- the long objective text only when nothing better is known
-    local text
-    if o.goals and #o.goals > 0 then
-        local g = {}
-        for i, s in ipairs(o.goals) do
-            if i > 2 then break end
-            g[#g + 1] = clean(s)
-        end
-        text = clean(p.name) .. ": " .. table.concat(g, ", ")
-    elseif o.text and o.text ~= "" then
-        text = clean(p.name) .. ": " .. clean(o.text)
-    else
-        text = string.format(L.G_COMPLETE, clean(p.name))
+    local texts, mobs = {}, {}
+    for _, part in ipairs(o.parts or {}) do
+        local t = partLine(part, L)
+        if t and #texts < GuideBuilder.MAX_PART_LINES then texts[#texts + 1] = t end
+        for _, m in ipairs(part.mobs or {}) do mobs[#mobs + 1] = m end
     end
-    if #text > GuideBuilder.SHORT_TEXT then
-        -- cut on a character boundary (UTF-8), not inside "ä" or "×"
-        local cut = GuideBuilder.SHORT_TEXT - 3
-        while cut > 1 and text:byte(cut + 1) and text:byte(cut + 1) >= 128 and text:byte(cut + 1) < 192 do cut = cut - 1 end
-        text = text:sub(1, cut) .. "..."
-    end
-    lines[#lines + 1] = string.format("    >>%s", text)
-    if o.targets and #o.targets > 0 then
-        local names, seen = {}, {}
-        for _, t in ipairs(o.targets) do
-            if #names >= 2 then break end
-            local n = clean(t.name)
-            if n ~= "" and not seen[n] then seen[n] = true; names[#names + 1] = n end
-        end
-        if #names > 0 then
-            lines[#lines + 1] = string.format("    >>%s", string.format(L.G_WHERE, table.concat(names, ", ")))
+    if #texts == 0 then
+        -- nothing structured known: the quest's own words, short
+        if o.text and o.text ~= "" then
+            texts[1] = short(clean(p.name) .. ": " .. clean(o.text))
+        else
+            texts[1] = string.format(L.G_COMPLETE, clean(p.name))
         end
     end
+    for _, t in ipairs(texts) do lines[#lines + 1] = "    >>" .. t end
     for i = 1, math.min(o.count or 0, GuideBuilder.MAX_COMPLETE) do
         lines[#lines + 1] = string.format("    .complete %d,%d", p.questId, i)
+    end
+    local m = list(mobs, 3)
+    if #m > 0 then
+        for i, n in ipairs(m) do m[i] = arg(n) end
+        lines[#lines + 1] = "    .mob " .. table.concat(m, ",")
     end
     lines[#lines + 1] = string.format("    .isQuestNotComplete %d", p.questId)
 end
 
-local function turninLines(lines, p, L)
+-- travel: fly from a flight master, or take a zeppelin/boat (Travel.lua)
+local function travelSteps(steps, legs)
+    for _, leg in ipairs(legs or {}) do steps[#steps + 1] = { kind = "travel", leg = leg } end
+end
+
+local function renderTravel(lines, st, L)
+    local leg = st.leg
     lines[#lines + 1] = "step"
-    local g = gotoLine(p.finisher or p.starter)
-    if g then lines[#lines + 1] = g end
-    lines[#lines + 1] = string.format("    .turnin %d >>%s", p.questId, string.format(L.G_TURNIN, clean(p.name)))
+    if leg.kind == "fly" then
+        local g = gotoLine(leg.from)
+        if g then lines[#lines + 1] = g end
+        -- RestedXP picks the flight by this name (English, from its own data);
+        -- no comma: that would split the line's arguments
+        local target = clean(tostring(leg.to.name):match("^([^,]+)") or leg.to.name)
+        lines[#lines + 1] = string.format("    .fly %s >>%s", target, string.format(L.G_FLY, target))
+    elseif leg.kind == "ship" then
+        local tr = leg.transport
+        local g = gotoLine(tr.from)
+        if g then lines[#lines + 1] = g end
+        local zone = clean(tr.toZoneName or tostring(tr.toZone))
+        local text = string.format(tr.kind == "zeppelin" and L.G_ZEPPELIN or L.G_BOAT, zone)
+        lines[#lines + 1] = string.format("    .zone %d >>%s", tr.toZone, text)
+        -- already there: nothing to do
+        lines[#lines + 1] = string.format("    .zoneskip %d", tr.toZone)
+    end
+end
+
+-- old entry point, used by tests and tools
+function GuideBuilder.TravelLines(lines, legs, L)
+    for _, leg in ipairs(legs or {}) do renderTravel(lines, { leg = leg }, L) end
 end
 
 -- opts.sequential: one quest after the other (catch-up: chains in order);
@@ -164,18 +242,41 @@ function GuideBuilder.Build(picks, main, name, L, opts)
         local next = main.group and (clean(main.group) .. "\\" .. clean(main.name)) or clean(main.name)
         lines[#lines + 1] = "#next " .. next
     end
+    local steps = {}
+    local function giverOf(p, which)
+        if which == "f" then return p.finisher or (p.starter and p.starter.map and p.starter) or nil end
+        return p.starter
+    end
     if opts.sequential then
         for _, p in ipairs(picks) do
-            travelLines(lines, p.travel, L)
-            acceptLines(lines, p, L)
-            completeLines(lines, p, L)
-            travelLines(lines, p.travelTurnin, L)
-            turninLines(lines, p, L)
+            travelSteps(steps, p.travel)
+            steps[#steps + 1] = talkStep(giverOf(p, "s"), p, "accept")
+            steps[#steps + 1] = { kind = "do", quest = p }
+            travelSteps(steps, p.travelTurnin)
+            steps[#steps + 1] = talkStep(giverOf(p, "f"), p, "turnin")
         end
     else
-        for _, p in ipairs(picks) do acceptLines(lines, p, L) end
-        for _, p in ipairs(picks) do completeLines(lines, p, L) end
-        for _, p in ipairs(picks) do turninLines(lines, p, L) end
+        -- the same giver's quests next to each other, then merged
+        local function grouped(which, what)
+            local order, byKey = {}, {}
+            for _, p in ipairs(picks) do
+                local g = giverOf(p, which)
+                local key = giverKey(g) or ("q" .. p.questId)
+                if not byKey[key] then byKey[key] = {}; order[#order + 1] = key end
+                table.insert(byKey[key], p)
+            end
+            for _, key in ipairs(order) do
+                for _, p in ipairs(byKey[key]) do steps[#steps + 1] = talkStep(giverOf(p, which), p, what) end
+            end
+        end
+        grouped("s", "accept")
+        for _, p in ipairs(picks) do steps[#steps + 1] = { kind = "do", quest = p } end
+        grouped("f", "turnin")
+    end
+    for _, st in ipairs(mergeTalks(steps)) do
+        if st.kind == "talk" then renderTalk(lines, st, L)
+        elseif st.kind == "do" then renderDo(lines, st, L)
+        else renderTravel(lines, st, L) end
     end
     return table.concat(GuideBuilder.Pad(lines), "\n") .. "\n", name
 end

@@ -2,6 +2,13 @@
 
 ## 0.4.2 – 2026-12-03
 
+- **Mini-Guides wie RestedXP:** Schritte sind jetzt so aufgebaut und formuliert wie in den RestedXP-Guides:
+  - Sprechblase + „Sprecht mit |grüner Name|“, „Akzeptiert die Quest …“, „Gebt die Quest … ab“ und `.target` zum Anwählen des NPCs.
+  - Abgeben und Annehmen beim selben Questgeber in *einem* Schritt (z. B. Teil 1 abgeben, Teil 2 annehmen); bei Nebenquests werden alle Quests eines Questgebers zusammen angenommen und abgegeben.
+  - Ziele in RestedXP-Farben: „Tötet |Mob|. Plündert sie für |Gegenstand|“, „Plündert |Truhe| für …“, „Klickt auf …“, „Sammelt …“; die Mobs werden mit `.mob` markiert.
+  - Quests, die ein Gegenstand startet: „Benutzt |Gegenstand|, um die Quest zu starten“ mit Benutzen-Knopf; Objekte: „Klickt auf …“.
+  - Zeppelin und Boot: „Nehmt den Zeppelin/das Boot nach …“, der Schritt fällt weg, wenn man schon dort ist (`.zoneskip`).
+  - In der Gruppe nimmt jeder denselben Questgeber, wenn eine Quest mehrere hat – sonst wären die Schritte nicht bei allen gleich.
 - **Gruppe auf denselben Schritten:** Syncline ordnet Schritte über ihre Zeile im Guide zu. Jeder baut den Mini-Guide selbst, und Zeilen, die nur ein Client hatte (z. B. `#next` zum eigenen Haupt-Guide oder „Bei:“), haben bei den anderen alle folgenden Schritte verschoben. Jetzt hat jeder Schritt auf jedem Client genau gleich viele Zeilen.
 - Mini-Guides tragen das Guide-Format im Namen: Nach einem Update baut niemand mehr einen alten, gemerkten Text unter demselben Namen nach.
 - **Versionswarnung:** Hat jemand in der Gruppe eine ältere oder neuere Sideline-Version, sagt Sideline das einmal im Chat. Mini-Guides von anderen Versionen werden nicht mehr übernommen, weil sie nicht zusammenpassen würden. (Gruppenprotokoll 3, 0.4.1 und älter reden nicht mehr mit 0.4.2.)
