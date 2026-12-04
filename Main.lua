@@ -173,9 +173,10 @@ end
 
 -- Turns quest ids into picks for the guide builder, choosing for each quest
 -- the giver closest to the previous stop.
-function ns.PicksFor(ids)
+-- start: where the route begins (the leader's spot in a group plan)
+function ns.PicksFor(ids, start)
     local picks = {}
-    local from = ns.Geo.Player()
+    local from = start or ns.Geo.Player()
     -- in a group everyone builds the leader's guide: the same givers for all
     local same = ns.Group and ns.Group.Active and ns.Group.Active() or false
     for _, id in ipairs(ids) do
@@ -216,16 +217,6 @@ local function travelCode(picks)
 end
 ns.TravelCode = travelCode
 
-local function applyTravelCode(picks, code, ctx)
-    for part in tostring(code or ""):gmatch("[^;]+") do
-        local i, dir, legs = part:match("^(%d+)([<>])(.+)$")
-        local p = i and picks[tonumber(i)]
-        if p then
-            if dir == ">" then p.travel = ns.Travel.Decode(legs, ctx) else p.travelTurnin = ns.Travel.Decode(legs, ctx) end
-        end
-    end
-end
-
 local function zoneNames(ctx)
     local cmap = _G.C_Map
     for _, tr in pairs(ctx.transports) do
@@ -234,24 +225,20 @@ local function zoneNames(ctx)
     end
 end
 
-function ns.AddTravel(picks)
-    if not ns.Opt("travel") then return picks end
-    local level = playerXP()
-    local ctx = ns.Travel.Context(level)
-    zoneNames(ctx)
-    local before, turnin = ns.Travel.ForPicks(picks, ns.Geo.Player(), ctx)
-    for i, p in ipairs(picks) do p.travel, p.travelTurnin = before[i], turnin[i] end
-    return picks
-end
-
--- Builds the text of a mini guide and keeps it. Returns text, name.
-function ns.BuildGuide(picks, kind, main, name)
-    name = name or ns.GuideBuilder.NameFor(kind, ids(picks), travelCode(picks))
+-- objectives for the route and the "do" steps
+local function withObjectives(picks)
     for _, p in ipairs(picks) do
         if not p.obj then p.obj = QS.Objectives(p.questId, p.starter and p.starter.map and p.starter or nil) end
     end
+    return picks
+end
+
+-- route: Route.Build's stops; code: Route.Encode (start + travel), also the plan's
+function ns.BuildGuide(picks, kind, main, name, route, code)
+    withObjectives(picks)
+    name = name or ns.GuideBuilder.NameFor(kind, ids(picks), code or travelCode(picks))
     local display = string.format(kind == "catchup" and L.G_TITLE_CATCHUP or L.G_TITLE_FILL, #picks)
-    local text = ns.GuideBuilder.Build(picks, main, name, L, { sequential = kind == "catchup", display = display })
+    local text = ns.GuideBuilder.Build(picks, main, name, L, { sequential = kind == "catchup", display = display, route = route })
     local store = ns.char.guides
     if not store[name] then
         table.insert(ns.char.guideOrder, name)
@@ -273,15 +260,23 @@ function ns.StartGuide(picks, kind, main)
     if ns.Group and ns.Group.Active() then
         picks = ns.Group.Fit(picks)
     end
-    if kind == "catchup" then
-        ns.AddTravel(picks)
-        -- in a group the travel has to fit into the plan message too
-        if ns.Group and ns.Group.Active() and not ns.Group.Fits(ids(picks), travelCode(picks)) then
-            for _, p in ipairs(picks) do p.travel, p.travelTurnin = nil, nil end
-        end
+    -- the way through all quests (Route.lua), from where I stand
+    local start = ns.Geo.Player()
+    withObjectives(picks)
+    local route = ns.Route.Build(picks, start)
+    if kind == "catchup" and ns.Opt("travel") then
+        local ctx = ns.Travel.Context(playerXP())
+        zoneNames(ctx)
+        ns.Route.AddTravel(route, start, ctx)
     end
-    local text, name = ns.BuildGuide(picks, kind, main)
-    if ns.Group then ns.Group.Announce(kind, name, ids(picks), travelCode(picks)) end
+    local code = ns.Route.Encode(start, route)
+    -- in a group the travel has to fit into the plan message too
+    if ns.Group and ns.Group.Active() and not ns.Group.Fits(ids(picks), code) then
+        for _, st in ipairs(route) do st.travel = nil end
+        code = ns.Route.Encode(start, route)
+    end
+    local text, name = ns.BuildGuide(picks, kind, main, nil, route, code)
+    if ns.Group then ns.Group.Announce(kind, name, ids(picks), code) end
     if RXPA.StartGuide(text, name) then
         ns.Print(string.format(L.STARTED, tostring(main and main.name or "?")))
         return true
@@ -292,18 +287,20 @@ end
 
 -- Somebody in the group started a mini guide: build the same one here, not
 -- loaded – Syncline loads it like any guide of the leader.
-function ns.PrepareGuide(kind, name, questIds, travel)
+function ns.PrepareGuide(kind, name, questIds, code)
     if not (QS.Ready() and name and #questIds > 0) then return false end
     local text = ns.char.guides[name]
     if not text then
-        local picks = ns.PicksFor(questIds)
-        if travel and travel ~= "" then
-            local level = playerXP()
-            local ctx = ns.Travel.Context(level)
+        -- the leader's route: same start, same stops, the leader's travel
+        local start = ns.Route.DecodeStart(code)
+        local picks = withObjectives(ns.PicksFor(questIds, start))
+        local route = ns.Route.Build(picks, start)
+        if code and code:find(">", 1, true) then
+            local ctx = ns.Travel.Context(playerXP())
             zoneNames(ctx)
-            applyTravelCode(picks, travel, ctx)
+            ns.Route.ApplyTravel(route, code, ctx)
         end
-        text = ns.BuildGuide(picks, kind, mainGuide(), name)
+        text = ns.BuildGuide(picks, kind, mainGuide(), name, route, code)
     end
     return RXPA.RegisterGuide(text, name) ~= nil
 end

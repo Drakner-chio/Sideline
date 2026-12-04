@@ -2,6 +2,12 @@
 
 ## 0.4.2 – 2026-12-03
 
+- **Routenplanung:** Mini-Guides gehen nicht mehr stur Quest für Quest vor. Jede Quest besteht aus drei Stationen (annehmen, erledigen, abgeben), und die Route nimmt immer die nächstgelegene Station, die schon dran sein darf. Danach wird sie noch einmal verkürzt, indem einzelne Stationen an bessere Stellen rücken.
+  - Questgeber nah beieinander → mehrere Quests auf einmal annehmen, Ziele in derselben Gegend nebeneinander erledigen, dann gesammelt abgeben.
+  - Ziele, die nah beieinander liegen (bis 150 Meter), stehen in *einem* Schritt („Tötet A“ + „Tötet B“, beide Fortschritte).
+  - Questreihen bleiben in Ordnung: Teil 2 erst nach der Abgabe von Teil 1.
+  - Reise-Schritte (Flug, Zeppelin, Boot) kommen zwischen die Stationen, wo der Weg weit ist.
+  - In der Gruppe schickt der Leiter seinen Startpunkt mit; alle bauen daraus dieselbe Route.
 - **Mini-Guides wie RestedXP:** Schritte sind jetzt so aufgebaut und formuliert wie in den RestedXP-Guides:
   - Sprechblase + „Sprecht mit |grüner Name|“, „Akzeptiert die Quest …“, „Gebt die Quest … ab“ und `.target` zum Anwählen des NPCs.
   - Abgeben und Annehmen beim selben Questgeber in *einem* Schritt (z. B. Teil 1 abgeben, Teil 2 annehmen); bei Nebenquests werden alle Quests eines Questgebers zusammen angenommen und abgegeben.

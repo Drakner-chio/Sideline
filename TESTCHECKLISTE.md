@@ -36,6 +36,9 @@ Vorher: RestedXP und QuestieDB aktiv, Sideline 0.4.2 installiert. Einmal mit und
 - [ ] Pfeil zeigt zum Questgeber, Annehmen/Abgeben wird abgehakt.
 - [ ] Schritte sehen aus wie in RestedXP: Sprechblase + „Sprecht mit <grüner Name>“, „Akzeptiert die Quest …“ / „Gebt die Quest … ab“, Ziel-Knopf (.target) wählt den NPC an.
 - [ ] Abgeben und nächste Quest annehmen beim selben NPC ist *ein* Schritt.
+- [ ] Route: Nachholen mit mehreren Quests in einem Gebiet → erst alle nahen Quests annehmen, dann die Ziele (nahe Ziele in einem Schritt), dann gesammelt abgeben; erst danach ins nächste Gebiet.
+- [ ] Questreihe im Nachhol-Guide: Teil 2 wird erst nach Abgabe von Teil 1 angenommen.
+- [ ] Gruppe: Leiter und Mitspieler stehen an verschiedenen Orten → trotzdem dieselben Schritte (Syncline zeigt alle auf demselben Schritt).
 - [ ] Ziel-Schritt: „Tötet <roter Mob>. Plündert sie für <blauer Gegenstand>“, Fortschritt („0/9“), Mobs werden markiert (.mob), Pfeil zu den Mobs.
 - [ ] Quest, die über einen Gegenstand startet: Schritt „Benutzt <Gegenstand>, um die Quest zu starten“ mit Benutzen-Knopf.
 - [ ] Der Ziel-Schritt bleibt stehen, bis die Quest fertig ist, und hakt sich dann ab (nicht sofort übersprungen).

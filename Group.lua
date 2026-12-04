@@ -16,7 +16,7 @@ local Group = {}
 ns.Group = Group
 
 -- bump with GuideBuilder.FORMAT: clients that build other guides do not mix
-local PROTO = 4
+local PROTO = 5
 local NAME = "Sideline"
 local peers = {}        -- [bare name] = { gap, missing, target, blocked, skipped, near = set, catchup = list, wants = set, t }
 local api
@@ -222,7 +222,7 @@ end
 -- The quests that fit into one plan message (the guide is built from exactly these).
 function Group.Fit(picks)
     if not api then return picks end
-    local room = planRoom()
+    local room = planRoom() - 24   -- the route's start ("@1434:30.52:22.10;")
     local out, len = {}, 0
     for _, p in ipairs(picks) do
         local n = #tostring(p.questId) + 1

@@ -219,22 +219,3 @@ function Travel.Context(level)
 end
 
 -- Travel legs for a list of picks (catch-up order), from where I stand.
--- Returns { [pick index] = legs before its accept }, and for the turn-in
--- { [pick index] = legs } when the finisher is elsewhere.
-function Travel.ForPicks(picks, start, ctx)
-    local before, toTurnin = {}, {}
-    local cur = start
-    for i, p in ipairs(picks) do
-        if p.starter and p.starter.map and cur then
-            local legs = Travel.Plan(cur, p.starter, ctx)
-            if legs and #legs > 0 then before[i] = legs end
-        end
-        if p.finisher and p.starter and p.starter.map
-            and not (p.finisher.map == p.starter.map and p.finisher.x == p.starter.x and p.finisher.y == p.starter.y) then
-            local legs = Travel.Plan(p.starter, p.finisher, ctx)
-            if legs and #legs > 0 then toTurnin[i] = legs end
-        end
-        cur = p.finisher or (p.starter and p.starter.map and p.starter) or cur
-    end
-    return before, toTurnin
-end

@@ -341,11 +341,11 @@ test("integration: grind gap -> picks -> mini guide", function()
     ns.StartPlan()
     local text, loaded = result()
     has(text, ".accept 201")
-    has(text, ".isQuestNotComplete 201")
+    has(text, ".turnin 201")
     has(text, ".goto 1412,90.00,90.00")
     has(text, "#next RestedXP Forever Guide (H)\\6-12 Mulgore")
     eq(loaded.group, "Sideline")
-    eq(loaded.name, ns.GuideBuilder.NameFor("fill", { 201 }))
+    has(loaded.name, "Sideline F-")
     has(text, "#name " .. loaded.name .. "\n")
 end)
 
@@ -602,12 +602,12 @@ test("group: status out, peers in, card rows", function()
     local ns = boot(extra)
     eq(sl.name, "Sideline")
     ns.Refresh()
-    has(sl.last("s"), "s^4^grind^1800^6")
-    has(sl.last("n"), "n^4^")
-    sl.def.onMessage("Bob-Realm", "s^4^underlevel^2400^7^2^1")
-    sl.def.onMessage("Bob-Realm", "n^4^200,201")
-    sl.def.onMessage("Bob-Realm", "c^4^300,301")
-    sl.def.onMessage("Bob-Realm", "w^4^301")
+    has(sl.last("s"), "s^5^grind^1800^6")
+    has(sl.last("n"), "n^5^")
+    sl.def.onMessage("Bob-Realm", "s^5^underlevel^2400^7^2^1")
+    sl.def.onMessage("Bob-Realm", "n^5^200,201")
+    sl.def.onMessage("Bob-Realm", "c^5^300,301")
+    sl.def.onMessage("Bob-Realm", "w^5^301")
     sl.def.onMessage("Bob-Realm", "x^9^nonsense")
     eq(ns.Group.Peers().Bob.missing, 2400)
     eq(ns.Group.Missing(), 2400, "largest gap")
@@ -629,11 +629,13 @@ test("group: the leader's mini guide is ready for everyone under the same name",
     STUB.level, STUB.xp, STUB.xpMax = 5, 1000, 2800
     local ns = boot(extra)
     ns.Refresh()
-    sl.def.onMessage("Bob", "n^4^200")          -- Bob only has 200 nearby
+    sl.def.onMessage("Bob", "n^5^200")          -- Bob only has 200 nearby
     ns.Group.StartFillers()
     local name = ns.GuideBuilder.NameFor("fill", { 200 })
     local plan = sl.last("p")
-    eq(plan, "p^4^f^" .. name .. "^200^", "the plan before the guide")
+    has(plan, "p^5^f^Sideline F-")
+    has(plan, "^200^@1412:50.00:50.00", "the plan with the leader's start")
+    name = plan:match("^p%^5%^f%^([^%^]+)%^")
     local text, loaded = result()
     has(text, ".accept 200")
     eq(loaded.name, name)
@@ -642,7 +644,7 @@ test("group: the leader's mini guide is ready for everyone under the same name",
     local extra2, result2 = fakeWorld({ globals = { SynclineAPI = sl2.api } })
     local ns2, env2 = boot(extra2)
     ns2.Refresh()
-    sl2.def.onMessage("Leader-Realm", "p^4^f^Bad name^200")
+    sl2.def.onMessage("Leader-Realm", "p^5^f^Bad name^200")
     eq(result2(), nil, "only Sideline names")
     sl2.def.onMessage("Leader-Realm", plan)
     local text2, loaded2 = result2()
@@ -679,7 +681,7 @@ end)
 
 test("solo mini guide in a group fits into one message", function()
     local sl = fakeSyncline(true, { { name = "Me", me = true, lead = true } })
-    sl.api.MaxPayload = function() return 40 end
+    sl.api.MaxPayload = function() return 64 end   -- 24 of it for the route start
     local extra = fakeWorld({ globals = { SynclineAPI = sl.api } })
     local ns = boot(extra)
     local picks = {}
@@ -1042,7 +1044,7 @@ test("group: the leader's travel steps reach the member unchanged", function()
     ns.Refresh()
     ns.StartCatchUp()
     local plan = sl.last("p")
-    has(plan, "^1>T3")
+    has(plan, ";1>T3")
     local text = result()
     local sl2 = fakeSyncline(false, { { name = "Leader", lead = true }, { name = "Me", me = true } })
     local extra2, result2 = travelWorld({ globals = { SynclineAPI = sl2.api } })
@@ -1170,7 +1172,7 @@ test("group: someone with another Sideline version gets a warning, once", functi
     sl.def.onMessage("Bob-Realm", "p^2^c^Sideline C-123456^1,2^")
     eq(STUB.lastPrint, nil, "only once, and no guide from it")
     eq(ns.Group.Peers().Bob, nil)
-    sl.def.onMessage("Bob-Realm", "s^4^grind^100^6^0^0^0.4.2")
+    sl.def.onMessage("Bob-Realm", "s^5^grind^100^6^0^0^0.4.2")
     eq(ns.Group.Peers().Bob.version, "0.4.2")
 end)
 
@@ -1212,6 +1214,56 @@ test("guide steps like RestedXP: givers, merged talks, item and object starts", 
     has(big, ".mob Eber,Keiler alt\n")
     has(big, ">>Plündert |cRXP_PICK_Truhe|r für |cRXP_LOOT_Kiste|r")
     if big:find("Fass", 1, true) then error("only 3 objective lines") end
+end)
+
+-- ---------------------------------------------------------------------------
+-- the route through a mini guide
+local function rpt(x, y) return { map = 1412, x = x, y = y, instance = 1, wx = x * 10, wy = y * 10 } end
+local function rgiver(id, x, y) local p = rpt(x, y); p.kind = "npc"; p.id = id; p.name = "N" .. id; return p end
+local function rquest(id, gx, gy, ox, oy, fid, fx, fy)
+    return { questId = id, name = "Q" .. id, starter = rgiver(id * 10, gx, gy),
+             finisher = fid and rgiver(fid, fx, fy) or rgiver(id * 10, gx, gy),
+             obj = { count = 1, parts = { { kind = "kill", name = "M" .. id, mobs = { "M" .. id } } },
+                     targets = { { name = "M" .. id, point = rpt(ox, oy) } } } }
+end
+local function order(route)
+    local out = {}
+    for _, st in ipairs(route) do out[#out + 1] = st.kind:sub(1, 1) .. st.quest.questId end
+    return table.concat(out, " ")
+end
+
+test("route: nearby quests are taken together, far ones later", function()
+    local ns = boot()
+    ns.QuestSource.Entry = function() return nil end
+    local picks = { rquest(1, 10, 10, 12, 12), rquest(2, 80, 80, 82, 82), rquest(3, 11, 10, 12, 13) }
+    local route = ns.Route.Build(picks, rpt(9, 10))
+    eq(order(route), "a1 a3 d1 d3 t1 t3 a2 d2 t2")
+    -- same input, same route (everyone in the group builds the same)
+    eq(order(ns.Route.Build({ rquest(1, 10, 10, 12, 12), rquest(2, 80, 80, 82, 82), rquest(3, 11, 10, 12, 13) }, rpt(9, 10))), order(route))
+end)
+
+test("route: a quest comes after the turn-in of its prerequisite", function()
+    local ns = boot()
+    ns.QuestSource.Entry = function(id) if id == 2 then return { single = { 1 } } end end
+    -- 2's giver is right here, 1 is further away: still 1 first
+    local picks = { rquest(1, 50, 50, 52, 52), rquest(2, 10, 10, 11, 11) }
+    local route = ns.Route.Build(picks, rpt(10, 10))
+    eq(order(route), "a1 d1 t1 a2 d2 t2")
+end)
+
+test("route: guide text, objectives side by side, start in the plan code", function()
+    local ns = boot()
+    ns.QuestSource.Entry = function() return nil end
+    local picks = { rquest(1, 10, 10, 12, 12), rquest(3, 11, 10, 12, 13) }
+    local route = ns.Route.Build(picks, rpt(9, 10))
+    local text = ns.GuideBuilder.Build(picks, nil, "Sideline C-00000b", ns.L, { route = route })
+    -- two givers, both accepts before going out; both objectives in one step
+    has(text, ".accept 1 >>Akzeptiert die Quest Q1\n    .target N10\n")
+    has(text, ">>Tötet |cRXP_ENEMY_M1|r\n    >>Tötet |cRXP_ENEMY_M3|r\n    .complete 1,1\n    .complete 3,1\n    .mob M1,M3\n    .isQuestNotComplete 1\n    .isQuestNotComplete 3\n")
+    local code = ns.Route.Encode(rpt(9.5, 10.25), route)
+    eq(code, "@1412:9.50:10.25")
+    local st = ns.Route.DecodeStart(code)
+    eq(st.map, 1412); eq(st.x, 9.5); eq(st.y, 10.25)
 end)
 
 print(string.format("%d passed, %d failed", passed, failures))
