@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.6 – 2026-12-05
+
+- **Reise-Schritte sagen, wohin:** Liegt die nächste Station in einer anderen Zone und es gibt keinen Flug/Zeppelin dorthin, kommt ein Schritt „Reist nach |Tanaris|“ – wie in RestedXP zusammen mit dem nächsten Schritt angezeigt (`#completewith next`), der Pfeil zeigt schon auf den Questgeber. Erledigt sich beim Betreten der Zone; ist man schon dort, fällt er weg. Nach Flug oder Zeppelin in die richtige Zone gibt es keinen extra Schritt.
+- Gruppenprotokoll 8: 0.4.5 und älter arbeiten in der Gruppe nicht mit 0.4.6 zusammen (Sideline warnt im Chat).
+
 ## 0.4.5 – 2026-12-05
 
 - **Teilbare Quests in der Gruppe:** Die Syncline-Karte von Sideline zeigt für die nächsten Quests des Guides, wer zum Questgeber muss:

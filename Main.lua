@@ -238,7 +238,9 @@ function ns.BuildGuide(picks, kind, main, name, route, code)
     withObjectives(picks)
     name = name or ns.GuideBuilder.NameFor(kind, ids(picks), code or travelCode(picks))
     local display = string.format(kind == "catchup" and L.G_TITLE_CATCHUP or L.G_TITLE_FILL, #picks)
-    local text = ns.GuideBuilder.Build(picks, main, name, L, { sequential = kind == "catchup", display = display, route = route })
+    local start = code and ns.Route.DecodeStart(code) or nil
+    local text = ns.GuideBuilder.Build(picks, main, name, L,
+        { sequential = kind == "catchup", display = display, route = route, start = start })
     local store = ns.char.guides
     if not store[name] then
         table.insert(ns.char.guideOrder, name)

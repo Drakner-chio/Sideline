@@ -16,7 +16,7 @@ local Group = {}
 ns.Group = Group
 
 -- bump with GuideBuilder.FORMAT: clients that build other guides do not mix
-local PROTO = 7
+local PROTO = 8
 local NAME = "Sideline"
 local peers = {}        -- [bare name] = { gap, missing, target, blocked, skipped, near = set, catchup = list, wants = set, t }
 local api

@@ -41,7 +41,7 @@ end
 
 -- Bump FORMAT whenever the guide text changes shape (and Group's PROTO with
 -- it): a new name, so nobody reuses a text an older version built.
-GuideBuilder.FORMAT = 7
+GuideBuilder.FORMAT = 8
 -- Every step has the same number of lines on every client. Syncline matches
 -- steps by their line in the guide; a line one client has and another hasn't
 -- (no "From:", no #next, an older QuestieDB) would shift all later steps.
@@ -246,6 +246,43 @@ local function travelSteps(steps, legs)
     for _, leg in ipairs(legs or {}) do steps[#steps + 1] = { kind = "travel", leg = leg } end
 end
 
+-- the zone a flight path lies in (its point is on the continent map)
+local function zoneOf(p)
+    if not (p and p.map) then return nil end
+    local cmap = _G.C_Map
+    if p.instance and cmap and cmap.GetMapInfoAtPosition and p.x and p.y and (p.map == 1414 or p.map == 1415) then
+        local info = ns.Call(cmap.GetMapInfoAtPosition, p.map, p.x / 100, p.y / 100)
+        local id = type(info) == "table" and ns.Num(info.mapID)
+        if id then return id end
+    end
+    return p.map
+end
+
+local function zoneName(map)
+    local cmap = _G.C_Map
+    local info = cmap and ns.Call(cmap.GetMapInfo, map)
+    local name = type(info) == "table" and ns.Plain(info.name)
+    return type(name) == "string" and name ~= "" and name or ("#" .. map)
+end
+
+-- where the steps leave you: walking into another zone gets its own step
+-- ("Reist nach Tanaris"), shown together with the next one (#completewith
+-- next) so the arrow already points at the quest giver.
+local function walkInto(steps, at, point)
+    if point and point.map and at and at ~= point.map then
+        steps[#steps + 1] = { kind = "walk", map = point.map }
+    end
+    return point and point.map or at
+end
+
+local function afterLegs(at, legs)
+    for _, leg in ipairs(legs or {}) do
+        if leg.kind == "fly" then at = zoneOf(leg.to) or at
+        elseif leg.kind == "ship" and leg.transport then at = leg.transport.toZone or at end
+    end
+    return at
+end
+
 local function renderTravel(lines, st, L)
     local leg = st.leg
     lines[#lines + 1] = "step"
@@ -296,8 +333,11 @@ function GuideBuilder.Build(picks, main, name, L, opts)
     end
     if opts.route then
         -- Route.lua: stops in walking order, travel before a stop
+        local at = opts.start and opts.start.map or nil
         for _, stop in ipairs(opts.route) do
             travelSteps(steps, stop.travel)
+            at = afterLegs(at, stop.travel)
+            at = walkInto(steps, at, stop.point)
             local p = stop.quest
             if stop.kind == "accept" then steps[#steps + 1] = talkStep(giverOf(p, "s"), p, "accept")
             elseif stop.kind == "do" then steps[#steps + 1] = { kind = "do", quest = p }
@@ -332,6 +372,12 @@ function GuideBuilder.Build(picks, main, name, L, opts)
     for _, st in ipairs(mergeDos(mergeTalks(steps))) do
         if st.kind == "talk" then renderTalk(lines, st, L)
         elseif st.kind == "do" then renderDo(lines, st, L)
+        elseif st.kind == "walk" then
+            lines[#lines + 1] = "step"
+            lines[#lines + 1] = "    #completewith next"
+            lines[#lines + 1] = string.format("    .zone %d >>%s", st.map,
+                string.format(L.G_WALK, "|cFFfa9602" .. clean(zoneName(st.map)) .. "|r"))
+            lines[#lines + 1] = string.format("    .zoneskip %d", st.map)
         else renderTravel(lines, st, L) end
     end
     return table.concat(GuideBuilder.Pad(lines), "\n") .. "\n", name
