@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.5 – 2026-12-05
+
+- **Mobs markieren repariert:** Mehrere Mobs in einem Schritt standen mit Komma in der `.mob`-Zeile; RestedXP trennt dort aber mit Semikolon und hat alle Namen als *einen* Mob gelesen („Pirat der Südmeerfreibeuter,Seeräuber der …“) – markiert wurde nichts. Jetzt ist jeder Mob einzeln anwählbar.
+- Gruppenprotokoll 6: 0.4.4 und älter arbeiten in der Gruppe nicht mit 0.4.5 zusammen (Sideline warnt im Chat).
+
 ## 0.4.4 – 2026-12-04
 
 - **Routenplanung:** Mini-Guides gehen nicht mehr stur Quest für Quest vor. Jede Quest besteht aus drei Stationen (annehmen, erledigen, abgeben), und die Route nimmt immer die nächstgelegene Station, die schon dran sein darf. Danach wird sie noch einmal verkürzt, indem einzelne Stationen an bessere Stellen rücken.

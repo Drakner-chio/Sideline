@@ -41,7 +41,7 @@ end
 
 -- Bump FORMAT whenever the guide text changes shape (and Group's PROTO with
 -- it): a new name, so nobody reuses a text an older version built.
-GuideBuilder.FORMAT = 5
+GuideBuilder.FORMAT = 6
 -- Every step has the same number of lines on every client. Syncline matches
 -- steps by their line in the guide; a line one client has and another hasn't
 -- (no "From:", no #next, an older QuestieDB) would shift all later steps.
@@ -62,8 +62,8 @@ local function friendly(n) return "|cRXP_FRIENDLY_" .. n .. "|r" end
 local function enemy(n) return "|cRXP_ENEMY_" .. n .. "|r" end
 local function pick(n) return "|cRXP_PICK_" .. n .. "|r" end
 local function loot(n) return "|cRXP_LOOT_" .. n .. "|r" end
--- names as arguments (.target/.mob): a comma would split them
-local function arg(n) return (clean(n):gsub(",", "")) end
+-- names as arguments: RestedXP splits .target/.mob at ";" (not ",")
+local function arg(n) return (clean(n):gsub(";", "")) end
 
 local function short(text)
     if #text <= GuideBuilder.SHORT_TEXT then return text end
@@ -205,7 +205,7 @@ local function renderDo(lines, st, L)
     local m = list(mobs, 3)
     if #m > 0 then
         for i, n in ipairs(m) do m[i] = arg(n) end
-        lines[#lines + 1] = "    .mob " .. table.concat(m, ",")
+        lines[#lines + 1] = "    .mob " .. table.concat(m, ";")
     end
     for _, p in ipairs(quests) do
         lines[#lines + 1] = string.format("    .isQuestNotComplete %d", p.questId)
