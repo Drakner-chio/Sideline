@@ -1381,5 +1381,25 @@ test("route guide: a step for walking into another zone, none after flying there
     if flown:find("Reist nach", 1, true) then error("walk step after flying:\n" .. flown) end
 end)
 
+test("guide check: the whole missing chain, even if the guide turns parts of it in later", function()
+    local ns = boot()
+    -- 1 -> 2 -> 3, and 5 needs 3 and 4 (group). The guide (from step 1) turns in
+    -- 3, 4 and 5 – I have none of them, nothing done.
+    local pre = { [2] = { { 1 } }, [3] = { { 2 } }, [5] = { nil, { 3, 4 } } }
+    local q = {
+        done = function() return false end, active = function() return false end,
+        pre = function(id) local p = pre[id]; if p then return p[1], p[2] end end,
+    }
+    local steps = { { turnins = { 3 } }, { turnins = { 4 } }, { turnins = { 5 } } }
+    local r = ns.GuideCheck.Run(steps, 1, q)
+    local list = ns.GuideCheck.CatchUpList(r)
+    eq(table.concat(list, ","), "1,2,3,4,5")
+    -- a quest I have in the log does count as done once the guide turns it in
+    q.active = function(id) return id == 3 end
+    r = ns.GuideCheck.Run({ { turnins = { 3 } }, { accepts = { 6 } } }, 1,
+        { done = q.done, active = q.active, pre = function(id) if id == 6 then return { 3 } end end })
+    eq(#r.blocked, 0)
+end)
+
 print(string.format("%d passed, %d failed", passed, failures))
 return failures

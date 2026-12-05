@@ -26,8 +26,13 @@ function GuideCheck.Run(steps, from, q)
     local acceptedAhead = {}
     for i = from, #steps do
         local s = steps[i]
-        -- a step that turns in and accepts: the turn-in comes first
-        for _, id in ipairs(s.turnins or {}) do doneBefore[id] = true end
+        -- a step that turns in and accepts: the turn-in comes first.
+        -- A turn-in only counts if I'll have the quest by then (in the log, or
+        -- accepted on the way) – a quest I never took isn't done by being
+        -- turned in on paper; its whole chain is still missing.
+        for _, id in ipairs(s.turnins or {}) do
+            if q.active(id) or acceptedAhead[id] then doneBefore[id] = true end
+        end
         for _, id in ipairs(s.accepts or {}) do
             if not q.done(id) and not q.active(id) and not acceptedAhead[id] then
                 acceptedAhead[id] = true
