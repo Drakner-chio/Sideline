@@ -16,7 +16,7 @@ local Group = {}
 ns.Group = Group
 
 -- bump with GuideBuilder.FORMAT: clients that build other guides do not mix
-local PROTO = 6
+local PROTO = 7
 local NAME = "Sideline"
 local peers = {}        -- [bare name] = { gap, missing, target, blocked, skipped, near = set, catchup = list, wants = set, t }
 local api
@@ -99,6 +99,8 @@ function Group.Publish(force)
         if id and id > 0 then wants[#wants + 1] = id end
     end
     send("w", "w^" .. PROTO .. "^" .. idsString(wants, room(8)), force)
+    -- the quests my guide takes next, and whether I can take them (Share.lua)
+    send("e", "e^" .. PROTO .. "^" .. ns.Share.Encode(ns.Share.Upcoming()), force)
 end
 
 ---------------------------------------------------------------------------
@@ -130,6 +132,8 @@ function Group.OnMessage(sender, payload)
         p.catchup = parseIds(f[3])
     elseif kind == "w" then
         p.wants = set(parseIds(f[3]))
+    elseif kind == "e" then
+        p.share = ns.Share.Decode(f[3])
     elseif kind == "p" then
         Group.OnPlan(sender, f[3], f[4], parseIds(f[5]), f[6])
         return
@@ -308,6 +312,61 @@ local function myPeer()
     }
 end
 
+-- Who has to walk to the next quest givers (Share.lua)
+local SHARE_ROWS = 4
+local function shareText(id, j, Lx)
+    local name = ns.QuestLabel(id)
+    local s
+    if j.kind == "one" then
+        s = "|cff7bd88f" .. Lx.SHARE_ONE .. "|r"
+    elseif j.kind == "have" then
+        s = "|cff7bd88f" .. string.format(Lx.SHARE_HAVE, table.concat(j.have, ", ")) .. "|r"
+    elseif j.shareable == false then
+        s = "|cffffb86c" .. string.format(Lx.SHARE_ALL, table.concat(j.need, ", ")) .. "|r"
+    else
+        -- shareable unknown, or only one still needs it
+        s = string.format(Lx.SHARE_GO, table.concat(j.need, ", "))
+    end
+    local extra = {}
+    for _, b in ipairs(j.blocked) do
+        extra[#extra + 1] = string.format(b[2] == "p" and Lx.SHARE_NEEDS_PRE or Lx.SHARE_NEEDS_LEVEL, b[1])
+    end
+    if #extra > 0 then s = s .. " |cff9aa0aa· " .. table.concat(extra, " · ") .. "|r" end
+    return name .. ": " .. s
+end
+
+local LETTER = { o = "SHARE_ST_OK", d = "SHARE_ST_DONE", h = "SHARE_ST_HAVE", l = "SHARE_ST_LEVEL",
+                 p = "SHARE_ST_PRE", n = "SHARE_ST_NO", ["?"] = "SHARE_ST_UNKNOWN" }
+
+function Group.ShareRows(snap)
+    local rows, Lx = {}, L()
+    local members = snap and snap.members or {}
+    if #members < 2 then return rows end
+    for _, id in ipairs(ns.Share.Upcoming()) do
+        if #rows >= SHARE_ROWS then break end
+        local statuses = {}
+        for _, m in ipairs(members) do
+            local who = Bare(m.name)
+            if m.me then statuses[who] = ns.Share.Status(id) or "?"
+            else
+                local p = peers[who]
+                statuses[who] = p and p.share and p.share[id] or "?"
+            end
+        end
+        local j = ns.Share.Judge(id, statuses)
+        if j.kind ~= "none" then
+            local tip = { ns.QuestLabel(id),
+                j.shareable == true and Lx.SHARE_TIP_YES or j.shareable == false and Lx.SHARE_TIP_NO or Lx.SHARE_TIP_UNKNOWN }
+            local names = {}
+            for n in pairs(statuses) do names[#names + 1] = n end
+            table.sort(names)
+            for _, n in ipairs(names) do tip[#tip + 1] = n .. ": " .. Lx[LETTER[statuses[n]] or "SHARE_ST_UNKNOWN"] end
+            rows[#rows + 1] = { text = shareText(id, j, Lx), tip = tip, onClick = function() ns.Refresh(true) end }
+        end
+    end
+    return rows
+end
+
 function Group.Rows(snap)
     local rows = {}
     local Lx = L()
@@ -319,6 +378,7 @@ function Group.Rows(snap)
             rows[#rows + 1] = { text = text, tip = { Lx.TITLE, Lx.GROUP_TIP }, onClick = function() ns.Refresh(true) end }
         end
     end
+    for _, r in ipairs(Group.ShareRows(snap)) do rows[#rows + 1] = r end
     if snap and snap.isLeader then
         if Group.Missing() then
             rows[#rows + 1] = { text = "|cff4fc3f7" .. Lx.GROUP_START_FILL .. "|r",

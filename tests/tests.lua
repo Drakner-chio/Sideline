@@ -602,12 +602,12 @@ test("group: status out, peers in, card rows", function()
     local ns = boot(extra)
     eq(sl.name, "Sideline")
     ns.Refresh()
-    has(sl.last("s"), "s^6^grind^1800^6")
-    has(sl.last("n"), "n^6^")
-    sl.def.onMessage("Bob-Realm", "s^6^underlevel^2400^7^2^1")
-    sl.def.onMessage("Bob-Realm", "n^6^200,201")
-    sl.def.onMessage("Bob-Realm", "c^6^300,301")
-    sl.def.onMessage("Bob-Realm", "w^6^301")
+    has(sl.last("s"), "s^7^grind^1800^6")
+    has(sl.last("n"), "n^7^")
+    sl.def.onMessage("Bob-Realm", "s^7^underlevel^2400^7^2^1")
+    sl.def.onMessage("Bob-Realm", "n^7^200,201")
+    sl.def.onMessage("Bob-Realm", "c^7^300,301")
+    sl.def.onMessage("Bob-Realm", "w^7^301")
     sl.def.onMessage("Bob-Realm", "x^9^nonsense")
     eq(ns.Group.Peers().Bob.missing, 2400)
     eq(ns.Group.Missing(), 2400, "largest gap")
@@ -629,13 +629,13 @@ test("group: the leader's mini guide is ready for everyone under the same name",
     STUB.level, STUB.xp, STUB.xpMax = 5, 1000, 2800
     local ns = boot(extra)
     ns.Refresh()
-    sl.def.onMessage("Bob", "n^6^200")          -- Bob only has 200 nearby
+    sl.def.onMessage("Bob", "n^7^200")          -- Bob only has 200 nearby
     ns.Group.StartFillers()
     local name = ns.GuideBuilder.NameFor("fill", { 200 })
     local plan = sl.last("p")
-    has(plan, "p^6^f^Sideline F-")
+    has(plan, "p^7^f^Sideline F-")
     has(plan, "^200^@1412:50.00:50.00", "the plan with the leader's start")
-    name = plan:match("^p%^6%^f%^([^%^]+)%^")
+    name = plan:match("^p%^7%^f%^([^%^]+)%^")
     local text, loaded = result()
     has(text, ".accept 200")
     eq(loaded.name, name)
@@ -644,7 +644,7 @@ test("group: the leader's mini guide is ready for everyone under the same name",
     local extra2, result2 = fakeWorld({ globals = { SynclineAPI = sl2.api } })
     local ns2, env2 = boot(extra2)
     ns2.Refresh()
-    sl2.def.onMessage("Leader-Realm", "p^6^f^Bad name^200")
+    sl2.def.onMessage("Leader-Realm", "p^7^f^Bad name^200")
     eq(result2(), nil, "only Sideline names")
     sl2.def.onMessage("Leader-Realm", plan)
     local text2, loaded2 = result2()
@@ -1166,13 +1166,13 @@ test("group: someone with another Sideline version gets a warning, once", functi
     local extra = fakeWorld({ globals = { SynclineAPI = sl.api } })
     local ns = boot(extra)
     STUB.lastPrint = nil
-    sl.def.onMessage("Bob-Realm", "s^2^grind^100^6^0^0")
+    sl.def.onMessage("Bob-Realm", "s^2^grind^100^7^0^0")
     has(STUB.lastPrint, "Bob hat eine ältere Sideline-Version")
     STUB.lastPrint = nil
     sl.def.onMessage("Bob-Realm", "p^2^c^Sideline C-123456^1,2^")
     eq(STUB.lastPrint, nil, "only once, and no guide from it")
     eq(ns.Group.Peers().Bob, nil)
-    sl.def.onMessage("Bob-Realm", "s^6^grind^100^6^0^0^0.4.2")
+    sl.def.onMessage("Bob-Realm", "s^7^grind^100^7^0^0^0.4.2")
     eq(ns.Group.Peers().Bob.version, "0.4.2")
 end)
 
@@ -1264,6 +1264,40 @@ test("route: guide text, objectives side by side, start in the plan code", funct
     eq(code, "@1412:9.50:10.25")
     local st = ns.Route.DecodeStart(code)
     eq(st.map, 1412); eq(st.x, 9.5); eq(st.y, 10.25)
+end)
+
+test("group: who has to go to the quest giver (shareable quests)", function()
+    local sl = fakeSyncline(true, { { name = "Me", me = true, lead = true }, { name = "Bob" } })
+    local extra = fakeWorld({ globals = { SynclineAPI = sl.api } })
+    local flags = { [101] = 8 }
+    extra.LibQuestieDB.Quest.questFlags = function(id) return flags[id] or 0 end
+    local ns = boot(extra)
+    ns.Refresh()
+    -- my next quest (guide step 3) and what I tell the group
+    eq(table.concat(ns.Share.Upcoming(), ","), "101")
+    has(sl.last("e"), "e^7^101:o")
+    local snap = { members = { { name = "Me", me = true }, { name = "Bob" } } }
+    local function row() local r = ns.Group.ShareRows(snap)[1]; return r and r.text end
+    -- Bob hasn't said anything yet: unknown, still listed
+    sl.def.onMessage("Bob-Realm", "e^7^101:o")
+    has(row(), "teilbar – einer holt sie und teilt sie")
+    sl.def.onMessage("Bob-Realm", "e^7^101:h")
+    has(row(), "Bob hat sie schon – einfach teilen")
+    flags[101] = 0
+    sl.def.onMessage("Bob-Realm", "e^7^101:o")
+    has(row(), "nicht teilbar – zum Questgeber: Bob, Me")
+    sl.def.onMessage("Bob-Realm", "e^7^101:p")
+    has(row(), "nicht teilbar – zum Questgeber: Me")
+    has(row(), "Bob: Vorquest fehlt")
+    sl.def.onMessage("Bob-Realm", "e^7^101:d")
+    flags[101] = 8
+    has(row(), "zum Questgeber: Me")
+    -- in the guide: "(teilbar)" on the accept
+    local text = ns.GuideBuilder.Build({ { questId = 101, name = "X", starter = { kind = "npc", id = 1, name = "N", map = 1412, x = 1, y = 1 } } },
+        nil, "Sideline F-00000c", ns.L, {})
+    has(text, ".accept 101 >>Akzeptiert die Quest X (teilbar)")
+    -- alone: no rows
+    eq(#ns.Group.ShareRows({ members = { { name = "Me", me = true } } }), 0)
 end)
 
 print(string.format("%d passed, %d failed", passed, failures))

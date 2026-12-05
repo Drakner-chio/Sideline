@@ -41,7 +41,7 @@ end
 
 -- Bump FORMAT whenever the guide text changes shape (and Group's PROTO with
 -- it): a new name, so nobody reuses a text an older version built.
-GuideBuilder.FORMAT = 6
+GuideBuilder.FORMAT = 7
 -- Every step has the same number of lines on every client. Syncline matches
 -- steps by their line in the guide; a line one client has and another hasn't
 -- (no "From:", no #next, an older QuestieDB) would shift all later steps.
@@ -144,6 +144,8 @@ local function renderTalk(lines, st, L)
     for _, q in ipairs(st.accepts) do
         local text = string.format(L.G_ACCEPT, clean(q.name))
         if not g then text = text .. " (" .. L.G_NO_GIVER .. ")" end
+        -- one player can take it and share it with the group
+        if ns.Share and ns.Share.Shareable(q.questId) then text = text .. " (" .. L.G_SHAREABLE .. ")" end
         lines[#lines + 1] = string.format("    .accept %d >>%s", q.questId, text)
     end
     if g and g.kind == "npc" and name then lines[#lines + 1] = "    .target " .. arg(name) end

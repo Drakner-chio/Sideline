@@ -32,6 +32,7 @@ GuideCheck.lua
 Bags.lua
 GuideBuilder.lua
 RXPAdapter.lua
+Share.lua
 QuestSource.lua
 Views.lua
 UI.lua

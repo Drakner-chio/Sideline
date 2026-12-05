@@ -2,8 +2,15 @@
 
 ## 0.4.5 – 2026-12-05
 
+- **Teilbare Quests in der Gruppe:** Die Syncline-Karte von Sideline zeigt für die nächsten Quests des Guides, wer zum Questgeber muss:
+  - „teilbar – einer holt sie und teilt sie“ – nur einer macht den Umweg.
+  - „Bob hat sie schon – einfach teilen“ – keiner muss hin.
+  - „nicht teilbar – zum Questgeber: Bob, Tim“ – alle, die sie brauchen, müssen selbst hin.
+  - Dazu, wer sie gar nicht annehmen kann: „Tim: Vorquest fehlt“, „Tim: falsches Level“. Der Tooltip zeigt den Stand jedes Mitspielers (kann annehmen, hat sie, schon erledigt, …).
+  - Jeder prüft das für sich (Level, Vorquests, Volk/Klasse, schon erledigt) und schickt es über Syncline; ob eine Quest teilbar ist, kommt aus QuestieDB.
+- In Sideline-Guides steht bei teilbaren Quests „Akzeptiert die Quest … (teilbar)“.
 - **Mobs markieren repariert:** Mehrere Mobs in einem Schritt standen mit Komma in der `.mob`-Zeile; RestedXP trennt dort aber mit Semikolon und hat alle Namen als *einen* Mob gelesen („Pirat der Südmeerfreibeuter,Seeräuber der …“) – markiert wurde nichts. Jetzt ist jeder Mob einzeln anwählbar.
-- Gruppenprotokoll 6: 0.4.4 und älter arbeiten in der Gruppe nicht mit 0.4.5 zusammen (Sideline warnt im Chat).
+- Gruppenprotokoll 7: 0.4.4 und älter arbeiten in der Gruppe nicht mit 0.4.5 zusammen (Sideline warnt im Chat).
 
 ## 0.4.4 – 2026-12-04
 
