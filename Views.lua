@@ -191,6 +191,23 @@ function Views.bags()
         keep = { ORANGE, L.BAG_KEEP }, starts = { BLUE, L.BAG_START },
         optional = { "d8d8d8", L.BAG_OPTIONAL }, safe = { GREEN, L.BAG_SAFE },
     }
+    -- first: what the coming quests want you to bring (Needs.lua)
+    local NEED = { ok = { GREEN, L.NEED_OK }, bank = { ORANGE, L.NEED_BANK },
+                   short = { ORANGE, L.NEED_SHORT }, missing = { RED, L.NEED_MISSING_SHORT } }
+    local needs = ns.Needs.List()
+    if #needs > 0 then
+        v.rows[#v.rows + 1] = { text = col(BLUE, L.NEED_HEAD), info = "" }
+        for _, nd in ipairs(needs) do
+            local st = NEED[nd.status]
+            v.rows[#v.rows + 1] = {
+                text = col(st[1], st[2]) .. "  " .. ns.Needs.ItemName(nd.item) .. (nd.count > 1 and (" x" .. nd.count) or ""),
+                info = ns.QuestLabel(nd.questId),
+                tip = { ns.Needs.ItemName(nd.item), ns.QuestLabel(nd.questId),
+                        nd.kind == "start" and L.NEED_TIP_START or L.NEED_TIP_BRING,
+                        string.format(L.NEED_TIP_COUNT, nd.count, nd.bags, nd.bank) },
+            }
+        end
+    end
     local n = { keep = 0, starts = 0, optional = 0, safe = 0 }
     for _, b in ipairs(bags.list) do
         n[b.status] = n[b.status] + 1

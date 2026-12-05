@@ -8,6 +8,12 @@
   - „nicht teilbar – zum Questgeber: Bob, Tim“ – alle, die sie brauchen, müssen selbst hin.
   - Dazu, wer sie gar nicht annehmen kann: „Tim: Vorquest fehlt“, „Tim: falsches Level“. Der Tooltip zeigt den Stand jedes Mitspielers (kann annehmen, hat sie, schon erledigt, …).
   - Jeder prüft das für sich (Level, Vorquests, Volk/Klasse, schon erledigt) und schickt es über Syncline; ob eine Quest teilbar ist, kommt aus QuestieDB.
+- **Questgegenstände mitbringen:** Manche Quests wollen einen Gegenstand, den man früher bekommen hat (zum Annehmen oder als Questziel, das kein Mob fallen lässt) – und der liegt oft auf der Bank. Sideline prüft das für die kommenden Quests des Guides (aktueller und die nächsten Guides):
+  - Tab **Taschen** zeigt oben „Für kommende Quests mitbringen“: Gegenstand, Quest und ob er *dabei*, *auf der Bank*, *zu wenig* da ist oder *fehlt* (Tooltip: gebraucht / Taschen / Bank).
+  - Chat-Warnung, sobald eine Quest in den nächsten Schritten so einen Gegenstand braucht und er auf der Bank liegt oder fehlt (einmal pro Gegenstand).
+  - Beim Öffnen der Bank: „Für kommende Quests aus der Bank holen: …“. Sideline merkt sich dabei, was auf der Bank liegt.
+  - In der Gruppe: „Tim: Gegenstand auf der Bank“ / „Tim: Gegenstand fehlt“ bei den nächsten Quests.
+  - Abschaltbar in den Einstellungen („Vor Questgegenständen auf der Bank warnen“).
 - In Sideline-Guides steht bei teilbaren Quests „Akzeptiert die Quest … (teilbar)“.
 - **Mobs markieren repariert:** Mehrere Mobs in einem Schritt standen mit Komma in der `.mob`-Zeile; RestedXP trennt dort aber mit Semikolon und hat alle Namen als *einen* Mob gelesen („Pirat der Südmeerfreibeuter,Seeräuber der …“) – markiert wurde nichts. Jetzt ist jeder Mob einzeln anwählbar.
 - Gruppenprotokoll 7: 0.4.4 und älter arbeiten in der Gruppe nicht mit 0.4.5 zusammen (Sideline warnt im Chat).

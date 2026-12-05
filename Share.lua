@@ -27,6 +27,7 @@ end
 --   o = I can take it (or get it shared)   d = done      h = already have it
 --   l = level too low/high                 p = a prerequisite is missing
 --   n = not for me (race, class, profession …)
+--   b = needs an item to take it, it's in the bank   i = … and it's gone
 local REASON = {
     done = "d", active = "h",
     minlevel = "l", maxlevel = "l",
@@ -43,8 +44,15 @@ function Share.Status(id, level)
     who.maxLevelAbove = 99
     if not (who.raceMask and who.classMask) then return nil end
     local ok, why = ns.Availability.Check(id, q, who)
-    if ok then return "o" end
-    return REASON[why] or "o"
+    if not ok and REASON[why] then return REASON[why] end
+    -- needs an item to take it: in the bank (b) or gone (i)
+    for _, n in ipairs(ns.Needs and ns.Needs.ForQuest(id) or {}) do
+        if n.kind == "start" then
+            local bags, bank = ns.Needs.Where(n.item)
+            if bags < n.count then return bank > 0 and "b" or "i" end
+        end
+    end
+    return "o"
 end
 
 -- the quests my guide will have me take next
@@ -94,7 +102,7 @@ function Share.Judge(id, statuses)
     for _, name in ipairs(names) do
         local s = statuses[name]
         if s == "o" then need[#need + 1] = name
-        elseif s == "l" or s == "p" then blocked[#blocked + 1] = { name, s }
+        elseif s == "l" or s == "p" or s == "b" or s == "i" then blocked[#blocked + 1] = { name, s }
         elseif s == "?" then unknown[#unknown + 1] = name
         elseif s == "h" then have[#have + 1] = name end
     end

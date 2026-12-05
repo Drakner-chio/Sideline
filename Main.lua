@@ -378,6 +378,8 @@ function ns.Refresh(forceShow)
         ns.UI.Show("gaps")
     end
     if ns.Group then ns.Group.Publish() end
+    -- a quest in the next steps wants an item that's in the bank / gone
+    if QS.Ready() and ns.Opt("needWarn") then ns.Needs.WarnSoon() end
     if ns.UI.IsShown() then ns.UI.Render() end
 end
 
@@ -428,7 +430,8 @@ events:SetScript("OnEvent", function(self, event, arg1)
         ns.UpdateMinimapButton()
         ns.Options.Register()
         for _, e in ipairs({ "PLAYER_ENTERING_WORLD", "PLAYER_XP_UPDATE", "PLAYER_LEVEL_UP", "QUEST_LOG_UPDATE",
-                             "QUEST_TURNED_IN", "ZONE_CHANGED_NEW_AREA", "PLAYER_REGEN_ENABLED", "BAG_UPDATE_DELAYED" }) do
+                             "QUEST_TURNED_IN", "ZONE_CHANGED_NEW_AREA", "PLAYER_REGEN_ENABLED", "BAG_UPDATE_DELAYED",
+                             "BANKFRAME_OPENED", "PLAYERBANKSLOTS_CHANGED" }) do
             self:RegisterEvent(e)
         end
         return
@@ -438,6 +441,14 @@ events:SetScript("OnEvent", function(self, event, arg1)
         if QS.Ready() then ns.StartIndex() end
         -- skins are loaded by now: take their look
         ns.UI.Restyle()
+    end
+    if event == "BANKFRAME_OPENED" then
+        -- at the bank: what the coming quests need from it
+        if QS.Ready() then ns.Needs.AtBank() end
+        return
+    elseif event == "PLAYERBANKSLOTS_CHANGED" then
+        if QS.Ready() then ns.Needs.RememberBank() end
+        return
     end
     if event == "BAG_UPDATE_DELAYED" then
         if ns.UI.IsShown() and ns.UI.tab == "bags" then ns.RunBagCheck(); ns.UI.Render() end

@@ -831,8 +831,8 @@ test("minimap button, clicks, compartment, settings page", function()
     eq(ns.UI.IsShown(), false, "left click toggles")
     eq(registered.name, "Sideline")
     registered.panel.scripts.OnShow(registered.panel)
-    eq(#ns.Options.switches, 5)
-    ns.Options.switches[5].scripts.OnClick()
+    eq(#ns.Options.switches, 6)
+    ns.Options.switches[6].scripts.OnClick()
     eq(ns.db.look, "own")
     env.SlashCmdList.SIDELINE("optionen")
     eq(registered.opened, 7)
@@ -1298,6 +1298,58 @@ test("group: who has to go to the quest giver (shareable quests)", function()
     has(text, ".accept 101 >>Akzeptiert die Quest X (teilbar)")
     -- alone: no rows
     eq(#ns.Group.ShareRows({ members = { { name = "Me", me = true } } }), 0)
+end)
+
+test("needed items: in the bank, gone, with you – view, chat, group", function()
+    local sl = fakeSyncline(true, { { name = "Me", me = true, lead = true }, { name = "Bob" } })
+    local extra = fakeWorld({ globals = { SynclineAPI = sl.api } })
+    local Q = extra.LibQuestieDB.Quest
+    Q.requiredSourceItems = function(id) if id == 101 then return { 5000 } end end
+    Q.objectives = function(id)
+        if id == 101 then return { nil, nil, { { 6000, "Amulett", 2 }, { 7000, "Zahn", 5 } } } end
+    end
+    Q.sourceItemId = function() return 0 end
+    extra.LibQuestieDB.Item.npcDrops = function(id) if id == 7000 then return { 3 } end end
+    -- bags / with bank
+    local counts = { [5000] = { 0, 1 }, [6000] = { 0, 0 } }
+    extra.C_Item = { GetItemCount = function(id, bank)
+        local c = counts[id] or { 0, 0 }
+        return bank and c[2] or c[1]
+    end, GetItemNameByID = function(id) return "Item" .. id end }
+    local ns = boot(extra)
+    -- the item to take it, and the one to bring; the dropped tooth isn't "brought"
+    local f = ns.Needs.ForQuest(101)
+    eq(#f, 2)
+    eq(f[1].item, 5000); eq(f[1].kind, "start")
+    eq(f[2].item, 6000); eq(f[2].kind, "bring"); eq(f[2].count, 2)
+    local list = ns.Needs.List()
+    eq(list[1].status, "missing"); eq(list[1].item, 6000)
+    eq(list[2].status, "bank"); eq(list[2].item, 5000)
+    eq(list[1].soon, true)
+    -- chat, once
+    STUB.lastPrint = nil
+    ns.Needs.WarnSoon()
+    has(STUB.lastPrint, "braucht |cffffffff[Item")
+    STUB.lastPrint = nil
+    ns.Needs.WarnSoon()
+    eq(STUB.lastPrint, nil, "only once")
+    -- at the bank
+    ns.Needs.AtBank()
+    has(STUB.lastPrint, "Für kommende Quests aus der Bank holen: |cffffffff[Item5000]|r")
+    -- remembered from the bank, even when the game can't count it later
+    counts[5000] = { 0, 0 }
+    local _, bank = ns.Needs.Where(5000)
+    eq(bank, 1)
+    -- bags view lists them first
+    local v = ns.Views.bags()
+    has(v.rows[1].text, "Für kommende Quests mitbringen")
+    has(v.rows[2].text, "fehlt")
+    -- group: I need the start item, it's in the bank
+    eq(ns.Share.Status(101), "b")
+    counts[5000] = { 1, 1 }
+    eq(ns.Share.Status(101), "o")
+    sl.def.onMessage("Bob-Realm", "e^7^101:b")
+    has(ns.Group.ShareRows({ members = { { name = "Me", me = true }, { name = "Bob" } } })[1].text, "Bob: Gegenstand auf der Bank")
 end)
 
 print(string.format("%d passed, %d failed", passed, failures))

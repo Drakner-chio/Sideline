@@ -329,14 +329,16 @@ local function shareText(id, j, Lx)
     end
     local extra = {}
     for _, b in ipairs(j.blocked) do
-        extra[#extra + 1] = string.format(b[2] == "p" and Lx.SHARE_NEEDS_PRE or Lx.SHARE_NEEDS_LEVEL, b[1])
+        local key = ({ p = "SHARE_NEEDS_PRE", l = "SHARE_NEEDS_LEVEL", b = "SHARE_NEEDS_BANK", i = "SHARE_NEEDS_ITEM" })[b[2]]
+        extra[#extra + 1] = string.format(Lx[key], b[1])
     end
     if #extra > 0 then s = s .. " |cff9aa0aa· " .. table.concat(extra, " · ") .. "|r" end
     return name .. ": " .. s
 end
 
 local LETTER = { o = "SHARE_ST_OK", d = "SHARE_ST_DONE", h = "SHARE_ST_HAVE", l = "SHARE_ST_LEVEL",
-                 p = "SHARE_ST_PRE", n = "SHARE_ST_NO", ["?"] = "SHARE_ST_UNKNOWN" }
+                 p = "SHARE_ST_PRE", n = "SHARE_ST_NO", b = "SHARE_ST_BANK", i = "SHARE_ST_ITEM",
+                 ["?"] = "SHARE_ST_UNKNOWN" }
 
 function Group.ShareRows(snap)
     local rows, Lx = {}, L()

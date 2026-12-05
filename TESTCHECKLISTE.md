@@ -39,6 +39,8 @@ Vorher: RestedXP und QuestieDB aktiv, Sideline 0.4.5 installiert. Einmal mit und
 - [ ] Route: Nachholen mit mehreren Quests in einem Gebiet → erst alle nahen Quests annehmen, dann die Ziele (nahe Ziele in einem Schritt), dann gesammelt abgeben; erst danach ins nächste Gebiet.
 - [ ] Questreihe im Nachhol-Guide: Teil 2 wird erst nach Abgabe von Teil 1 angenommen.
 - [ ] Gruppe: Syncline-Karte „Sideline“ zeigt für die nächsten Quests „teilbar – einer holt sie und teilt sie“ bzw. „nicht teilbar – zum Questgeber: …“; hat einer die Quest schon: „… hat sie schon – einfach teilen“. Tooltip zeigt den Stand je Mitspieler.
+- [ ] Quest im Guide, die einen alten Gegenstand braucht (liegt auf der Bank): Tab Taschen zeigt oben „auf der Bank“; Chat-Warnung, wenn die Quest in den nächsten Schritten kommt; Bank öffnen → „Für kommende Quests aus der Bank holen: …“.
+- [ ] Gegenstand rausgeholt → Taschen-Tab zeigt „dabei“.
 - [ ] Mitspieler ohne Vorquest: „Name: Vorquest fehlt“ hinter der Quest.
 - [ ] Gruppe: Leiter und Mitspieler stehen an verschiedenen Orten → trotzdem dieselben Schritte (Syncline zeigt alle auf demselben Schritt).
 - [ ] Ziel-Schritt: „Tötet <roter Mob>. Plündert sie für <blauer Gegenstand>“, Fortschritt („0/9“), Mobs werden markiert (.mob), Pfeil zu den Mobs.

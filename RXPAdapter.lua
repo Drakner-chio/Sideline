@@ -77,6 +77,19 @@ function RXPAdapter.UpcomingAccepts(guide, index, count)
     return out
 end
 
+-- Quest ids in steps from..from+count-1, in guide order
+function RXPAdapter.QuestsInSteps(guide, from, count)
+    local out, seen = {}, {}
+    if not (guide and guide.steps) then return out end
+    for i = math.max(1, from or 1), math.min(#guide.steps, (from or 1) + count - 1) do
+        for _, el in ipairs(elements(guide.steps[i])) do
+            local id = type(el.questId) == "number" and el.questId or nil
+            if id and not seen[id] then seen[id] = true; out[#out + 1] = id end
+        end
+    end
+    return out
+end
+
 -- All quest ids the guide uses anywhere (so we never suggest them).
 function RXPAdapter.GuideQuestIds(guide)
     local set = {}
