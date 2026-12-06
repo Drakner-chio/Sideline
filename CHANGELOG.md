@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.8 – 2026-12-06
+
+- **Fenster liegen sauber übereinander:** Neben einem anderen Addon-Fenster (z. B. Syncline) schienen Texte und Knöpfe des einen durch das andere durch. Jetzt kommt das Fenster, das du anklickst, öffnest oder ziehst, komplett nach vorne.
+
 ## 0.4.7 – 2026-12-06
 
 - **Abgaberunde:** Neuer Knopf „Abgaberunde“ (Tabs Guide-Check und Taschen) und `/sdl abgabe`. Sideline nimmt alle fertigen Quests aus dem Questlog und baut daraus einen Mini-Guide „Sideline: Abgaberunde (n)“:
