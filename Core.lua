@@ -93,7 +93,8 @@ ns.defaults = {
     announceCheck = true,    -- chat line when a new guide has quests that can't be done
     minimapButton = true,
     travel = true,
-    needWarn = true,     -- chat: a coming quest needs an item from the bank / that's gone           -- catch-up guides: flights, zeppelins and boats as steps
+    needWarn = true,
+    extraWarn = true,    -- chat: someone in the group has steps the others don't     -- chat: a coming quest needs an item from the bank / that's gone           -- catch-up guides: flights, zeppelins and boats as steps
     look = "auto",           -- auto: EllesmereUI / ElvUI / RestedXP theme when there; own: Sideline's
     ownLook = false,
 }

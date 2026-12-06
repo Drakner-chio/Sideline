@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.9 – 2026-12-06
+
+- **Extra-Schritte in der Gruppe:** RestedXP gibt manche Schritte nur bestimmten Klassen oder Völkern („step << Warrior“) – die anderen haben sie gar nicht im Guide. Sideline merkt das jetzt: Jeder schickt die Zeilen seiner nächsten Schritte (so ordnet auch Syncline Schritte zu); hat einer eine Zeile, die beim anderen im selben Abschnitt fehlt, ist das ein Extra-Schritt.
+  - Syncline-Karte: „Nur für dich: Schritt 34 – Sprecht mit …“ bzw. „Bob (Krieger) hat einen Extra-Schritt: …“ (Tooltip: alle Extra-Schritte, bei wem sie fehlen).
+  - Chat, einmal pro Schritt: „Nur für dich: Schritt 34 – … (nicht für Bob). Die anderen haben ihn nicht.“ und „Bob (Krieger) hat einen Schritt, den du nicht hast: …“.
+  - Abschaltbar in den Einstellungen („Vor Extra-Schritten in der Gruppe warnen“).
+- Gruppenprotokoll 9: 0.4.8 und älter arbeiten in der Gruppe nicht mit 0.4.9 zusammen (Sideline warnt im Chat).
+
 ## 0.4.8 – 2026-12-06
 
 - **Fenster liegen sauber übereinander:** Neben einem anderen Addon-Fenster (z. B. Syncline) schienen Texte und Knöpfe des einen durch das andere durch. Jetzt kommt das Fenster, das du anklickst, öffnest oder ziehst, komplett nach vorne.

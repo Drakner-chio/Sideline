@@ -16,7 +16,7 @@ local Group = {}
 ns.Group = Group
 
 -- bump with GuideBuilder.FORMAT: clients that build other guides do not mix
-local PROTO = 8
+local PROTO = 9
 local NAME = "Sideline"
 local peers = {}        -- [bare name] = { gap, missing, target, blocked, skipped, near = set, catchup = list, wants = set, t }
 local api
@@ -101,7 +101,43 @@ function Group.Publish(force)
     send("w", "w^" .. PROTO .. "^" .. idsString(wants, room(8)), force)
     -- the quests my guide takes next, and whether I can take them (Share.lua)
     send("e", "e^" .. PROTO .. "^" .. ns.Share.Encode(ns.Share.Upcoming()), force)
+    -- my next steps by line, and the ones only I have (Extra.lua)
+    local mine = ns.Extra.Mine()
+    send("l", "l^" .. PROTO .. "^" .. ns.Extra.EncodeLines(mine), force)
+    Group.SendExtras(mine, force)
 end
+
+---------------------------------------------------------------------------
+-- steps only some of us have (class/race steps, Extra.lua)
+---------------------------------------------------------------------------
+local myExtras = {}
+local toldExtra = {}
+
+local function classOf(name)
+    local _, file = ns.Call(_G.UnitClass, name)
+    local loc = ns.Call(_G.UnitClass, name)
+    return ns.Plain(loc), ns.Plain(file)
+end
+
+function Group.SendExtras(mine, force)
+    mine = mine or ns.Extra.Mine()
+    local lines = {}
+    for who, p in pairs(peers) do if p.lines then lines[who] = { lines = p.lines } end end
+    myExtras = ns.Extra.Compute(mine, lines)
+    -- tell me once: a step coming up that the others don't have
+    if ns.Opt("extraWarn") then
+        for _, e in ipairs(myExtras) do
+            local key = "me:" .. e.line
+            if not toldExtra[key] then
+                toldExtra[key] = true
+                ns.Print(string.format(L().EXTRA_MINE_CHAT, e.index, e.label, table.concat(e.missing, ", ")))
+            end
+        end
+    end
+    send("x", "x^" .. PROTO .. "^" .. ns.Extra.EncodeMine(myExtras), force)
+end
+
+function Group.MyExtras() return myExtras end
 
 ---------------------------------------------------------------------------
 -- what the group tells me
@@ -134,6 +170,21 @@ function Group.OnMessage(sender, payload)
         p.wants = set(parseIds(f[3]))
     elseif kind == "e" then
         p.share = ns.Share.Decode(f[3])
+    elseif kind == "l" then
+        p.lines = ns.Extra.DecodeLines(f[3], f[4])
+        Group.SendExtras()
+    elseif kind == "x" then
+        p.extras = ns.Extra.DecodeTheirs(f[3])
+        if ns.Opt("extraWarn") then
+            for _, e in ipairs(p.extras) do
+                local key = who .. ":" .. e.index .. ":" .. e.label
+                if not toldExtra[key] then
+                    toldExtra[key] = true
+                    local cls = classOf(who)
+                    ns.Print(string.format(L().EXTRA_THEIRS_CHAT, who .. (cls and (" (" .. cls .. ")") or ""), e.label))
+                end
+            end
+        end
     elseif kind == "p" then
         Group.OnPlan(sender, f[3], f[4], parseIds(f[5]), f[6])
         return
@@ -369,6 +420,36 @@ function Group.ShareRows(snap)
     return rows
 end
 
+-- who has steps the others don't (at most 4 lines)
+function Group.ExtraRows(snap)
+    local rows, Lx = {}, L()
+    local members = snap and snap.members or {}
+    if #members < 2 then return rows end
+    for i, e in ipairs(myExtras) do
+        if i > 2 then break end
+        rows[#rows + 1] = {
+            text = "|cffffb86c" .. Lx.EXTRA_MINE .. "|r " .. string.format(Lx.EXTRA_STEP, e.index, e.label),
+            tip = { Lx.EXTRA_TIP, string.format(Lx.EXTRA_NOT_AT, table.concat(e.missing, ", ")) },
+        }
+    end
+    for _, m in ipairs(members) do
+        local who = Bare(m.name)
+        local p = not m.me and peers[who]
+        if p and p.extras and #p.extras > 0 and #rows < 4 then
+            local cls = classOf(m.name)
+            local e = p.extras[1]
+            local more = #p.extras > 1 and (" +" .. (#p.extras - 1)) or ""
+            local tip = { Lx.EXTRA_TIP }
+            for _, x in ipairs(p.extras) do tip[#tip + 1] = string.format(Lx.EXTRA_STEP, x.index, x.label) end
+            rows[#rows + 1] = {
+                text = "|cffffb86c" .. who .. (cls and (" (" .. cls .. ")") or "") .. "|r " .. string.format(Lx.EXTRA_THEIRS, e.label) .. more,
+                tip = tip,
+            }
+        end
+    end
+    return rows
+end
+
 function Group.Rows(snap)
     local rows = {}
     local Lx = L()
@@ -380,6 +461,7 @@ function Group.Rows(snap)
             rows[#rows + 1] = { text = text, tip = { Lx.TITLE, Lx.GROUP_TIP }, onClick = function() ns.Refresh(true) end }
         end
     end
+    for _, r in ipairs(Group.ExtraRows(snap)) do rows[#rows + 1] = r end
     for _, r in ipairs(Group.ShareRows(snap)) do rows[#rows + 1] = r end
     if snap and snap.isLeader then
         if Group.Missing() then
