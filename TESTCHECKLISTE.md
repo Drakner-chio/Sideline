@@ -1,6 +1,6 @@
 # Sideline – Testcheckliste (im Spiel)
 
-Vorher: RestedXP und QuestieDB aktiv, Sideline 0.4.6 installiert. Einmal mit und einmal ohne Questie testen. Für die Gruppe: Syncline 0.22 bei allen. Fehleranzeige an (`/console scriptErrors 1` oder BugSack).
+Vorher: RestedXP und QuestieDB aktiv, Sideline 0.4.7 installiert. Einmal mit und einmal ohne Questie testen. Für die Gruppe: Syncline 0.22 bei allen. Fehleranzeige an (`/console scriptErrors 1` oder BugSack).
 
 ## 0. Look, Minimap, Einstellungen
 - [ ] Mit EllesmereUI: Fenster schwarz-transparent, Expressway-Schrift mit Kontur, Akzent in EUI-Grün (wie Syncline-Leiste).
@@ -38,6 +38,9 @@ Vorher: RestedXP und QuestieDB aktiv, Sideline 0.4.6 installiert. Einmal mit und
 - [ ] Abgeben und nächste Quest annehmen beim selben NPC ist *ein* Schritt.
 - [ ] Nachholen über mehrere Zonen ohne bekannten Flugpunkt: Schritt „Reist nach <Zone>“ steht zusammen mit dem nächsten Schritt, Pfeil zeigt auf den Questgeber, Schritt verschwindet beim Betreten der Zone.
 - [ ] Nachholen mit fehlender Kette (z. B. Apothekerin Zinge in Tanaris): Nachhol-Guide beginnt beim ersten fehlenden Teil (Kurierdienst Teil 1) und geht die Kette in Reihenfolge durch; keine Quest wird angenommen, bevor ihre Vorquests abgegeben sind.
+- [ ] Abgaberunde (Knopf im Guide-Check oder `/sdl abgabe`): Mini-Guide „Sideline: Abgaberunde (n)“ mit allen fertigen Quests, Reise-Schritte zwischen den Gebieten, am Ende zurück zum Haupt-Guide.
+- [ ] Abgaberunde mit einer Quest, deren Sammelgegenstände auf der Bank liegen: erster passender Schritt „Sprecht mit <Bankier> – holt aus der Bank: …“, Schritt erledigt sich, sobald die Gegenstände in den Taschen sind; danach wird die Quest abgegeben.
+- [ ] Nichts fertig: Chat „Nichts abzugeben …“.
 - [ ] Route: Nachholen mit mehreren Quests in einem Gebiet → erst alle nahen Quests annehmen, dann die Ziele (nahe Ziele in einem Schritt), dann gesammelt abgeben; erst danach ins nächste Gebiet.
 - [ ] Questreihe im Nachhol-Guide: Teil 2 wird erst nach Abgabe von Teil 1 angenommen.
 - [ ] Gruppe: Syncline-Karte „Sideline“ zeigt für die nächsten Quests „teilbar – einer holt sie und teilt sie“ bzw. „nicht teilbar – zum Questgeber: …“; hat einer die Quest schon: „… hat sie schon – einfach teilen“. Tooltip zeigt den Stand je Mitspieler.

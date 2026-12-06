@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.4.7 – 2026-12-06
+
+- **Abgaberunde:** Neuer Knopf „Abgaberunde“ (Tabs Guide-Check und Taschen) und `/sdl abgabe`. Sideline nimmt alle fertigen Quests aus dem Questlog und baut daraus einen Mini-Guide „Sideline: Abgaberunde (n)“:
+  - Route über alle Questabgeber (nächster zuerst, danach verkürzt), mit Reise-Schritten: Flug, Zeppelin/Boot, „Reist nach …“.
+  - Quests, denen nur noch Gegenstände fehlen, die auf der Bank liegen, kommen mit: Vorher ein Bank-Schritt beim nächsten Bankier – „Sprecht mit … – holt aus der Bank: …“ mit `.collect` (erledigt, sobald die Gegenstände in den Taschen sind). Die Route geht zur Bank, bevor eine dieser Quests abgegeben wird.
+  - Quests, denen noch mehr fehlt als Gegenstände von der Bank, bleiben draußen.
+  - Am Ende geht RestedXP zurück zum Haupt-Guide. Die Abgaberunde ist nur für dich (dein Questlog) und wird nicht an die Gruppe geschickt.
+- Das Sideline-Fenster hat jetzt Platz für vier Knöpfe.
+
 ## 0.4.6 – 2026-12-05
 
 - **Reise-Schritte sagen, wohin:** Liegt die nächste Station in einer anderen Zone und es gibt keinen Flug/Zeppelin dorthin, kommt ein Schritt „Reist nach |Tanaris|“ – wie in RestedXP zusammen mit dem nächsten Schritt angezeigt (`#completewith next`), der Pfeil zeigt schon auf den Questgeber. Erledigt sich beim Betreten der Zone; ist man schon dort, fällt er weg. Nach Flug oder Zeppelin in die richtige Zone gibt es keinen extra Schritt.

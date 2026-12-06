@@ -1401,5 +1401,61 @@ test("guide check: the whole missing chain, even if the guide turns parts of it 
     eq(#r.blocked, 0)
 end)
 
+test("turn-in run: finished quests, bank first for quests that need items from it", function()
+    local extra, result = fakeWorld()
+    local lib = extra.LibQuestieDB
+    -- quest log: 200 finished, 201 only misses 3x item 800 which is in the bank, 203 unfinished
+    local log = { 200, 201, 203 }
+    extra.C_QuestLog = extra.C_QuestLog or {}
+    local QL = extra.C_QuestLog
+    QL.GetNumQuestLogEntries = function() return #log + 1 end
+    QL.GetInfo = function(i)
+        if i == 1 then return { isHeader = true } end
+        return { questID = log[i - 1] }
+    end
+    QL.IsComplete = function(id) return id == 200 end
+    QL.GetQuestObjectives = function(id)
+        if id == 201 then return { { type = "item", finished = false } } end
+        return { { type = "monster", finished = false } }
+    end
+    lib.Quest.objectives = function(id)
+        if id == 201 then return { nil, nil, { { 800, "Fell", 3 } } } end
+        if id == 203 then return { nil, nil, { { 801, "Zahn", 2 } } } end
+    end
+    extra.C_Item = { GetItemCount = function(id, bank)
+        if id == 800 then return bank and 3 or 0 end
+        if id == 801 then return bank and 5 or 0 end
+        return 0
+    end, GetItemNameByID = function(id) return "Item" .. id end }
+    -- a banker (npc 7), friendly to the Horde
+    lib.Enum.npcFlags = { BANKER = 131072 }
+    lib.Npc.GetAllIds = function() return { 1, 2, 3, 7 } end
+    lib.Npc.npcFlags = function(id) return id == 7 and 131072 + 1 or 0 end
+    lib.Npc.friendlyToFaction = function(id) return id == 7 and "AH" or nil end
+    local oldSpawns = lib.Npc.spawns
+    lib.Npc.spawns = function(id) if id == 7 then return { [215] = { { 52, 52 } } } end return oldSpawns(id) end
+    extra.UnitFactionGroup = function() return "Horde" end
+    local ns = boot(extra)
+    ns.Refresh()
+    local r = ns.TurnIn.Collect()
+    eq(table.concat(r.list, ","), "200,201", "203 needs a monster too: not with the bank alone")
+    eq(r.bank[201][1].item, 800)
+    eq(ns.StartTurnIns(), true)
+    local text = result()
+    has(text, "#displayname Sideline: Abgaberunde (2)")
+    has(text, "#name Sideline T-")
+    -- the bank: talk to the banker, take out, done when it's in the bags
+    has(text, "Sprecht mit |cRXP_FRIENDLY_Npc7|r – holt aus der Bank: |cRXP_LOOT_Item800|r\n    .collect 800,3\n    .target Npc7\n")
+    has(text, ".turnin 200 >>Gebt die Quest")
+    has(text, ".turnin 201 >>Gebt die Quest")
+    if text:find(".accept", 1, true) then error("no accepts on a turn-in run:\n" .. text) end
+    if text:find(".turnin 201", 1, true) < text:find(".collect 800", 1, true) then error("bank after turn-in:\n" .. text) end
+    -- nothing to turn in
+    log = { 203 }
+    STUB.lastPrint = nil
+    ns.StartTurnIns()
+    has(STUB.lastPrint, "Nichts abzugeben")
+end)
+
 print(string.format("%d passed, %d failed", passed, failures))
 return failures

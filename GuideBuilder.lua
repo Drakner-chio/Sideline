@@ -53,7 +53,8 @@ function GuideBuilder.NameFor(kind, ids, travel)
     local list = {}
     for i, id in ipairs(ids or {}) do list[i] = tostring(id) end
     local key = "v" .. GuideBuilder.FORMAT .. ":" .. kind .. ":" .. table.concat(list, ",") .. (travel and travel ~= "" and ("/" .. travel) or "")
-    return GuideBuilder.NAME .. " " .. (kind == "catchup" and "C" or "F") .. "-" .. hash(key)
+    local letter = kind == "catchup" and "C" or kind == "turnin" and "T" or "F"
+    return GuideBuilder.NAME .. " " .. letter .. "-" .. hash(key)
 end
 
 -- RestedXP's look: the chat bubble for "talk to", colored names
@@ -87,6 +88,7 @@ GuideBuilder.MAX_COMPLETE = 6
 GuideBuilder.SHORT_TEXT = 70
 GuideBuilder.MAX_QUESTS_PER_TALK = 6
 GuideBuilder.MAX_PART_LINES = 3
+GuideBuilder.MAX_COLLECT = 8
 
 ---------------------------------------------------------------------------
 -- Steps: built as a list first, then talks at the same giver are merged
@@ -339,7 +341,8 @@ function GuideBuilder.Build(picks, main, name, L, opts)
             at = afterLegs(at, stop.travel)
             at = walkInto(steps, at, stop.point)
             local p = stop.quest
-            if stop.kind == "accept" then steps[#steps + 1] = talkStep(giverOf(p, "s"), p, "accept")
+            if stop.kind == "bank" then steps[#steps + 1] = { kind = "bank", stop = stop }
+            elseif stop.kind == "accept" then steps[#steps + 1] = talkStep(giverOf(p, "s"), p, "accept")
             elseif stop.kind == "do" then steps[#steps + 1] = { kind = "do", quest = p }
             else steps[#steps + 1] = talkStep(giverOf(p, "f"), p, "turnin") end
         end
@@ -372,6 +375,24 @@ function GuideBuilder.Build(picks, main, name, L, opts)
     for _, st in ipairs(mergeDos(mergeTalks(steps))) do
         if st.kind == "talk" then renderTalk(lines, st, L)
         elseif st.kind == "do" then renderDo(lines, st, L)
+        elseif st.kind == "bank" then
+            -- to the banker, take the items out (done when they're in the bags)
+            local b = st.stop
+            lines[#lines + 1] = "step"
+            local gl = b.point and gotoLine(b.point)
+            if gl then lines[#lines + 1] = gl end
+            local names = {}
+            for i, it in ipairs(b.items or {}) do
+                if i > GuideBuilder.MAX_COLLECT then break end
+                names[#names + 1] = loot(clean(it.name or ("#" .. it.item)))
+            end
+            local who = b.point and b.point.name and clean(b.point.name)
+            lines[#lines + 1] = "    >>" .. BUBBLE .. string.format(L.G_BANK, who and friendly(who) or "", table.concat(names, ", "))
+            for i, it in ipairs(b.items or {}) do
+                if i > GuideBuilder.MAX_COLLECT then break end
+                lines[#lines + 1] = string.format("    .collect %d,%d", it.item, it.count)
+            end
+            if who then lines[#lines + 1] = "    .target " .. arg(who) end
         elseif st.kind == "walk" then
             lines[#lines + 1] = "step"
             lines[#lines + 1] = "    #completewith next"

@@ -125,6 +125,7 @@ function Views.check()
         v.buttons[2] = { label = L.CATCHUP_GROUP, onClick = ns.Group.StartCatchUp,
                          enabled = #ns.Group.CatchUpUnion() > 0, tip = L.GROUP_START_CATCHUP_TIP }
     end
+    v.buttons[#v.buttons + 1] = { label = L.TURNIN_BTN, onClick = ns.StartTurnIns, enabled = true, tip = L.TURNIN_TIP }
     v.buttons[#v.buttons + 1] = { label = L.RECHECK, enabled = true,
         onClick = function() ns.RunGuideCheck(); ns.UI.Render() end }
     return v
@@ -234,6 +235,7 @@ function Views.bags()
         v.message = count(#bags.list, L.BAG_HEAD_ONE, L.BAG_HEAD) .. " " .. table.concat(parts, ", ")
     end
     v.buttons[1] = { label = L.REFRESH, enabled = true, onClick = function() ns.RunBagCheck(); ns.UI.Render() end }
+    v.buttons[2] = { label = L.TURNIN_BTN, onClick = ns.StartTurnIns, enabled = true, tip = L.TURNIN_TIP }
     return v
 end
 

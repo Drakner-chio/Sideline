@@ -34,6 +34,7 @@ GuideBuilder.lua
 RXPAdapter.lua
 Share.lua
 Needs.lua
+TurnIn.lua
 QuestSource.lua
 Views.lua
 UI.lua

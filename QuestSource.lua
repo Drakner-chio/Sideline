@@ -289,6 +289,12 @@ function QuestSource.Objectives(id, near)
     return { text = text, count = count, targets = targets, goals = goals, parts = parts }
 end
 
+-- where an NPC stands: { {map, x, y, instance, wx, wy} }
+function QuestSource.NpcPoints(id)
+    if not QuestSource.Ready() then return {} end
+    return spawnPoints(lib.Npc, id)
+end
+
 -- Who starts (which = "s") or ends ("f") a quest, as one spot to go to:
 -- { map, x, y, …, kind = "npc"|"object"|"item", id, name }. deterministic:
 -- the same giver on every client (lowest id; for group guides), otherwise

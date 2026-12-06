@@ -114,8 +114,9 @@ function UI.Create()
     f.more:SetPoint("BOTTOMRIGHT", -PAD, 78)
 
     f.buttons = {}
+    -- up to 4 buttons, sharing the width (placed in Render)
     local bw = (WIDTH - 2 * PAD - 2 * 6) / 3
-    for i = 1, 3 do
+    for i = 1, 4 do
         local b = T.FlatButton(f, "", bw, 26)
         b:SetPoint("BOTTOMLEFT", PAD + (i - 1) * (bw + 6), PAD)
         f.buttons[i] = b
@@ -187,9 +188,14 @@ function UI.Render()
     f.more:SetText(#rows > fit and string.format(L.MORE_ROWS, UI.offset + 1, math.min(#rows, UI.offset + fit), #rows) or "")
     f.summary:SetText(model.summary or "")
 
+    local count = math.max(1, math.min(#f.buttons, #(model.buttons or {})))
+    local bw = (WIDTH - 2 * PAD - (count - 1) * 6) / math.max(3, count)
     for i, b in ipairs(f.buttons) do
         local spec = model.buttons and model.buttons[i]
         if spec then
+            b:SetWidth(bw)
+            b:ClearAllPoints()
+            b:SetPoint("BOTTOMLEFT", PAD + (i - 1) * (bw + 6), PAD)
             b:SetText(spec.label)
             b:SetScript("OnClick", spec.onClick)
             b.tip = spec.tip

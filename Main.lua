@@ -237,7 +237,8 @@ end
 function ns.BuildGuide(picks, kind, main, name, route, code)
     withObjectives(picks)
     name = name or ns.GuideBuilder.NameFor(kind, ids(picks), code or travelCode(picks))
-    local display = string.format(kind == "catchup" and L.G_TITLE_CATCHUP or L.G_TITLE_FILL, #picks)
+    local display = string.format(kind == "catchup" and L.G_TITLE_CATCHUP or kind == "turnin" and L.G_TITLE_TURNIN
+        or L.G_TITLE_FILL, #picks)
     local start = code and ns.Route.DecodeStart(code) or nil
     local text = ns.GuideBuilder.Build(picks, main, name, L,
         { sequential = kind == "catchup", display = display, route = route, start = start })
@@ -255,30 +256,34 @@ end
 -- Builds and loads a mini guide. kind = "fill" | "catchup".
 -- In a group (Syncline) the quest list goes to the others first, so they have
 -- the same guide when Syncline hands them the leader's guide.
-function ns.StartGuide(picks, kind, main)
+-- opts.extra: more route stops (the bank on a turn-in run)
+function ns.StartGuide(picks, kind, main, opts)
+    opts = opts or {}
     if inCombat() then ns.Print(L.COMBAT_WAIT); return false end
     if not (picks and #picks > 0) then return false end
     main = main or mainGuide()
-    if ns.Group and ns.Group.Active() then
+    -- a turn-in run is my own quest log: not for the group
+    local forGroup = kind ~= "turnin" and ns.Group and ns.Group.Active()
+    if forGroup then
         picks = ns.Group.Fit(picks)
     end
     -- the way through all quests (Route.lua), from where I stand
     local start = ns.Geo.Player()
     withObjectives(picks)
-    local route = ns.Route.Build(picks, start)
-    if kind == "catchup" and ns.Opt("travel") then
+    local route = ns.Route.Build(picks, start, { turninOnly = kind == "turnin", extra = opts.extra })
+    if (kind == "catchup" or kind == "turnin") and ns.Opt("travel") then
         local ctx = ns.Travel.Context(playerXP())
         zoneNames(ctx)
         ns.Route.AddTravel(route, start, ctx)
     end
     local code = ns.Route.Encode(start, route)
     -- in a group the travel has to fit into the plan message too
-    if ns.Group and ns.Group.Active() and not ns.Group.Fits(ids(picks), code) then
+    if forGroup and not ns.Group.Fits(ids(picks), code) then
         for _, st in ipairs(route) do st.travel = nil end
         code = ns.Route.Encode(start, route)
     end
     local text, name = ns.BuildGuide(picks, kind, main, nil, route, code)
-    if ns.Group then ns.Group.Announce(kind, name, ids(picks), code) end
+    if forGroup then ns.Group.Announce(kind, name, ids(picks), code) end
     if RXPA.StartGuide(text, name) then
         ns.Print(string.format(L.STARTED, tostring(main and main.name or "?")))
         return true
@@ -319,6 +324,41 @@ function ns.StartPlan()
     local state = ns.state
     if not (state and state.picks and #state.picks > 0) then return end
     if ns.StartGuide(state.picks, "fill", state.main) then ns.UI.Hide() end
+end
+
+-- Turn-in run: finished quests in the log (and those the bank finishes),
+-- in a route with travel; the bank first if something has to come out.
+function ns.StartTurnIns()
+    if not QS.Ready() then ns.Print(L.NOT_READY); return false end
+    local r = ns.TurnIn.Collect()
+    if #r.list == 0 then ns.Print(L.TURNIN_NONE); return false end
+    local start = ns.Geo.Player()
+    local picks = {}
+    for _, id in ipairs(r.list) do
+        local fin = QS.PickGiver(id, "f", start, false)
+        if fin and not fin.map then fin = nil end
+        picks[#picks + 1] = { questId = id, name = ns.QuestLabel(id), finisher = fin }
+    end
+    local extra
+    if r.bankCount > 0 then
+        local items, before, seen = {}, {}, {}
+        for id, take in pairs(r.bank) do
+            before[#before + 1] = id
+            for _, t in ipairs(take) do
+                local key = t.item
+                if seen[key] then seen[key].count = seen[key].count + t.count
+                else
+                    seen[key] = { item = t.item, count = t.count, name = ns.Needs.ItemPlainName(t.item) }
+                    items[#items + 1] = seen[key]
+                end
+            end
+        end
+        table.sort(before)
+        table.sort(items, function(a, b) return a.item < b.item end)
+        extra = { { kind = "bank", point = ns.TurnIn.NearestBanker(start), items = items, beforeQuests = before } }
+    end
+    ns.Print(string.format(r.bankCount > 0 and L.TURNIN_STARTED_BANK or L.TURNIN_STARTED, #r.ready, r.bankCount))
+    return ns.StartGuide(picks, "turnin", mainGuide(), { extra = extra })
 end
 
 function ns.StartCatchUp()
@@ -497,6 +537,8 @@ SlashCmdList["SIDELINE"] = function(msg)
         ns.UI.Restyle()
     elseif cmd == "version" or cmd == "ver" or cmd == "v" then
         ns.PrintVersion()
+    elseif cmd == "turnin" or cmd == "abgabe" or cmd == "abgeben" then
+        ns.StartTurnIns()
     elseif cmd == "help" or cmd == "hilfe" then
         ns.Print(L.HELP)
     elseif cmd and COMMANDS[cmd] then

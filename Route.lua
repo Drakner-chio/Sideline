@@ -36,15 +36,20 @@ local function prereqs(id)
 end
 
 -- picks: { questId, starter, finisher, obj } ; start: a point or nil
-function Route.Build(picks, start)
+-- opts.turninOnly: only the turn-ins (quests already in the log)
+-- opts.extra: more stops { kind, point, …, beforeQuests = {ids} } – they come
+--   before the turn-in of those quests (e.g. the bank before quests that
+--   need an item from it)
+function Route.Build(picks, start, opts)
+    opts = opts or {}
     local stops, byQuest = {}, {}
     for i, p in ipairs(picks) do
         local s = {}
         s.accept = { kind = "accept", quest = p, point = p.starter and p.starter.map and p.starter or nil, order = #stops + 1 }
-        stops[#stops + 1] = s.accept
+        if not opts.turninOnly then stops[#stops + 1] = s.accept end
         local o = p.obj
         local target = o and o.targets and o.targets[1] and o.targets[1].point
-        if o and ((o.count or 0) > 0 or (o.parts and #o.parts > 0) or target) then
+        if not opts.turninOnly and o and ((o.count or 0) > 0 or (o.parts and #o.parts > 0) or target) then
             s["do"] = { kind = "do", quest = p, point = target, order = #stops + 1 }
             stops[#stops + 1] = s["do"]
         end
@@ -60,7 +65,16 @@ function Route.Build(picks, start)
             if byQuest[q] and q ~= p.questId then table.insert(s.accept.before, byQuest[q].turnin) end
         end
         if s["do"] then s["do"].before = { s.accept } end
-        s.turnin.before = { s["do"] or s.accept }
+        s.turnin.before = opts.turninOnly and {} or { s["do"] or s.accept }
+        if opts.turninOnly then s.accept.before = {} end
+    end
+    for _, x in ipairs(opts.extra or {}) do
+        x.before = x.before or {}
+        x.order = #stops + 1
+        stops[#stops + 1] = x
+        for _, qid in ipairs(x.beforeQuests or {}) do
+            if byQuest[qid] then table.insert(byQuest[qid].turnin.before, x) end
+        end
     end
     for _, st in ipairs(stops) do
         st.after = {}

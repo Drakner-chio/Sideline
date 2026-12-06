@@ -32,6 +32,7 @@ Benötigt: **RestedXP Guides** und das Addon **QuestieDB** (Questdaten über des
 - `/sdl minimap` – Minimap-Button an/aus
 - `/sdl look` – eigener Look oder der des Skins
 - `/sdl optionen` (`options`) – Einstellungen
+- `/sdl abgabe` (`turnin`) – Abgaberunde: alle fertigen Quests mit Route, Reise und Bank-Schritt
 - `/sdl version` – Versionen von Sideline, QuestieDB, RestedXP, Syncline und TomTom (für Fehlermeldungen)
 - `/sdl hilfe` (`help`)
 

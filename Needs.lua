@@ -144,6 +144,12 @@ local function itemLink(item)
     return "|cffffffff[" .. tostring(name or ("#" .. item)) .. "]|r"
 end
 Needs.ItemName = itemLink
+function Needs.ItemPlainName(item)
+    local C = _G.C_Item
+    local name = C and ns.Plain(ns.Call(C.GetItemNameByID, item))
+    if not name then name = ns.Call(lib() and lib().Item and lib().Item.name, item) end
+    return type(name) == "string" and name or nil
+end
 
 function Needs.WarnSoon()
     local L = ns.L
