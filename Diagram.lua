@@ -7,7 +7,7 @@ local _, ns = ...
 local Diagram = {}
 ns.Diagram = Diagram
 
-local NODE_W, NODE_H, COL_GAP, ROW_GAP, BAND_GAP = 168, 34, 36, 10, 26
+local NODE_W, NODE_H, COL_GAP, ROW_GAP, BAND_GAP = 190, 48, 36, 10, 26
 local MAX_W, MAX_H = 980, 560
 -- columns that fit side by side; longer chains wrap into bands below
 Diagram.WRAP = math.floor((MAX_W - 20 + COL_GAP) / (NODE_W + COL_GAP))
@@ -142,9 +142,17 @@ local function node(f, i)
     b.bar:SetWidth(3)
     b.bar:SetPoint("TOPLEFT", 1, -1)
     b.bar:SetPoint("BOTTOMLEFT", 1, 1)
+    -- quest (up to two lines), below it the quest giver and what's in the way
     b.text = T.Text(b, "", 11)
     b.text:SetPoint("TOPLEFT", 9, -4)
-    b.text:SetPoint("BOTTOMRIGHT", -6, 4)
+    b.text:SetPoint("TOPRIGHT", -6, -4)
+    b.text:SetHeight(26)
+    if b.text.SetJustifyV then b.text:SetJustifyV("TOP") end
+    if b.text.SetMaxLines then b.text:SetMaxLines(2) end
+    b.sub = T.Text(b, "", 10)
+    b.sub:SetPoint("BOTTOMLEFT", 9, 4)
+    b.sub:SetPoint("BOTTOMRIGHT", -6, 4)
+    if b.sub.SetWordWrap then b.sub:SetWordWrap(false) end
     b:SetScript("OnClick", function(self) Diagram.Pin(self.questId) end)
     b:SetScript("OnEnter", function(self)
         self.bg:SetColorTexture(self.color[1] * 0.3, self.color[2] * 0.3, self.color[3] * 0.3, 0.95)
@@ -197,7 +205,19 @@ function Diagram.Open(id)
         local level = QS.QuestLevel(n.id) or 0
         b.text:SetText(string.format("[%d] %s", level, ns.QuestLabel(n.id)))
         if b.text.SetTextColor then b.text:SetTextColor(c[1], c[2], c[3]) end
-        b.tip = { ns.QuestLabel(n.id), L["STATE_" .. n.state], "#" .. n.id, L.CLICK_PIN }
+        local info = ns.Requirements.Info(n.id)
+        local giver = info.giver and info.giver:gsub(" %(.*%)$", "") or L.REQ_NO_GIVER
+        b.sub:SetText(info.hurdle and (giver .. " |cffff6b6b· " .. info.hurdle .. "|r") or giver)
+        if b.sub.SetTextColor then b.sub:SetTextColor(0.62, 0.64, 0.68) end
+        local tip = { ns.QuestLabel(n.id), L["STATE_" .. n.state] .. "  ·  #" .. n.id }
+        tip[#tip + 1] = string.format(L.REQ_GIVER, info.giver or L.REQ_NO_GIVER)
+        if info.finisher then tip[#tip + 1] = string.format(L.REQ_FINISHER, info.finisher) end
+        if #info.lines > 0 then
+            tip[#tip + 1] = L.REQ_HEAD
+            for _, line in ipairs(info.lines) do tip[#tip + 1] = "  " .. line end
+        end
+        tip[#tip + 1] = L.CLICK_PIN
+        b.tip = tip
         b:Show()
         byId[n.id] = b
     end

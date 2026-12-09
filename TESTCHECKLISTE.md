@@ -1,6 +1,6 @@
 # Sideline – Testcheckliste (im Spiel)
 
-Vorher: RestedXP und QuestieDB aktiv, Sideline 0.4.9 installiert. Einmal mit und einmal ohne Questie testen. Für die Gruppe: Syncline 0.22 bei allen. Fehleranzeige an (`/console scriptErrors 1` oder BugSack).
+Vorher: RestedXP und QuestieDB aktiv, Sideline 0.4.10 installiert. Einmal mit und einmal ohne Questie testen. Für die Gruppe: Syncline 0.22 bei allen. Fehleranzeige an (`/console scriptErrors 1` oder BugSack).
 
 ## 0. Look, Minimap, Einstellungen
 - [ ] Mit EllesmereUI: Fenster schwarz-transparent, Expressway-Schrift mit Kontur, Akzent in EUI-Grün (wie Syncline-Leiste).
@@ -42,6 +42,7 @@ Vorher: RestedXP und QuestieDB aktiv, Sideline 0.4.9 installiert. Einmal mit und
 - [ ] Abgaberunde mit einer Quest, deren Sammelgegenstände auf der Bank liegen: erster passender Schritt „Sprecht mit <Bankier> – holt aus der Bank: …“, Schritt erledigt sich, sobald die Gegenstände in den Taschen sind; danach wird die Quest abgegeben.
 - [ ] Nichts fertig: Chat „Nichts abzugeben …“.
 - [ ] Gruppe mit verschiedenen Klassen, Guide mit Klassen-Schritt (z. B. Kriegerlehrer): Beim Betroffenen „Nur für dich: Schritt … – …“ (Chat + Syncline-Karte), bei den anderen „<Name> (<Klasse>) hat einen Schritt, den du nicht hast: …“; jeweils nur einmal.
+- [ ] Kettenfenster: jede Box hat unter dem Namen den Questgeber; zu hohe Quest zeigt rot „ab Stufe …“; Tooltip zeigt Questgeber (Zone), Abgabe bei …, Anforderungen (fehlende Vorquest rot).
 - [ ] Route: Nachholen mit mehreren Quests in einem Gebiet → erst alle nahen Quests annehmen, dann die Ziele (nahe Ziele in einem Schritt), dann gesammelt abgeben; erst danach ins nächste Gebiet.
 - [ ] Questreihe im Nachhol-Guide: Teil 2 wird erst nach Abgabe von Teil 1 angenommen.
 - [ ] Gruppe: Syncline-Karte „Sideline“ zeigt für die nächsten Quests „teilbar – einer holt sie und teilt sie“ bzw. „nicht teilbar – zum Questgeber: …“; hat einer die Quest schon: „… hat sie schon – einfach teilen“. Tooltip zeigt den Stand je Mitspieler.

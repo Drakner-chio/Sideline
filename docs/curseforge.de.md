@@ -40,6 +40,7 @@
 ### Questketten und Questsuche
 
 - **Jede Kette deiner Zone** als Diagramm: erledigt, im Log, annehmbar, gesperrt – lange Ketten brechen in Zeilen um
+- **Wer und was:** Jede Box zeigt den Questgeber und rot, was dich aufhält (*ab Stufe 54*, *nur Krieger*); der Tooltip zeigt alles – Questgeber mit Zone, Abgabe bei, Stufe, Klasse, Volk, Vorquests, Beruf, Ruf, Gegenstände
 - **Klick auf eine Quest** setzt den Questgeber als Kartenmarkierung – und einen Pfeil, wenn du **TomTom** nutzt
 - **Questsuche:** Teil eines Namens oder eine Quest-ID – erledigt? im Log? wo in der Kette?
 - Gleichnamige Teile einer Kette werden unterschieden: *Mok'thardins Verzauberung (Teil 1)*, *(Teil 2)* …

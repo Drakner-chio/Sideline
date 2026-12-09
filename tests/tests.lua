@@ -572,6 +572,22 @@ test("diagram layout and pin", function()
     local states = {}
     for _, n in ipairs(lay.nodes) do states[n.id] = n.state end
     eq(states[300], "done"); eq(states[301], "open"); eq(states[302], "locked")
+    -- quest giver in the box, requirements in the tooltip
+    local box
+    for i, n in ipairs(lay.nodes) do if n.id == 302 then box = ns.Diagram.frame.nodes[i] end end
+    has(box.sub:GetText(), "Npc3")
+    local tip = table.concat(box.tip, "\n")
+    has(tip, "Questgeber: Npc3")
+    has(tip, "Anforderungen:")
+    has(tip, "vorher: Kette 2|r")
+    has(tip, "|cffff6b6b", "the missing earlier quest in red")
+    -- too high for me: shown in the box
+    local fields = ns.QuestSource.Fields
+    ns.QuestSource.Fields = function(id) local q = fields(id) or {}; if id == 301 then q.requiredLevel = 60 end; return q end
+    local info = ns.Requirements.Info(301)
+    eq(info.hurdle, "ab Stufe 60")
+    eq(ns.Requirements.Info(302).hurdle, nil, "a missing earlier quest isn't repeated in the box")
+    ns.QuestSource.Fields = fields
     eq(ns.Diagram.Pin(301), true)
     eq(pinned[1], 1412); eq(pinned[4], "Kette 2")
 end)

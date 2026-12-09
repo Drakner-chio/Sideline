@@ -40,6 +40,7 @@
 ### Quest chains and quest search
 
 - **Every chain of your zone** as a diagram: done, in your log, can be taken, locked – long chains wrap into rows
+- **Who and what:** each box shows the quest giver and, in red, what's in your way (*from level 54*, *only Warrior*); the tooltip lists everything – quest giver and zone, where to turn it in, level, class, race, earlier quests, profession, reputation, items
 - **Click a quest** to pin its quest giver on the map – and get an arrow if you use **TomTom**
 - **Quest search:** part of a name or a quest ID – done? in your log? where in its chain?
 - Same-named parts of a chain are told apart: *Mok'thardin's Enchantment (part 1)*, *(part 2)* …

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.10 – 2026-12-09
+
+- **Ketten mit Questgeber und Anforderungen:** Jede Box im Kettenfenster zeigt unter dem Questnamen den **Questgeber**, und wenn dich etwas aufhält, kurz rot dahinter (z. B. „ab Stufe 54“, „nur Krieger“, „braucht …“). Der Tooltip zeigt alles: Questgeber mit Zone, Abgabe-NPC (wenn es ein anderer ist), Anforderungen – Stufe, Klasse, Volk, Vorquests (alle bzw. eine von), Beruf, Ruf, nötige Gegenstände, teilbar in der Gruppe. Was du nicht erfüllst, ist rot. Die Boxen sind dafür etwas größer.
+
 ## 0.4.9 – 2026-12-06
 
 - **Extra-Schritte in der Gruppe:** RestedXP gibt manche Schritte nur bestimmten Klassen oder Völkern („step << Warrior“) – die anderen haben sie gar nicht im Guide. Sideline merkt das jetzt: Jeder schickt die Zeilen seiner nächsten Schritte (so ordnet auch Syncline Schritte zu); hat einer eine Zeile, die beim anderen im selben Abschnitt fehlt, ist das ein Extra-Schritt.
