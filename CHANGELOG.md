@@ -2,146 +2,146 @@
 
 ## 0.4.10 – 2026-12-09
 
-- **Ketten mit Questgeber und Anforderungen:** Jede Box im Kettenfenster zeigt unter dem Questnamen den **Questgeber**, und wenn dich etwas aufhält, kurz rot dahinter (z. B. „ab Stufe 54“, „nur Krieger“, „braucht …“). Der Tooltip zeigt alles: Questgeber mit Zone, Abgabe-NPC (wenn es ein anderer ist), Anforderungen – Stufe, Klasse, Volk, Vorquests (alle bzw. eine von), Beruf, Ruf, nötige Gegenstände, teilbar in der Gruppe. Was du nicht erfüllst, ist rot. Die Boxen sind dafür etwas größer.
+- **Chains with quest giver and requirements:** every box in the chain window shows the **quest giver** under the quest name and, when something holds you back, a short red note after it (e.g. "from level 54", "Warriors only", "needs …"). The tooltip shows it all: quest giver with zone, turn-in NPC (when it is someone else), requirements – level, class, race, prequests (all of / one of), profession, reputation, required items, shareable in the group. Whatever you don't meet is red. The boxes are a little bigger for this.
 
 ## 0.4.9 – 2026-12-06
 
-- **Extra-Schritte in der Gruppe:** RestedXP gibt manche Schritte nur bestimmten Klassen oder Völkern („step << Warrior“) – die anderen haben sie gar nicht im Guide. Sideline merkt das jetzt: Jeder schickt die Zeilen seiner nächsten Schritte (so ordnet auch Syncline Schritte zu); hat einer eine Zeile, die beim anderen im selben Abschnitt fehlt, ist das ein Extra-Schritt.
-  - Syncline-Karte: „Nur für dich: Schritt 34 – Sprecht mit …“ bzw. „Bob (Krieger) hat einen Extra-Schritt: …“ (Tooltip: alle Extra-Schritte, bei wem sie fehlen).
-  - Chat, einmal pro Schritt: „Nur für dich: Schritt 34 – … (nicht für Bob). Die anderen haben ihn nicht.“ und „Bob (Krieger) hat einen Schritt, den du nicht hast: …“.
-  - Abschaltbar in den Einstellungen („Vor Extra-Schritten in der Gruppe warnen“).
-- Gruppenprotokoll 9: 0.4.8 und älter arbeiten in der Gruppe nicht mit 0.4.9 zusammen (Sideline warnt im Chat).
+- **Extra steps in the group:** RestedXP gives some steps only to certain classes or races ("step << Warrior") – the others don't have them in their guide at all. Sideline now notices: everyone sends the lines of their next steps (the way Syncline matches steps too); if one player has a line that is missing for another in the same section, it is an extra step.
+  - Syncline card: "Only for you: step 34 – Talk to …" or "Bob (Warrior) has an extra step: …" (tooltip: all extra steps and who is missing them).
+  - Chat, once per step: "Only for you: step 34 – … (not for Bob). The others don't have it." and "Bob (Warrior) has a step you don't have: …".
+  - Can be turned off in the settings ("Warn about extra steps in the group").
+- Group protocol 9: 0.4.8 and older don't work together with 0.4.9 in a group (Sideline warns in chat).
 
 ## 0.4.8 – 2026-12-06
 
-- **Fenster liegen sauber übereinander:** Neben einem anderen Addon-Fenster (z. B. Syncline) schienen Texte und Knöpfe des einen durch das andere durch. Jetzt kommt das Fenster, das du anklickst, öffnest oder ziehst, komplett nach vorne.
+- **Windows stack cleanly:** next to another addon window (e.g. Syncline), the text and buttons of one showed through the other. Now the window you click, open or drag comes to the front as a whole.
 
 ## 0.4.7 – 2026-12-06
 
-- **Abgaberunde:** Neuer Knopf „Abgaberunde“ (Tabs Guide-Check und Taschen) und `/sdl abgabe`. Sideline nimmt alle fertigen Quests aus dem Questlog und baut daraus einen Mini-Guide „Sideline: Abgaberunde (n)“:
-  - Route über alle Questabgeber (nächster zuerst, danach verkürzt), mit Reise-Schritten: Flug, Zeppelin/Boot, „Reist nach …“.
-  - Quests, denen nur noch Gegenstände fehlen, die auf der Bank liegen, kommen mit: Vorher ein Bank-Schritt beim nächsten Bankier – „Sprecht mit … – holt aus der Bank: …“ mit `.collect` (erledigt, sobald die Gegenstände in den Taschen sind). Die Route geht zur Bank, bevor eine dieser Quests abgegeben wird.
-  - Quests, denen noch mehr fehlt als Gegenstände von der Bank, bleiben draußen.
-  - Am Ende geht RestedXP zurück zum Haupt-Guide. Die Abgaberunde ist nur für dich (dein Questlog) und wird nicht an die Gruppe geschickt.
-- Das Sideline-Fenster hat jetzt Platz für vier Knöpfe.
+- **Turn-in round:** new button "Turn-in round" (Guide check and Bags tabs) and `/sdl abgabe`. Sideline takes every finished quest from your quest log and builds a mini guide "Sideline: Turn-in round (n)":
+  - A route over all turn-in NPCs (nearest first, then shortened), with travel steps: flight, zeppelin/boat, "Travel to …".
+  - Quests that only lack items lying in your bank come along: first a bank step at the nearest banker – "Talk to … – take out of the bank: …" with `.collect` (done once the items are in your bags). The route visits the bank before any of these quests is turned in.
+  - Quests that lack more than items from the bank stay out.
+  - At the end RestedXP goes back to the main guide. The turn-in round is just for you (your quest log) and is not sent to the group.
+- The Sideline window now has room for four buttons.
 
 ## 0.4.6 – 2026-12-05
 
-- **Reise-Schritte sagen, wohin:** Liegt die nächste Station in einer anderen Zone und es gibt keinen Flug/Zeppelin dorthin, kommt ein Schritt „Reist nach |Tanaris|“ – wie in RestedXP zusammen mit dem nächsten Schritt angezeigt (`#completewith next`), der Pfeil zeigt schon auf den Questgeber. Erledigt sich beim Betreten der Zone; ist man schon dort, fällt er weg. Nach Flug oder Zeppelin in die richtige Zone gibt es keinen extra Schritt.
-- **Nachholen kennt die ganze Kette:** Der Guide-Check hat eine Quest als „wird noch erledigt“ gezählt, sobald der RestedXP-Guide sie später *abgibt* – auch wenn man sie nie angenommen hatte. Dann fehlte im Nachhol-Guide alles davor (z. B. „Kehrt zu Apothekerin Zinge zurück“ ohne Tanaris-Feldproben, Kraftquelle, Durstlöscher, Auf ins Feld, Kurierdienst 1 + 2). Jetzt zählt eine Abgabe nur, wenn man die Quest bis dahin hat (im Log oder vorher im Guide angenommen); fehlt sie, kommt ihre ganze Kette in den Nachhol-Guide.
-- Gruppenprotokoll 8: 0.4.5 und älter arbeiten in der Gruppe nicht mit 0.4.6 zusammen (Sideline warnt im Chat).
+- **Travel steps say where to:** when the next stop is in another zone and there is no flight/zeppelin there, a step "Travel to |Tanaris|" comes up – shown together with the next step as in RestedXP (`#completewith next`), with the arrow already pointing at the quest giver. It completes when you enter the zone and is dropped if you are already there. After a flight or zeppelin into the right zone there is no extra step.
+- **Catch-up knows the whole chain:** the guide check counted a quest as "still to be done" as soon as the RestedXP guide *turned it in* later – even if you had never picked it up. The catch-up guide then lacked everything before it (e.g. "Return to Apothecary Zinge" without Tanaris Field Sampling, Power Source, Thirst Quencher, Into the Field, Courier Service 1 + 2). Now a turn-in only counts if you have the quest by then (in your log or picked up earlier in the guide); if not, its whole chain goes into the catch-up guide.
+- Group protocol 8: 0.4.5 and older don't work together with 0.4.6 in a group (Sideline warns in chat).
 
 ## 0.4.5 – 2026-12-05
 
-- **Teilbare Quests in der Gruppe:** Die Syncline-Karte von Sideline zeigt für die nächsten Quests des Guides, wer zum Questgeber muss:
-  - „teilbar – einer holt sie und teilt sie“ – nur einer macht den Umweg.
-  - „Bob hat sie schon – einfach teilen“ – keiner muss hin.
-  - „nicht teilbar – zum Questgeber: Bob, Tim“ – alle, die sie brauchen, müssen selbst hin.
-  - Dazu, wer sie gar nicht annehmen kann: „Tim: Vorquest fehlt“, „Tim: falsches Level“. Der Tooltip zeigt den Stand jedes Mitspielers (kann annehmen, hat sie, schon erledigt, …).
-  - Jeder prüft das für sich (Level, Vorquests, Volk/Klasse, schon erledigt) und schickt es über Syncline; ob eine Quest teilbar ist, kommt aus QuestieDB.
-- **Questgegenstände mitbringen:** Manche Quests wollen einen Gegenstand, den man früher bekommen hat (zum Annehmen oder als Questziel, das kein Mob fallen lässt) – und der liegt oft auf der Bank. Sideline prüft das für die kommenden Quests des Guides (aktueller und die nächsten Guides):
-  - Tab **Taschen** zeigt oben „Für kommende Quests mitbringen“: Gegenstand, Quest und ob er *dabei*, *auf der Bank*, *zu wenig* da ist oder *fehlt* (Tooltip: gebraucht / Taschen / Bank).
-  - Chat-Warnung, sobald eine Quest in den nächsten Schritten so einen Gegenstand braucht und er auf der Bank liegt oder fehlt (einmal pro Gegenstand).
-  - Beim Öffnen der Bank: „Für kommende Quests aus der Bank holen: …“. Sideline merkt sich dabei, was auf der Bank liegt.
-  - In der Gruppe: „Tim: Gegenstand auf der Bank“ / „Tim: Gegenstand fehlt“ bei den nächsten Quests.
-  - Abschaltbar in den Einstellungen („Vor Questgegenständen auf der Bank warnen“).
-- In Sideline-Guides steht bei teilbaren Quests „Akzeptiert die Quest … (teilbar)“.
-- **Mobs markieren repariert:** Mehrere Mobs in einem Schritt standen mit Komma in der `.mob`-Zeile; RestedXP trennt dort aber mit Semikolon und hat alle Namen als *einen* Mob gelesen („Pirat der Südmeerfreibeuter,Seeräuber der …“) – markiert wurde nichts. Jetzt ist jeder Mob einzeln anwählbar.
-- Gruppenprotokoll 7: 0.4.4 und älter arbeiten in der Gruppe nicht mit 0.4.5 zusammen (Sideline warnt im Chat).
+- **Shareable quests in the group:** Sideline's Syncline card shows, for the guide's next quests, who has to go to the quest giver:
+  - "shareable – one picks it up and shares it" – only one player makes the detour.
+  - "Bob already has it – just share" – nobody has to go.
+  - "not shareable – to the quest giver: Bob, Tim" – everyone who needs it has to go.
+  - Plus who can't take it at all: "Tim: prequest missing", "Tim: wrong level". The tooltip shows each member's state (can accept, has it, already done, …).
+  - Everyone checks this for themselves (level, prequests, race/class, already done) and sends it via Syncline; whether a quest is shareable comes from QuestieDB.
+- **Bring quest items:** some quests want an item you got earlier (to accept them, or as an objective no mob drops) – and it often lies in the bank. Sideline checks this for the guide's coming quests (current guide and the next ones):
+  - The **Bags** tab shows "Bring for coming quests" at the top: item, quest and whether it is *with you*, *in the bank*, *too few* or *missing* (tooltip: needed / bags / bank).
+  - A chat warning as soon as a quest in the next steps needs such an item and it is in the bank or missing (once per item).
+  - When you open the bank: "Take out of the bank for coming quests: …". Sideline also remembers what is in your bank.
+  - In the group: "Tim: item in the bank" / "Tim: item missing" for the next quests.
+  - Can be turned off in the settings ("Warn about quest items in the bank").
+- In Sideline guides, shareable quests say "Accept the quest … (shareable)".
+- **Marking mobs fixed:** several mobs in one step were separated by commas in the `.mob` line, but RestedXP separates them with semicolons and read all the names as *one* mob ("Southsea Freebooter,Southsea Pirate …") – nothing got marked. Now every mob can be targeted on its own.
+- Group protocol 7: 0.4.4 and older don't work together with 0.4.5 in a group (Sideline warns in chat).
 
 ## 0.4.4 – 2026-12-04
 
-- **Routenplanung:** Mini-Guides gehen nicht mehr stur Quest für Quest vor. Jede Quest besteht aus drei Stationen (annehmen, erledigen, abgeben), und die Route nimmt immer die nächstgelegene Station, die schon dran sein darf. Danach wird sie noch einmal verkürzt, indem einzelne Stationen an bessere Stellen rücken.
-  - Questgeber nah beieinander → mehrere Quests auf einmal annehmen, Ziele in derselben Gegend nebeneinander erledigen, dann gesammelt abgeben.
-  - Ziele, die nah beieinander liegen (bis 150 Meter), stehen in *einem* Schritt („Tötet A“ + „Tötet B“, beide Fortschritte).
-  - Questreihen bleiben in Ordnung: Teil 2 erst nach der Abgabe von Teil 1.
-  - Reise-Schritte (Flug, Zeppelin, Boot) kommen zwischen die Stationen, wo der Weg weit ist.
-  - In der Gruppe schickt der Leiter seinen Startpunkt mit; alle bauen daraus dieselbe Route.
-- Gruppenprotokoll 5: 0.4.3 und älter arbeiten in der Gruppe nicht mit 0.4.4 zusammen (Sideline warnt im Chat).
+- **Route planning:** mini guides no longer go strictly quest by quest. Every quest has three stops (accept, complete, turn in), and the route always takes the nearest stop that is already due. Afterwards it is shortened once more by moving single stops to better places.
+  - Quest givers close together → accept several quests at once, do objectives in the same area side by side, then turn them in together.
+  - Objectives close together (up to 150 meters) share *one* step ("Kill A" + "Kill B", both progress counters).
+  - Quest chains stay in order: part 2 only after turning in part 1.
+  - Travel steps (flight, zeppelin, boat) go between stops where the way is long.
+  - In a group the leader sends their starting point along; everyone builds the same route from it.
+- Group protocol 5: 0.4.3 and older don't work together with 0.4.4 in a group (Sideline warns in chat).
 
 ## 0.4.3 – 2026-12-04
 
-- **Mini-Guides wie RestedXP:** Schritte sind jetzt so aufgebaut und formuliert wie in den RestedXP-Guides:
-  - Sprechblase + „Sprecht mit |grüner Name|“, „Akzeptiert die Quest …“, „Gebt die Quest … ab“ und `.target` zum Anwählen des NPCs.
-  - Abgeben und Annehmen beim selben Questgeber in *einem* Schritt (z. B. Teil 1 abgeben, Teil 2 annehmen); bei Nebenquests werden alle Quests eines Questgebers zusammen angenommen und abgegeben.
-  - Ziele in RestedXP-Farben: „Tötet |Mob|. Plündert sie für |Gegenstand|“, „Plündert |Truhe| für …“, „Klickt auf …“, „Sammelt …“; die Mobs werden mit `.mob` markiert.
-  - Quests, die ein Gegenstand startet: „Benutzt |Gegenstand|, um die Quest zu starten“ mit Benutzen-Knopf; Objekte: „Klickt auf …“.
-  - Zeppelin und Boot: „Nehmt den Zeppelin/das Boot nach …“, der Schritt fällt weg, wenn man schon dort ist (`.zoneskip`).
-  - In der Gruppe nimmt jeder denselben Questgeber, wenn eine Quest mehrere hat – sonst wären die Schritte nicht bei allen gleich.
-- **Gruppe auf denselben Schritten:** Syncline ordnet Schritte über ihre Zeile im Guide zu. Jeder baut den Mini-Guide selbst, und Zeilen, die nur ein Client hatte (z. B. `#next` zum eigenen Haupt-Guide oder „Bei:“), haben bei den anderen alle folgenden Schritte verschoben. Jetzt hat jeder Schritt auf jedem Client genau gleich viele Zeilen.
-- Mini-Guides tragen das Guide-Format im Namen: Nach einem Update baut niemand mehr einen alten, gemerkten Text unter demselben Namen nach.
-- **Versionswarnung:** Hat jemand in der Gruppe eine ältere oder neuere Sideline-Version, sagt Sideline das einmal im Chat. Mini-Guides von anderen Versionen werden nicht mehr übernommen, weil sie nicht zusammenpassen würden.
-- **Gruppe:** Kommt ein Mini-Guide vom Leiter, sagt Sideline, wie viele Quests darin man selbst schon abgegeben hat – deren Schritte überspringt RestedXP von selbst. Vorher sah das so aus, als würden Schritte grundlos übersprungen.
-- **`/sdl version`** zeigt die Version von Sideline und dazu QuestieDB, RestedXP, Syncline und TomTom (oder „nicht geladen“) – praktisch für Fehlermeldungen. Steht auch in `/sdl hilfe`.
+- **Mini guides like RestedXP:** steps are now built and worded like in the RestedXP guides:
+  - Speech bubble + "Talk to |green name|", "Accept the quest …", "Turn in the quest …" and `.target` to target the NPC.
+  - Turning in and accepting at the same quest giver in *one* step (e.g. turn in part 1, accept part 2); for side quests all quests of one quest giver are accepted and turned in together.
+  - Objectives in RestedXP colors: "Kill |mob|. Loot them for |item|", "Loot |chest| for …", "Click on …", "Collect …"; the mobs are marked with `.mob`.
+  - Quests started by an item: "Use |item| to start the quest" with a use button; objects: "Click on …".
+  - Zeppelin and boat: "Take the zeppelin/boat to …"; the step is dropped if you are already there (`.zoneskip`).
+  - In a group everyone uses the same quest giver when a quest has several – otherwise the steps would differ between players.
+- **Group on the same steps:** Syncline matches steps by their line in the guide. Everyone builds the mini guide themselves, and lines only one client had (e.g. `#next` to their own main guide, or "At:") shifted all following steps for the others. Now every step has exactly the same number of lines on every client.
+- Mini guides carry the guide format in their name: after an update nobody rebuilds an old remembered text under the same name.
+- **Version warning:** if someone in the group has an older or newer Sideline, Sideline says so once in chat. Mini guides from other versions are no longer taken over, because they would not match.
+- **Group:** when a mini guide comes from the leader, Sideline says how many of its quests you have already turned in – RestedXP skips those steps by itself. Before, it looked as if steps were skipped for no reason.
+- **`/sdl version`** shows the version of Sideline plus QuestieDB, RestedXP, Syncline and TomTom (or "not loaded") – handy for bug reports. Also listed in `/sdl hilfe`.
 
 ## 0.4.2 – 2026-12-03
 
-- **Kürzerer „Erledige“-Schritt:** Die Zeile am Pfeil zeigt nur noch Quest und Ziel („Die Suche nach Yenniku: 9× Hauer der Bloodscalp“) statt des ganzen Questtexts, darunter kurz „Bei: Bloodscalp-Krieger, …“. Höchstens 70 Zeichen; den Fortschritt („0/9“) zeigt RestedXP wie gehabt.
-- Release- und Test-Workflow laufen auf Node 24 (`actions/checkout@v5`, `actions/setup-python@v6`); die Node-20-Warnung bei GitHub Actions ist weg.
+- **Shorter "Complete" step:** the line at the arrow only shows quest and objective ("The Hunt for Yenniku: 9× Bloodscalp Tusk") instead of the whole quest text, with a short "At: Bloodscalp Warrior, …" below. At most 70 characters; RestedXP shows the progress ("0/9") as before.
+- Release and test workflows run on Node 24 (`actions/checkout@v5`, `actions/setup-python@v6`); the Node 20 warning on GitHub Actions is gone.
 
 ## 0.4.1 – 2026-12-03
 
-- **„Erledige …“-Schritt mit Inhalt:** Statt nur „Erledige Kopfjägerei“ zeigt der Schritt den Zieltext der Quest („Bringt 30 Halsketten der Bloodscalp …“), wo die Mobs oder Gegenstände zu finden sind (mit Namen, bei Gegenständen auch wer sie fallen lässt), einen Pfeil zur nächsten Stelle und den Fortschritt je Questziel („0/30“) über RestedXPs `.complete`. Gilt für Nachhol- und Nebenquest-Guides.
+- **"Complete …" step with content:** instead of just "Complete Headhunting" the step shows the quest's objective text ("Bring 30 Bloodscalp Necklaces …"), where the mobs or items are (with names, for items also who drops them), an arrow to the nearest spot and the progress per objective ("0/30") via RestedXP's `.complete`. For catch-up and side-quest guides.
 
 ## 0.4.0 – 2026-12-02
 
-- **Neuer Look wie Syncline:** dunkle Fenster mit Haarlinien, flache Knöpfe, Reiter mit Akzentfarbe, Kopfzeile mit Logo. Übernimmt automatisch den Look von **EllesmereUI** (mit EUI-RestedXP), **ElvUI** oder dem **RestedXP-Theme** – Schrift, Hintergrund, Rand und Akzentfarbe. Mit `/sdl look` oder in den Einstellungen auf den eigenen Look umschalten. Auch das Kettendiagramm.
-- **Minimap-Button** (ziehbar; Linksklick Fenster, Rechtsklick Guide-Check, Umschalt + Links Taschen), Eintrag im **Addon-Menü der Minimap** und eine **Einstellungsseite** unter *Optionen → AddOns → Sideline* (Minimap-Button, bei Lücke öffnen, Guide-Check im Chat, Plan des Leiters sofort übernehmen, eigener Look).
-- **Logo** im Spiel (Addon-Liste, Fenster, Minimap) und für CurseForge.
-- Release über GitHub Actions wie bei Syncline (Version eintragen, Workflow lädt zu CurseForge hoch), Tests laufen bei jedem Push.
-- Neue Befehle: `/sdl minimap`, `/sdl look`, `/sdl optionen`.
-- **Gruppe ohne Klicken:** Startet der Leiter einen Mini-Guide (Nebenquests oder Nachholen, für die Gruppe oder nur für sich), schickt Sideline vorher die Questliste an die Gruppe. Jeder baut denselben Guide unter demselben Namen, und **Syncline lädt ihn bei allen** wie jeden anderen Guide des Leiters (mit der eigenen Syncline-Einstellung: sofort wechseln oder fragen). Das „Übernehmen“-Banner und die Einstellung dafür sind weg. Vorher bekamen die anderen nur „Guide fehlt“.
-- Mini-Guides heißen jetzt nach ihrem Inhalt („Sideline C-3f2a1b“) – auf allen Rechnern und in allen Sprachen gleich, damit Syncline sie als denselben Guide erkennt. RestedXP zeigt als Titel „Sideline: Nachholen (12)“ bzw. „Sideline: Nebenquests (3)“.
-- Fehler behoben: Nach `/reload` oder Login war ein geladener Mini-Guide weg. Die letzten sechs Mini-Guides werden jetzt gespeichert und wieder angemeldet.
-- Gruppenprotokoll 2: Mitglieder brauchen alle Sideline 0.4.0.
-- **Reise im Nachhol-Guide:** Liegt der nächste Questgeber weit weg oder auf dem anderen Kontinent, baut Sideline die Reise als eigene Schritte ein: zum Flugmeister und `.fly` (nur Flugpunkte, die du kennst, und nur wenn es mindestens ein Viertel Zeit spart; Flugzeiten aus RestedXPs Forever-Daten), Zeppelin (Orgrimmar ↔ Unterstadt ↔ Grom'gol, Türme über die Zeppelinmeister aus QuestieDB) oder Schiff (Ratschet ↔ Beutebucht; Allianz: Menethil ↔ Auberdine/Theramore) mit `.zone`, das sich bei Ankunft abhakt. In der Gruppe plant der Leiter die Reise und schickt sie mit, damit alle dieselben Schritte haben. Abschaltbar in den Einstellungen.
-- Guide-Check: Quests, die der Guide noch erledigen oder abgeben will, die aber nicht im Questlog sind, werden jetzt immer gemeldet („fehlen im Questlog“) – auch wenn sie in einem früheren Guide angenommen werden sollten (z. B. Kreischergeister in „44-45 Feralas“). Vorher nur, wenn das Annehmen im selben Guide stand. „Nachholen“ führt dann zum Questgeber. Das passt zu Syncline: Syncline meldet die fehlende Quest, Sideline holt sie.
-- Taschen: Questbeute (z. B. Gnollmähnen, Flügel, Köpfe) wurde als „Optional – keine Quest dazu bekannt“ gezeigt, weil QuestieDB die Verbindung oft nur bei der Quest einträgt (Questziele, mitgegebene und zum Annehmen nötige Gegenstände). Sideline liest jetzt beide Seiten – solche Gegenstände stehen bei „Behalten“ mit Quest oder Guide.
-- Der Minimap-Button heißt `SidelineMinimapButton` und wird damit von Button-Sammlern (EllesmereUI, MinimapButtonBag, SexyMap …) eingesammelt.
-- Leere Reiter zeigen Logo, Meldung und einen Hinweis, was zu tun ist, mittig statt einer grauen Zeile oben.
-- Heller Akzent (z. B. EllesmereUI in Pfirsich): Der offene Reiter hat dunkle Schrift ohne Kontur und bleibt lesbar.
+- **New look like Syncline:** dark windows with hairlines, flat buttons, tabs in the accent color, a header with logo. Takes over the look of **EllesmereUI** (with EUI-RestedXP), **ElvUI** or the **RestedXP theme** automatically – font, background, border and accent color. Switch to Sideline's own look with `/sdl look` or in the settings. The chain diagram too.
+- **Minimap button** (draggable; left click window, right click guide check, Shift + left click bags), an entry in the minimap's **addon compartment** and a **settings page** under *Options → AddOns → Sideline* (minimap button, open on gap, guide check in chat, take over the leader's plan at once, own look).
+- **Logo** in the game (addon list, windows, minimap) and for CurseForge.
+- Releases through GitHub Actions as in Syncline (enter the version, the workflow uploads to CurseForge); tests run on every push.
+- New commands: `/sdl minimap`, `/sdl look`, `/sdl optionen`.
+- **Group without clicking:** when the leader starts a mini guide (side quests or catch-up, for the group or just for themselves), Sideline first sends the quest list to the group. Everyone builds the same guide under the same name, and **Syncline loads it for everyone** like any other guide of the leader (with each player's own Syncline setting: switch at once or ask). The "Take over" banner and its setting are gone. Before, the others only got "guide missing".
+- Mini guides are now named after their content ("Sideline C-3f2a1b") – the same on every computer and in every language, so Syncline recognizes them as the same guide. RestedXP shows "Sideline: Catch-up (12)" or "Sideline: Side quests (3)" as the title.
+- Fixed: after `/reload` or login a loaded mini guide was gone. The last six mini guides are now saved and registered again.
+- Group protocol 2: all members need Sideline 0.4.0.
+- **Travel in the catch-up guide:** when the next quest giver is far away or on the other continent, Sideline adds the trip as steps of its own: to the flight master and `.fly` (only flight points you know, and only if it saves at least a quarter of the time; flight times from RestedXP's Forever data), zeppelin (Orgrimmar ↔ Undercity ↔ Grom'gol, towers via the zeppelin masters from QuestieDB) or ship (Ratchet ↔ Booty Bay; Alliance: Menethil ↔ Auberdine/Theramore) with `.zone`, which ticks itself off on arrival. In a group the leader plans the trip and sends it along so everyone has the same steps. Can be turned off in the settings.
+- Guide check: quests the guide still wants to complete or turn in but that are not in your quest log are now always reported ("missing from quest log") – also when they were meant to be picked up in an earlier guide (e.g. Screecher Spirits in "44-45 Feralas"). Before, only when the pick-up was in the same guide. "Catch up" then leads to the quest giver. This fits Syncline: Syncline reports the missing quest, Sideline fetches it.
+- Bags: quest loot (e.g. gnoll manes, wings, heads) showed as "Optional – no quest known", because QuestieDB often only lists the link on the quest (objectives, provided items and items needed to accept). Sideline now reads both sides – such items show under "Keep" with their quest or guide.
+- The minimap button is named `SidelineMinimapButton` and is picked up by button collectors (EllesmereUI, MinimapButtonBag, SexyMap …).
+- Empty tabs show the logo, a message and a hint what to do, centered, instead of a gray line at the top.
+- Light accent (e.g. EllesmereUI in peach): the open tab has dark text without outline and stays readable.
 
 ## 0.3.1 – 2026-12-02
 
-- **Taschen:** „Kann weg“ nur noch, wenn alle Quests zum Gegenstand erledigt sind. Neu: **„Optional“** für Gegenstände, deren Quest offen ist, aber in deinen kommenden Guides nicht vorkommt (mit Questname; nur löschen, wenn du die Quest nicht mehr machen willst). Gegenstände, die eine Quest starten, werden jetzt auch erkannt, wenn QuestieDB das nur bei der Quest einträgt. Die Kopfzeile zählt je Status („4 behalten, 2 können weg, 8 optional“).
-- **Diagramm:** Lange Ketten brechen in Zeilen um, statt rechts aus dem Fenster zu laufen.
-- **Gleichnamige Quests** einer Kette heißen jetzt „(Teil 1)“, „(Teil 2)“ … – im Guide-Check, in der Suche, im Diagramm, in den Ketten und im Nachhol-Guide.
-- **Nachholen:** Die Zusammenfassung zeigt Stufen und EP für dich („12 Quests (Stufe 32–44, für dich ca. 4.000 EP)“), damit du siehst, ob sich der Umweg lohnt. Im Tooltip stehen die fehlenden Quests mit Stufe; abgeschnittene Listen zeigen „+3 (Maus drüber: alle)“.
-- Einzahl-Texte („1 Quest gefunden“, „1 kann weg“).
+- **Bags:** "Can go" only when every quest for the item is done. New: **"Optional"** for items whose quest is open but doesn't come up in your coming guides (with the quest name; only delete if you don't want to do the quest any more). Items that start a quest are now also recognized when QuestieDB only lists that on the quest. The header counts per status ("4 keep, 2 can go, 8 optional").
+- **Diagram:** long chains wrap into rows instead of running off the right side of the window.
+- **Quests with the same name** in a chain are now called "(Part 1)", "(Part 2)" … – in the guide check, search, diagram, chains and the catch-up guide.
+- **Catch-up:** the summary shows levels and XP for you ("12 quests (level 32–44, about 4,000 XP for you)"), so you can see whether the detour is worth it. The tooltip lists the missing quests with their level; cut-off lists show "+3 (hover: all)".
+- Singular texts ("1 quest found", "1 can go").
 
 ## 0.3.0 – 2026-12-02
 
-Neues Fenster mit fünf Reitern: **Lücken**, **Guide-Check**, **Suche**, **Taschen**, **Ketten**.
+New window with five tabs: **Gaps**, **Guide check**, **Search**, **Bags**, **Chains**.
 
-- **Guide-Check:** Wird ein RestedXP-Guide geladen, prüft Sideline ihn: welche kommenden Quests noch nicht gehen, weil eine frühere Quest der Kette fehlt (z. B. Teil eines Gebiets übersprungen), und welche Quests du unterwegs nicht angenommen hast, obwohl der Guide sie später noch braucht. Eine Chatzeile sagt Bescheid, `/sideline prüfen` zeigt die Liste.
-- **Nachhol-Guide:** Ein Klick baut einen RestedXP-Guide, der die fehlenden früheren Quests in der richtigen Reihenfolge macht (Quest für Quest, mit Wegpunkten auch in andere Gebiete) und danach in deinen Guide zurückspringt. Quests, die nicht für dein Volk oder deine Klasse sind, stehen extra da.
-- **Questsuche:** Teil des Namens oder die ID eingeben: erledigt, im Log, annehmbar oder gesperrt, und an welcher Stelle der Kette sie steht. `/sideline <Text>` sucht direkt.
-- **Taschen-Check:** Für jeden Questgegenstand: kann weg, startet eine Quest, oder wer ihn noch braucht (Quest im Log, Quest oder Gegenstand in deinem Guide und den nächsten 3 Guides, ein Gruppenmitglied). Liest die kommenden Guides vorab, also auch nach übersprungenen Gebieten.
-- **Questketten:** die Ketten des Gebiets, in dem du bist, und jede Kette als Diagramm (erledigt, im Log, annehmbar, gesperrt). Ein Klick auf eine Quest markiert den Questgeber auf der Karte, mit TomTom gibt es auch einen Pfeil.
-- **Gruppe über Syncline** (ab Syncline 0.22): Sideline erscheint als Karte im Syncline-Gruppenfenster und als Zeile in der Leiste. Jeder sieht die Lücken und Nachhol-Quests der anderen. Der Leiter kann „Lücke für alle füllen“ (nur Quests, die alle mit Sideline in der Nähe haben, genug für die größte Lücke) oder „Nachholen für alle“ starten; die anderen bekommen den Plan und übernehmen ihn mit einem Klick. Jeder kann weiter auch nur für sich planen. Der Taschen-Check sagt, wenn ein Gruppenmitglied einen Gegenstand noch braucht.
-- Fehler behoben: Der „Erledige …“-Schritt im Mini-Guide nutzte `.isQuestComplete`; das heißt bei RestedXP „Schritt nur, wenn die Quest schon fertig ist“, der Schritt wurde also übersprungen. Jetzt `.isQuestNotComplete`: Der Schritt bleibt, bis die Quest fertig ist.
-- Neuer Kurzbefehl `/sdl`; Unterbefehle `prüfen`, `taschen`, `ketten`, `suche` (auch englisch).
+- **Guide check:** when a RestedXP guide is loaded, Sideline checks it: which coming quests won't work yet because an earlier quest of the chain is missing (e.g. part of a zone skipped), and which quests you didn't pick up on the way although the guide needs them later. A chat line tells you, `/sideline prüfen` shows the list.
+- **Catch-up guide:** one click builds a RestedXP guide that does the missing earlier quests in the right order (quest by quest, with waypoints into other zones too) and then jumps back into your guide. Quests that are not for your race or class are listed separately.
+- **Quest search:** enter part of the name or the ID: done, in the log, available or locked, and where in its chain it is. `/sideline <text>` searches directly.
+- **Bag check:** for every quest item: can go, starts a quest, or who still needs it (quest in the log, quest or item in your guide and the next 3 guides, a group member). Reads the coming guides ahead, so also after skipped zones.
+- **Quest chains:** the chains of the zone you are in, and every chain as a diagram (done, in the log, available, locked). A click on a quest marks the quest giver on the map; with TomTom there is an arrow too.
+- **Group via Syncline** (Syncline 0.22 and up): Sideline shows up as a card in Syncline's group window and as a line in its bar. Everyone sees the others' gaps and catch-up quests. The leader can "Fill gap for all" (only quests everyone with Sideline has nearby, enough for the biggest gap) or start "Catch up for all"; the others get the plan and take it over with one click. Everyone can still plan just for themselves. The bag check tells you when a group member still needs an item.
+- Fixed: the "Complete …" step in the mini guide used `.isQuestComplete`; in RestedXP that means "step only if the quest is already done", so the step was skipped. Now `.isQuestNotComplete`: the step stays until the quest is done.
+- New short command `/sdl`; subcommands `prüfen`, `taschen`, `ketten`, `suche` (English ones too).
 
 ## 0.2.0 – 2026-12-02
 
-- Questdaten kommen jetzt über die öffentliche QuestieDB-API (`LibQuestieDB`), wie es der QuestieDB-Autor empfiehlt. Questie selbst wird nicht mehr gebraucht, QuestieDB ist Pflicht-Abhängigkeit (TOC und `.pkgmeta`).
-- Sideline prüft selbst, ob eine Quest verfügbar ist: erledigt/im Log, Stufe, Volk/Klasse (Masken aus QuestieDB, auch über 32 Bit), Vorquests, Ketten, exklusive Quests, Brotkrumen. Quests mit Beruf-, Ruf-, Zauber- oder Gegenstandsvoraussetzung und wiederholbare Quests werden übersprungen.
-- Quest-EP aus QuestieDBs EP-Daten mit der Forever-Kürzung (volle EP bis 5 Stufen darunter, dann 80/60/50 %).
-- Questgeber-Index (NPCs und Objekte) wird nach dem Einloggen in kleinen Stücken aufgebaut, damit nichts ruckelt.
-- Positionen und Entfernungen über die Karten-API des Spiels statt HereBeDragons.
-- Mini-Guide: Erledigen-Schritt nutzt `.isQuestComplete` (fertig, sobald die Quest erledigt ist).
-- Jeder Mini-Guide bekommt einen eigenen Namen („Sideline 1“, „Sideline 2“ …), weil RestedXP einen gleichnamigen Guide nicht ersetzt.
-- Prüft die QuestieDB-Vertragsversion (Contract 4) und meldet ein zu altes QuestieDB.
+- Quest data now comes through the public QuestieDB API (`LibQuestieDB`), as the QuestieDB author recommends. Questie itself is no longer needed; QuestieDB is a required dependency (TOC and `.pkgmeta`).
+- Sideline checks for itself whether a quest is available: done/in the log, level, race/class (masks from QuestieDB, also beyond 32 bits), prequests, chains, exclusive quests, breadcrumbs. Quests with a profession, reputation, spell or item requirement and repeatable quests are skipped.
+- Quest XP from QuestieDB's XP data with the Forever reduction (full XP down to 5 levels below, then 80/60/50 %).
+- The quest giver index (NPCs and objects) is built in small pieces after login, so nothing stutters.
+- Positions and distances via the game's map API instead of HereBeDragons.
+- Mini guide: the complete step uses `.isQuestComplete` (done as soon as the quest is complete).
+- Every mini guide gets a name of its own ("Sideline 1", "Sideline 2" …), because RestedXP doesn't replace a guide of the same name.
+- Checks the QuestieDB contract version (contract 4) and reports a QuestieDB that is too old.
 
 ## 0.1.0 – 2026-12-02
 
-Erste Version (nicht veröffentlicht).
+First version (not released).
 
-- Erkennt Grind-Schritte im aktiven RestedXP-Schritt (`.xp 7`, `.xp 4-610`, `.xp 7+3520`, `.xp 7.5`) und rechnet die fehlenden EP aus, auch über mehrere Stufen.
-- Erkennt Quests in den nächsten Schritten, die 3 oder mehr Stufen über dir liegen (orange/rot), und rechnet die EP bis zur passenden Stufe aus.
-- Sucht verfügbare Quests aus Questie (Forever mit QuestieDB), die nicht im Guide vorkommen und nicht wiederholbar sind, und sortiert sie nach EP pro Minute (Quest-EP gegen Laufweg zum Questgeber).
-- Wählt so viele Quests, bis die Lücke gefüllt ist (höchstens 5), Reihenfolge: nächster Questgeber zuerst.
-- Ein Klick baut daraus einen kleinen RestedXP-Guide (annehmen → erledigen → abgeben). RestedXP übernimmt Pfeil und Schritte und geht danach per `#next` zurück in den Hauptguide.
-- Eigenes Fenster (keine Blizzard-Popups), öffnet sich bei einer neuen Lücke automatisch (nicht im Kampf), `/sideline auto` schaltet das ab.
-- Lernt die echten EP pro Stufe im Spiel (Forever kann von Classic abweichen).
-- Deutsch und Englisch.
+- Detects grind steps in the active RestedXP step (`.xp 7`, `.xp 4-610`, `.xp 7+3520`, `.xp 7.5`) and works out the missing XP, across several levels too.
+- Detects quests in the next steps that are 3 or more levels above you (orange/red) and works out the XP up to the right level.
+- Looks for available quests from Questie (Forever with QuestieDB) that are not in the guide and not repeatable, and sorts them by XP per minute (quest XP against the walk to the quest giver).
+- Picks quests until the gap is filled (at most 5), nearest quest giver first.
+- One click turns them into a small RestedXP guide (accept → complete → turn in). RestedXP takes over arrow and steps and then goes back to the main guide via `#next`.
+- Its own window (no Blizzard popups), opens by itself on a new gap (not in combat); `/sideline auto` turns that off.
+- Learns the real XP per level in the game (Forever can differ from Classic).
+- German and English.
