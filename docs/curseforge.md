@@ -19,6 +19,8 @@
 - **Catch-up guide:** one click builds a RestedXP guide that does the missing quests **in the right order** – then sends you back to your guide
 - **Worth the detour?** Levels and the XP the catch-up brings you, right next to the button. Quests not for your race or class are listed apart
 
+![A route. Not a list.](https://raw.githubusercontent.com/Drakner-chio/Sideline/main/docs/images/sideline-7.jpg)
+
 ### A route, not a list
 
 - Every quest is three stops – **take it, do it, hand it in** – and the route always goes to the **nearest stop that may come next**: quest givers close together are visited together, objectives in one area are done side by side, a chain's next part only after the last one is handed in. Then the route is shortened once more

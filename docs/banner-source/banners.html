@@ -164,6 +164,10 @@ h2 em { font-style: normal; color: var(--acc); }
 .node.focus { border-color:#ffd100; border-left-color:#ffd100; }
 .node.active { border-left-color:var(--acc); color:var(--acc); }
 svg.links { position:absolute; inset:0; pointer-events:none; }
+#b3 .node { height:58px; }
+.node .gvl { display:block; color:var(--muted); font-size:10.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.node .rq { display:block; color:var(--bad); font-size:10.5px; }
+#b3 .node .gvl + .rq { margin-top:-1px; }
 </style>
 <body>
 <div class="wrap">
@@ -227,7 +231,7 @@ svg.links { position:absolute; inset:0; pointer-events:none; }
     <div class="pill">Quest chains</div>
     <h2>See the chain. <em>Not one quest.</em></h2>
     <p class="lead">Every quest chain of your zone as a diagram: <b class="g">done</b>, <b class="a">in your log</b>, <b>can be taken</b> or <b class="m">locked</b>. Click a quest to pin its quest giver on the map – with an arrow if you use TomTom.</p>
-    <p class="foot">Quest search: part of a name or an ID – done? Where in its chain?</p>
+    <p class="foot">Each box shows its quest giver – and in red what's in your way · quest search by name or ID</p>
   </div>
   <div class="right">
     <div class="win" style="width:600px; position:relative">
@@ -235,20 +239,20 @@ svg.links { position:absolute; inset:0; pointer-events:none; }
       <div class="msg" style="padding-bottom:0"><span class="g">done</span> · <span class="a">in log</span> · <span style="color:var(--ink)">can be taken</span> · <span class="f">locked</span></div>
       <div style="position:relative; height:250px; margin:8px 12px 14px">
         <svg class="links" width="576" height="250">
-          <g stroke="#5cd97a" stroke-width="1.5" opacity=".75"><line x1="153" y1="17" x2="192" y2="17"/><line x1="345" y1="17" x2="384" y2="17"/></g>
+          <g stroke="#5cd97a" stroke-width="1.5" opacity=".75"><line x1="153" y1="29" x2="192" y2="29"/><line x1="345" y1="29" x2="384" y2="29"/></g>
           <g stroke="#8a909b" stroke-width="1.5" opacity=".55">
-            <line x1="459" y1="34" x2="75" y2="92"/><line x1="153" y1="109" x2="192" y2="109"/><line x1="345" y1="109" x2="384" y2="109"/>
-            <line x1="459" y1="126" x2="75" y2="184"/><line x1="153" y1="201" x2="192" y2="201"/><line x1="345" y1="201" x2="384" y2="201"/></g>
+            <line x1="459" y1="58" x2="75" y2="96"/><line x1="153" y1="125" x2="192" y2="125"/><line x1="345" y1="125" x2="384" y2="125"/>
+            <line x1="459" y1="154" x2="75" y2="192"/><line x1="153" y1="221" x2="192" y2="221"/><line x1="345" y1="221" x2="384" y2="221"/></g>
         </svg>
-        <div class="node done" style="left:0;top:0">[43] The Missing Courier</div>
-        <div class="node done" style="left:192px;top:0">[43] The Missing Courier (part 2)</div>
-        <div class="node active" style="left:384px;top:0">[44] Wreck of the Venture</div>
-        <div class="node open focus" style="left:0;top:92px">[44] The Lost Knife</div>
-        <div class="node locked" style="left:192px;top:92px">[44] Psychometric Reading</div>
-        <div class="node locked" style="left:384px;top:92px">[45] The Ruins of Solarsal</div>
-        <div class="node locked" style="left:0;top:184px">[45] Return to Feathermoon</div>
-        <div class="node locked" style="left:192px;top:184px">[46] Against the Hatecrest</div>
-        <div class="node locked" style="left:384px;top:184px">[47] Against Lord Shalzaru</div>
+        <div class="node done" style="left:0;top:0">[43] The Missing Courier<span class="gvl">Courier Nightshade</span></div>
+        <div class="node done" style="left:192px;top:0">[43] The Missing Courier (part 2)<span class="gvl">Feathermoon Stronghold</span></div>
+        <div class="node active" style="left:384px;top:0">[44] Wreck of the Venture<span class="gvl">Captain Gerogg</span></div>
+        <div class="node open focus" style="left:0;top:96px">[44] The Lost Knife<span class="gvl">Sentinel Ilsa</span></div>
+        <div class="node locked" style="left:192px;top:96px">[44] Psychometric Reading<span class="gvl">Pratt McGrubben</span></div>
+        <div class="node locked" style="left:384px;top:96px">[45] The Ruins of Solarsal<span class="gvl">Shandris Feathermoon</span><span class="rq">from level 45</span></div>
+        <div class="node locked" style="left:0;top:192px">[45] Return to Feathermoon<span class="gvl">Shandris Feathermoon</span></div>
+        <div class="node locked" style="left:192px;top:192px">[46] Against the Hatecrest<span class="gvl">Latronicus Moonspear</span></div>
+        <div class="node locked" style="left:384px;top:192px">[47] Against Lord Shalzaru<span class="gvl">Latronicus Moonspear</span><span class="rq">only Warrior</span></div>
       </div>
     </div>
     <div class="chip" style="position:absolute; right:40px; bottom:34px"><img src="../../media/icon-400.png" style="width:16px;height:16px"> Map pin: <b>The Lost Knife</b> (46.3, 42.8)</div>
@@ -288,7 +292,7 @@ svg.links { position:absolute; inset:0; pointer-events:none; }
     <div class="pill">With Syncline</div>
     <h2>One group.<br><em>One plan.</em></h2>
     <p class="lead">With <b>Syncline</b>, everyone sees who has a gap and who has quests to catch up. The leader fills the gap <b>for everyone</b> – only quests the whole group has nearby – or catches up everyone's missing quests in one guide. <b>Syncline hands it to everyone</b> – nobody has to click.</p>
-    <p class="foot">Shows up as a card in Syncline's group window and a line under your guide.</p>
+    <p class="foot">Who takes, who shares, who has to walk there – and steps only some of you get</p>
   </div>
   <div class="right" style="flex-direction:column; gap:18px">
     <div class="win" style="width:460px">
@@ -303,9 +307,14 @@ svg.links { position:absolute; inset:0; pointer-events:none; }
         </div>
       </div>
     </div>
-    <div class="chatbox" style="width:460px">
-      <div><span class="sl">Sideline</span>: Alex started a mini guide – it's ready here, Syncline loads it.</div>
-      <div><span class="sl">Syncline</span>: switched to <span class="y">Sideline: catch up (12)</span> – Alex's guide.</div>
+    <div class="win" style="width:460px">
+      <div class="head"><img src="../../media/icon-400.png"><b>Sideline</b><i>Next quests of the guide</i><span class="x">×</span></div>
+      <div>
+        <div class="row"><div class="n">Accept <span class="y">Wanted – Arnak Grimtotem</span></div><div class="i a">shareable – one of you takes it and shares it</div></div>
+        <div class="row"><div class="n">Accept <span class="y">The Lost Pages</span></div><div class="i"><span class="c-sha">Thrall</span> has it – just share it</div></div>
+        <div class="row"><div class="n">Accept <span class="y">Kodo Roundup</span></div><div class="i">not shareable – to the quest giver: <span class="c-war">Alex</span>, <span class="c-hun">Rexxar</span> · <span class="w">Rexxar: item in the bank</span></div></div>
+        <div class="row"><div class="n"><span class="w">Rexxar (Hunter) has a step you don't:</span> Train new pet skills</div><div class="i">wait for each other – or go on ahead</div></div>
+      </div>
     </div>
   </div>
 </div></section>
@@ -329,6 +338,40 @@ svg.links { position:absolute; inset:0; pointer-events:none; }
         <div class="row"><div class="n" style="color:#7c828c">[37] Headhunting <span class="f">#582</span></div><div class="i">locked (earlier quest missing) · chain: step 2 of 8</div></div>
       </div>
       <div style="height:120px"></div>
+    </div>
+  </div>
+</div></section>
+
+<!-- 7: a route, not a list – turn-in run -->
+<style>
+.stp { display:grid; grid-template-columns: 28px 1fr; gap:6px; padding:6px 14px; font-size:13px; color:#e9e9e9; line-height:1.4; }
+.stp:nth-child(odd) { background:rgba(255,255,255,.022); }
+.stp b { color:var(--faint); font-weight:500; text-align:right; }
+.stp .y { color:#ffd100; } .stp .gr { color:#3cff4b; } .stp .tr { color:var(--acc); }
+.stp.cur { background:rgba(79,195,247,.12); box-shadow: inset 3px 0 0 var(--acc); }
+</style>
+<section class="banner" id="b7"><div class="card" style="grid-template-columns: 390px 1fr;">
+  <div class="brand"><img src="../../media/icon-400.png"><span>Sideline</span></div>
+  <div class="left">
+    <div class="pill">Turn-in run</div>
+    <h2>A route.<br><em>Not a list.</em></h2>
+    <p class="lead">Every quest becomes <b>take it, do it, hand it in</b> – always to the nearest stop that may come next, with flights, zeppelins and boats as steps. One click hands in <b>every finished quest</b>, the bank first if it holds what a quest still needs.</p>
+    <p class="foot">Written like RestedXP's own steps · back to your guide afterwards · /sdl turnin</p>
+  </div>
+  <div class="right">
+    <div class="win" style="width:560px">
+      <div class="head"><img src="../../media/icon-400.png"><b>Sideline</b><i>Sideline: turn-in run (6)</i><span class="x">×</span></div>
+      <div class="msg">Turn-in run: 5 finished quests, 1 more once you take their items out of the bank (first step).</div>
+      <div style="padding-bottom:10px">
+        <div class="stp cur"><b>1</b><span>Talk to <span class="y">Karus</span> – take out: <span class="gr">Kodo Horn ×3</span></span></div>
+        <div class="stp"><b>2</b><span>Turn in <span class="y">Kodo Roundup</span>, <span class="y">The Lost Pages</span></span></div>
+        <div class="stp"><b>3</b><span class="tr">Fly to Thunder Bluff</span></div>
+        <div class="stp"><b>4</b><span>Turn in <span class="y">Wanted – Arnak Grimtotem</span></span></div>
+        <div class="stp"><b>5</b><span class="tr">Take the Zeppelin to Undercity</span></div>
+        <div class="stp"><b>6</b><span class="tr">Travel to Tirisfal Glades</span></div>
+        <div class="stp"><b>7</b><span>Turn in <span class="y">Rattling the Rattlecages</span>, <span class="y">The Chill of Death</span></span></div>
+      </div>
+      <div class="bar"><span class="btn p">Turn-in run</span><span class="btn">Fill the gap</span><span class="btn">Catch up</span></div>
     </div>
   </div>
 </div></section>

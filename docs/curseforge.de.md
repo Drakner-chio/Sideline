@@ -19,6 +19,8 @@
 - **Nachhol-Guide:** Ein Klick baut einen RestedXP-Guide, der die fehlenden Quests **in der richtigen Reihenfolge** macht – und dich danach zurück in deinen Guide schickt
 - **Lohnt sich der Umweg?** Stufen und EP des Nachholens stehen direkt neben dem Knopf. Quests, die nicht für dein Volk oder deine Klasse sind, stehen extra
 
+![Eine Route. Keine Liste.](https://raw.githubusercontent.com/Drakner-chio/Sideline/main/docs/images/sideline-7.jpg)
+
 ### Eine Route statt einer Liste
 
 - Jede Quest sind drei Stationen – **annehmen, erledigen, abgeben** – und die Route geht immer zur **nächsten Station, die schon dran sein darf**: Questgeber nah beieinander werden zusammen besucht, Ziele in einer Gegend nebeneinander erledigt, der nächste Teil einer Kette erst nach der Abgabe des vorigen. Danach wird die Route noch einmal verkürzt
