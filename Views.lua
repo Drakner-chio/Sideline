@@ -286,3 +286,48 @@ function Views.chains()
     v.message = #chains == 0 and L.CHAINS_NONE or count(#chains, L.CHAINS_HEAD_ONE, L.CHAINS_HEAD)
     return v
 end
+
+---------------------------------------------------------------------------
+-- dungeon guides (Dungeons.lua): what they're for, what to bring, start
+function Views.dungeons()
+    local L = ns.L
+    local v = { rows = {}, buttons = {} }
+    local DL = ns.Dungeons.LIST
+    v.message = L.DUNGEONS_HEAD
+    for i, d in ipairs(DL) do
+        v.rows[#v.rows + 1] = {
+            text = col(BLUE, d.title()) .. "  " .. col(GREY, string.format(L.DUNGEON_LEVEL, d.level)),
+            info = d.about(),
+            tip = { d.title(), d.about(), L.DUNGEON_TIP },
+            onClick = function() ns.Dungeons.Start(d.key) end,
+        }
+        -- what to bring: with you, in the bank, missing (one in the group is enough)
+        local doorOk, doorRows = false, {}
+        for _, b in ipairs(ns.Dungeons.Bring(d)) do
+            local status
+            if b.have >= b.count then status = col(GREEN, L.NEED_OK)
+            elseif b.have + b.bank >= b.count then status = col(ORANGE, L.NEED_BANK)
+            elseif b.have > 0 then status = col(ORANGE, L.NEED_SHORT)
+            else status = col(b.door and GREY or RED, L.NEED_MISSING_SHORT) end
+            local row = {
+                text = "   " .. status .. "  " .. itemName(b.item) .. (b.count > 1 and (" x" .. b.count) or ""),
+                info = b.door and L.DUNGEON_DOOR or (b.one and L.DUNGEON_ONE or ""),
+                tip = { itemName(b.item), string.format(L.NEED_TIP_COUNT, b.count, b.have, b.bank),
+                        b.door and L.DUNGEON_DOOR_TIP or L.DUNGEON_ONE_TIP },
+            }
+            if b.door then
+                if b.have >= b.count then doorOk = true end
+                doorRows[#doorRows + 1] = row
+            else
+                v.rows[#v.rows + 1] = row
+            end
+        end
+        local _, class = ns.Call(_G.UnitClass, "player")
+        if ns.Plain(class) == "ROGUE" then doorOk = true end
+        for _, r in ipairs(doorRows) do v.rows[#v.rows + 1] = r end
+        if doorOk then v.rows[#v.rows + 1] = { text = "   " .. col(GREEN, L.DUNGEON_DOOR_OK), info = "" } end
+        v.buttons[#v.buttons + 1] = { label = #DL > 1 and d.title() or L.DUNGEON_START, enabled = true,
+                                      onClick = function() ns.Dungeons.Start(d.key) end, tip = L.DUNGEON_TIP }
+    end
+    return v
+end

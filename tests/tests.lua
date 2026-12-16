@@ -210,6 +210,7 @@ end)
 local function fakeWorld(cfg)
     cfg = cfg or {}
     local registered, loaded
+    local extraDungeons = {}
     local guide = {
         group = "RestedXP Forever Guide (H)", name = "6-12 Mulgore",
         steps = {
@@ -222,6 +223,10 @@ local function fakeWorld(cfg)
         currentGuide = guide,
         GetGuideProgress = function() return 2 end,
         GetGuideTable = function(group, name)
+            if group == "Sideline Dungeons" then
+                if extraDungeons[name] then return { group = group, name = name } end
+                return nil
+            end
             if registered then return { group = group, name = name } end
         end,
         LoadGuide = function(self, g) loaded = g end,
@@ -292,7 +297,11 @@ local function fakeWorld(cfg)
     local vec = function(x, y) return { x = x, y = y, GetXY = function(self) return self.x, self.y end } end
     local extra = {
         RXP = RXP,
-        RXPGuides = { RegisterGuide = function(text) registered = text end },
+        RXPGuides = { RegisterGuide = function(text)
+            -- Sideline's dungeon guides (registered at load) apart from the mini guides
+            local dn = text:match("#group Sideline Dungeons") and text:match("#name ([^\n]+)")
+            if dn then extraDungeons[dn] = text else registered = text end
+        end },
         LibQuestieDB = lib,
         UnitRace = function() return "Orc", "Orc", 2 end,
         UnitClass = function() return "Krieger", "WARRIOR", 1 end,
@@ -321,7 +330,7 @@ local function fakeWorld(cfg)
         C_Item = { GetItemNameByID = function(id) return "Item" .. id end },
     }
     for k, v in pairs(cfg.globals or {}) do extra[k] = v end
-    return extra, function() return registered, loaded end, { quests = quests, done = done, active = active, guide = guide }
+    return extra, function() return registered, loaded end, { quests = quests, done = done, active = active, guide = guide, dungeons = extraDungeons }
 end
 
 test("integration: grind gap -> picks -> mini guide", function()
@@ -1510,6 +1519,52 @@ test("group: extra steps only some of us have (class/race steps)", function()
     local rows = ns.Group.ExtraRows({ members = { { name = "Me", me = true }, { name = "Bob" } } })
     has(rows[1].text, "Bob (Krieger)")
     has(rows[1].text, "hat einen Extra-Schritt: Sprecht mit dem Kriegerlehrer")
+end)
+
+test("dungeon guide: Dire Maul tribute – registered, same lines in German and English, checklist", function()
+    local extra, result, world = fakeWorld()
+    extra.C_Item = { GetItemCount = function(id, bank)
+        if id == 18249 then return 1 end              -- Crescent Key with me
+        if id == 3829 then return bank and 1 or 0 end -- Frost Oil in the bank
+        return 0
+    end, GetItemNameByID = function(id) return "Item" .. id end }
+    local ns, env = boot(extra)
+    -- registered at load, in its own group
+    local text = world.dungeons["Dire Maul North - Tribute"]
+    has(text, "#group Sideline Dungeons\n")
+    has(text, "#displayname Düsterbruch Nord – Tribut-Run\n")
+    has(text, ".collect 18266,1 >>")
+    has(text, ".accept 5518 >>Akzeptiert die Quest Der Ogeranzug der Gordok")
+    has(text, ".turnin 1193 >>")
+    has(text, ".goto 1444,62.50,24.90,25 >>")
+    has(text, ".aura 1 >>|cRXP_ENEMY_König Gordok|r töten – nur ihn")
+    -- English client: other words, the very same lines
+    local function starts(t)
+        local out, n = {}, 0
+        for line in t:gmatch("[^\n]+") do n = n + 1; if line == "step" then out[#out + 1] = n end end
+        return table.concat(out, ","), n
+    end
+    env.GetLocale = function() return "enUS" end
+    local en = ns.Dungeons.Text(ns.Dungeons.Get("dmn-tribute"))
+    has(en, ".aura 1 >>|cRXP_ENEMY_King Gordok|r – kill him, and only him")
+    eq(select(1, starts(en)), select(1, starts(text)))
+    eq(select(2, starts(en)), select(2, starts(text)))
+    env.GetLocale = function() return "deDE" end
+    -- the guide is not a main guide: no gap, no guide check in it
+    eq(ns.RXPAdapter.IsSidelineGuide({ group = "Sideline Dungeons" }), true)
+    -- tab: checklist with what I have
+    local v = ns.Views.dungeons()
+    has(v.rows[1].text, "Düsterbruch Nord – Tribut-Run")
+    local all = {}
+    for _, r in ipairs(v.rows) do all[#all + 1] = r.text end
+    all = table.concat(all, "\n")
+    has(all, "dabei|r  Item18249")
+    has(all, "auf der Bank|r  Item3829")
+    has(all, "fehlt|r  Item14048 x4")
+    -- load it
+    eq(ns.Dungeons.Start("dmn-tribute"), true)
+    local _, loaded = result()
+    eq(loaded.group, "Sideline Dungeons"); eq(loaded.name, "Dire Maul North - Tribute")
 end)
 
 print(string.format("%d passed, %d failed", passed, failures))

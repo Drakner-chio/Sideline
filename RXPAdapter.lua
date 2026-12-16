@@ -21,8 +21,10 @@ function RXPAdapter.CurrentGuide()
     return nil
 end
 
+-- Sideline's own guides: mini guides ("Sideline") and dungeon guides
+-- ("Sideline Dungeons") – no gaps to fill, nothing to check in them
 function RXPAdapter.IsSidelineGuide(guide)
-    return guide and guide.group == ns.GuideBuilder.GROUP
+    return guide and type(guide.group) == "string" and guide.group:sub(1, #ns.GuideBuilder.GROUP) == ns.GuideBuilder.GROUP
 end
 
 function RXPAdapter.CurrentStepIndex()
@@ -190,25 +192,26 @@ end
 
 -- Registers a mini guide without loading it (Syncline loads it for the group,
 -- or it comes back after a reload). Returns the guide table or nil.
-function RXPAdapter.RegisterGuide(text, name)
+function RXPAdapter.RegisterGuide(text, name, group)
+    group = group or ns.GuideBuilder.GROUP
     local rxp = RXPAdapter.Get()
     local api = _G.RXPGuides
     if not (rxp and type(api) == "table" and type(api.RegisterGuide) == "function") then return nil end
-    local have = ns.Call(rxp.GetGuideTable, ns.GuideBuilder.GROUP, name)
+    local have = ns.Call(rxp.GetGuideTable, group, name)
     if type(have) == "table" then return have end
     if not pcall(api.RegisterGuide, text) then return nil end
-    local guide = ns.Call(rxp.GetGuideTable, ns.GuideBuilder.GROUP, name)
+    local guide = ns.Call(rxp.GetGuideTable, group, name)
     return type(guide) == "table" and guide or nil
 end
 
 -- Registers the mini guide text and loads it. Returns true on success.
-function RXPAdapter.StartGuide(text, name)
+function RXPAdapter.StartGuide(text, name, group)
     local rxp = RXPAdapter.Get()
     local api = _G.RXPGuides
     if not (rxp and type(api) == "table" and type(api.RegisterGuide) == "function") then
         return false
     end
-    local guide = RXPAdapter.RegisterGuide(text, name)
+    local guide = RXPAdapter.RegisterGuide(text, name, group)
     if not guide then return false end
     local loaded = pcall(rxp.LoadGuide, rxp, guide)
     return loaded and true or false

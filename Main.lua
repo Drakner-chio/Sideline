@@ -468,6 +468,7 @@ events:SetScript("OnEvent", function(self, event, arg1)
         ns.InitDB()
         L = ns.L
         ns.RestoreGuides()
+        ns.Dungeons.RegisterAll()
         if ns.Group then ns.Group.Init() end
         ns.UpdateMinimapButton()
         ns.Options.Register()

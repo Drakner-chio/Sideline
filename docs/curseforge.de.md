@@ -49,6 +49,12 @@
 
 ![Delete it? Ask first.](https://raw.githubusercontent.com/Drakner-chio/Sideline/main/docs/images/sideline-4.jpg)
 
+### Dungeon-Guides
+
+- Ein Tab **Dungeons** mit handgeschriebenen RestedXP-Guides für Dungeons – der erste: **Düsterbruch Nord, Tribut-Run**
+- Was du mitbringen musst, in deinen Taschen geprüft (Schlüssel, Teile für die Falle, Mats für den Ogeranzug, etwas für die innere Tür), dann jeder Schritt der Reihe nach: wen nicht angreifen, wo vorbeischleichen, die Falle, der Ogeranzug, nur König Gordok – und die Tributtruhe
+- Lädt wie jeder RestedXP-Guide, die ganze Gruppe folgt ihm also mit Syncline. Im Dungeon hakst du die Schritte ab, die RestedXP nicht sieht
+
 ### Taschen-Check – und was du mitbringen musst
 
 - Für **jeden Questgegenstand** in deinen Taschen: **behalten** – mit der Quest im Log, dem **kommenden RestedXP-Guide** oder dem **Mitspieler**, der ihn noch braucht –, **startet eine Quest**, **optional** (Quest offen, aber nicht in deinen kommenden Guides) oder **kann weg** (alle Quests erledigt)

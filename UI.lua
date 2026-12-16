@@ -6,7 +6,7 @@ local _, ns = ...
 local UI = {}
 ns.UI = UI
 
-UI.TABS = { "gaps", "check", "search", "bags", "chains" }
+UI.TABS = { "gaps", "check", "search", "bags", "chains", "dungeons" }
 UI.tab = "gaps"
 UI.offset = 0
 UI.searchText = ""
@@ -25,7 +25,7 @@ function UI.Create()
 
     -- tabs: flat buttons, the open one in the accent colour
     f.tabs = {}
-    local tw = (WIDTH - 2 * PAD - 4 * 4) / #UI.TABS
+    local tw = (WIDTH - 2 * PAD - (#UI.TABS - 1) * 4) / #UI.TABS
     for i, key in ipairs(UI.TABS) do
         local b = T.FlatButton(f, L["TAB_" .. key], tw, 24)
         b:SetPoint("TOPLEFT", PAD + (i - 1) * (tw + 4), -40)

@@ -49,6 +49,12 @@
 
 ![Delete it? Ask first.](https://raw.githubusercontent.com/Drakner-chio/Sideline/main/docs/images/sideline-4.jpg)
 
+### Dungeon guides
+
+- A **Dungeons** tab with hand-written RestedXP guides for dungeons – the first: **Dire Maul North, tribute run**
+- What to bring, checked in your bags (key, trap parts, ogre suit mats, something for the inner door), then every step in order: who not to attack, where to sneak past, the trap, the ogre suit, King Gordok only – and the tribute chest
+- Loads like any RestedXP guide, so the whole group follows it with Syncline. Inside the dungeon you tick the steps RestedXP can't see
+
 ### Bag check – and what to bring along
 
 - For **every quest item** in your bags: **keep** – with the quest in your log, the **coming RestedXP guide** or the **group member** that still needs it – **starts a quest**, **optional** (its quest is open but not in your coming guides) or **can go** (every quest done)

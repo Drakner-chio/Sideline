@@ -37,6 +37,7 @@ Share.lua
 Extra.lua
 Needs.lua
 TurnIn.lua
+Dungeons.lua
 QuestSource.lua
 Views.lua
 UI.lua

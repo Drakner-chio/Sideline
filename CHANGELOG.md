@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.11 – 2026-12-16
+
+- **Dungeon guides (new tab "Dungeons"):** hand-written RestedXP guides for dungeons, in their own group *Sideline Dungeons* in RestedXP's guide list – the whole group can follow them with Syncline. First one: **Dire Maul North – Tribute run**.
+  - Before the run: what to bring, checked in your bags – Crescent Key, Frost Oil and Thorium Widget for Slip'kik's trap, the mats for the Gordok Ogre Suit, something for the inner door (a rogue, a Powerful Seaforium Charge – engineers only – or a Truesilver Skeleton Key). The tab shows *with you*, *in the bank* or *missing* for each.
+  - In the dungeon, step by step: past Mol'dar and Kreeg, Fengus' chest for the Courtyard Key, the ogre suit from Knot (and don't free him yet), Slip'kik's trap, the inner door, Kromcrush sent off in the suit, King Gordok – and Cho'Rush kept alive –, Mizzle and the tribute chest, the guards' buffs, then Knot and Kreeg's quest.
+  - RestedXP knows no positions inside the dungeon: steps it can't check itself are ticked by hand (or the leader skips them for everyone in Syncline). Items, quests and the way to the entrance check themselves.
+  - German and English, with the same steps on every client.
+
 ## 0.4.10 – 2026-12-09
 
 - **Chains with quest giver and requirements:** every box in the chain window shows the **quest giver** under the quest name and, when something holds you back, a short red note after it (e.g. "from level 54", "Warriors only", "needs …"). The tooltip shows it all: quest giver with zone, turn-in NPC (when it is someone else), requirements – level, class, race, prequests (all of / one of), profession, reputation, required items, shareable in the group. Whatever you don't meet is red. The boxes are a little bigger for this.
