@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.14 – 2026-12-19
+
+- **Item names in the Guides tab:** items your client hasn't seen yet showed only their number (*#12871*). Now they show QuestieDB's name right away, Sideline asks the server for the item and redraws the window once it answers – with icon and quality colour.
+
 ## 0.4.13 – 2026-12-19
 
 - **Guide for an item:** type an item into the Guides search (name, ID or an item link) – for quest rewards Sideline offers *Build a guide for …*: the quest that gives it and every quest of its chain you still miss, in an order that works, with the way, travel steps and objectives (the same route as a catch-up guide). Also `/sdl item <link, ID or name>`. Items that only drop have no guide; quests done, or not for your race or class, are said.

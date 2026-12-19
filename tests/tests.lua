@@ -1672,5 +1672,27 @@ test("item guide: the quest that rewards it and its missing chain", function()
     has(STUB.lastPrint, "keine Quest gibt ihn")
 end)
 
+test("guides: items the client doesn't know yet show QuestieDB's name, and get asked for", function()
+    local extra = fakeWorld()
+    local asked = {}
+    extra.C_Item = {
+        GetItemNameByID = function() return nil end,
+        GetItemCount = function() return 0 end,
+        RequestLoadItemDataByID = function(id) asked[id] = true end,
+        GetItemQualityByID = function(id) return id == 12871 and 4 or nil end,
+        GetItemIconByID = function() return 134400 end,
+    }
+    extra.LibQuestieDB.Item.name = function(id) return id == 12871 and "Chromatischer Knochenpanzer" or nil end
+    local ns = boot(extra)
+    ns.UI.guideSel = "chromatic-breastplate"
+    local v = ns.Views.dungeons()
+    local all = {}
+    for _, r in ipairs(v.rows) do all[#all + 1] = r.text end
+    all = table.concat(all, "\n")
+    has(all, "|T134400:14:14|t |cffa335eeChromatischer Knochenpanzer|r")
+    eq(asked[12871], true)
+    ns.UI.guideSel = nil
+end)
+
 print(string.format("%d passed, %d failed", passed, failures))
 return failures

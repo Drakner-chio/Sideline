@@ -1,6 +1,6 @@
 # Sideline – Testcheckliste (im Spiel)
 
-Vorher: RestedXP und QuestieDB aktiv, Sideline 0.4.13 installiert. Einmal mit und einmal ohne Questie testen. Für die Gruppe: Syncline 0.22 bei allen. Fehleranzeige an (`/console scriptErrors 1` oder BugSack).
+Vorher: RestedXP und QuestieDB aktiv, Sideline 0.4.14 installiert. Einmal mit und einmal ohne Questie testen. Für die Gruppe: Syncline 0.22 bei allen. Fehleranzeige an (`/console scriptErrors 1` oder BugSack).
 
 ## 0. Look, Minimap, Einstellungen
 - [ ] Mit EllesmereUI: Fenster schwarz-transparent, Expressway-Schrift mit Kontur, Akzent in EUI-Grün (wie Syncline-Leiste).
@@ -43,6 +43,7 @@ Vorher: RestedXP und QuestieDB aktiv, Sideline 0.4.13 installiert. Einmal mit un
 - [ ] Nichts fertig: Chat „Nichts abzugeben …“.
 - [ ] Gruppe mit verschiedenen Klassen, Guide mit Klassen-Schritt (z. B. Kriegerlehrer): Beim Betroffenen „Nur für dich: Schritt … – …“ (Chat + Syncline-Karte), bei den anderen „<Name> (<Klasse>) hat einen Schritt, den du nicht hast: …“; jeweils nur einmal.
 - [ ] Kettenfenster: jede Box hat unter dem Namen den Questgeber; zu hohe Quest zeigt rot „ab Stufe …“; Tooltip zeigt Questgeber (Zone), Abgabe bei …, Anforderungen (fehlende Vorquest rot).
+- [ ] Guide-Details (z. B. Brustplatte): Mitbring-Liste zeigt Namen mit Symbol und Qualitätsfarbe statt „#12871“.
 - [ ] Guides-Suche mit einem Gegenstand (Name, z. B. „Brustplatte des Chrom“, oder ID 12895): Zeile „Guide für … bauen“ mit Quest und Anzahl; Klick baut den Guide durch die ganze Kette. `/sdl gegenstand <Link>` geht auch.
 - [ ] Guides-Tab: Suchfeld (z. B. „gordok“, „Knochenpanzer“) und Filter Alle/Dungeons/Questreihen/Ausrüstung; Klick auf einen Guide → Details mit Mitbring-Liste, „Guide laden“, „Zurück“.
 - [ ] Brustplatte des Chromatischen Drachenschwarms: Kette Awbee (UBRS) → Haleh → Jeziba → Verzeichnis → Brustplatte; Materialien haken sich beim Sammeln ab.

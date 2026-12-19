@@ -430,6 +430,7 @@ end
 
 -- Coalesce bursts of events into one refresh.
 local pending = false
+local itemRedraw = false
 local function schedule()
     if pending then return end
     pending = true
@@ -477,7 +478,7 @@ events:SetScript("OnEvent", function(self, event, arg1)
         ns.Options.Register()
         for _, e in ipairs({ "PLAYER_ENTERING_WORLD", "PLAYER_XP_UPDATE", "PLAYER_LEVEL_UP", "QUEST_LOG_UPDATE",
                              "QUEST_TURNED_IN", "ZONE_CHANGED_NEW_AREA", "PLAYER_REGEN_ENABLED", "BAG_UPDATE_DELAYED",
-                             "BANKFRAME_OPENED", "PLAYERBANKSLOTS_CHANGED" }) do
+                             "BANKFRAME_OPENED", "PLAYERBANKSLOTS_CHANGED", "GET_ITEM_INFO_RECEIVED" }) do
             self:RegisterEvent(e)
         end
         return
@@ -487,6 +488,15 @@ events:SetScript("OnEvent", function(self, event, arg1)
         if QS.Ready() then ns.StartIndex() end
         -- skins are loaded by now: take their look
         ns.UI.Restyle()
+    end
+    if event == "GET_ITEM_INFO_RECEIVED" then
+        -- names of items the client didn't know yet: draw the window again, once
+        local after = _G.C_Timer and _G.C_Timer.After
+        if ns.UI.IsShown() and not itemRedraw and after then
+            itemRedraw = true
+            after(0.3, function() itemRedraw = false; if ns.UI.IsShown() then ns.UI.Render() end end)
+        end
+        return
     end
     if event == "BANKFRAME_OPENED" then
         -- at the bank: what the coming quests need from it

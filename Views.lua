@@ -163,11 +163,24 @@ function Views.search()
 end
 
 ---------------------------------------------------------------------------
+-- An item for a row: icon, name in its quality colour. Items the client
+-- hasn't seen yet have no name: then QuestieDB's, and ask the server – the
+-- window is drawn again when it answers (Main: GET_ITEM_INFO_RECEIVED).
+local QUALITY = { [0] = "9d9d9d", "ffffff", "1eff00", "0070dd", "a335ee", "ff8000", "e6cc80" }
 local function itemName(id)
-    local get = _G.C_Item and _G.C_Item.GetItemNameByID
-    local name = ns.Plain(ns.Call(get, id))
+    local C = _G.C_Item
+    local name = ns.Plain(ns.Call(C and C.GetItemNameByID, id))
     if type(name) ~= "string" then name = ns.Plain(ns.Call(_G.GetItemInfo, id)) end
-    return type(name) == "string" and name or ("#" .. id)
+    if type(name) ~= "string" then
+        if C and C.RequestLoadItemDataByID then ns.Call(C.RequestLoadItemDataByID, id) end
+        name = ns.Needs.ItemPlainName(id)
+    end
+    if type(name) ~= "string" then return "#" .. id end
+    local q = ns.Num(ns.Call(C and C.GetItemQualityByID, id))
+    local icon = ns.Plain(ns.Call(C and C.GetItemIconByID, id))
+    local text = q and QUALITY[q] and ("|cff" .. QUALITY[q] .. name .. "|r") or name
+    if icon and (type(icon) == "number" or type(icon) == "string") then text = "|T" .. icon .. ":14:14|t " .. text end
+    return text
 end
 
 function Views.BagReason(r)
