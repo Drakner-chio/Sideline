@@ -5,6 +5,7 @@
 - **Wish list** (new tab): put the items you want on a list – from a BiS list or in the game. Type a name or ID, shift-click an item into the box, or `/sdl wish <item>`. For each item Sideline shows whether you have it (bags, bank, worn) and where it comes from: a quest (click to build the guide), a crafter in your group (with Craftline) or a drop.
 - **The group's wish lists:** with Syncline you see what everyone still needs, and item tooltips say who wants an item – handy when it drops (can be switched off in the settings).
 - **To Craftline:** "To Craftline" puts your missing items on a Craftline collection list "Sideline: <name>"; in a guide's details it does the same with what you still have to bring. Click again later to update the list.
+- **New guide: Dawn's Gambit** (Guides tab) – the quest line from Tinkee in the Burning Steppes via Everlook and the UBRS rookery to Light's Hope. The trap nearly kills the students in Scholomance's Viewing Room; the guide says where to place it and where to get a new one.
 - **Shift-click into Sideline's search boxes** now inserts the item link (wish list and Guides tab).
 - **Item names in the Guides tab:** items your client hasn't seen yet showed only their number (*#12871*). Now they show QuestieDB's name right away, Sideline asks the server for the item and redraws the window once it answers – with icon and quality colour.
 

@@ -1621,6 +1621,17 @@ test("scripted guide: order by hand, quest givers and objectives from QuestieDB"
     has(cb, ".turnin 5166 >>")
     has(cb, "Awbee|r auf dem Vorsprung hinter der Arena")
     if cb:find(".turnin 5166", 1, true) < cb:find(".accept 5166", 1, true) then error("turn-in before accept") end
+    local dg = ns.Dungeons.Text(ns.Dungeons.Get("dawns-gambit"))
+    has(dg, "#name Dawn's Gambit\n")
+    has(dg, "#displayname Dämmerungstrickfalle\n")
+    local last = 0
+    for _, id in ipairs({ 4726, 4808, 4809, 4810, 4734, 4735, 5522, 5531, 4771 }) do
+        local at = dg:find(".accept " .. id .. " >>", 1, true)
+        local tn = dg:find(".turnin " .. id .. " >>", 1, true)
+        if not (at and tn and at > last and tn > at) then error("chain out of order at " .. id) end
+        last = tn
+    end
+    has(dg, "Vorführraum")
     eq(ns.Dungeons.Start("hyjal-staff"), true)
     local _, loaded = result()
     eq(loaded.group, "Sideline Guides")

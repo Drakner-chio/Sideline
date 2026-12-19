@@ -51,7 +51,7 @@
 
 ### Dungeon- und Questreihen-Guides
 
-- Ein Tab **Guides** mit zusätzlichen RestedXP-Guides – Suche und Filter nach Dungeon, Questreihe oder Ausrüstung: **Düsterbruch Nord, Tribut-Run**, die Questreihe **Hyjal: Der Stab des Berges**, die **Brustplatte des Chromatischen Drachenschwarms**
+- Ein Tab **Guides** mit zusätzlichen RestedXP-Guides – Suche und Filter nach Dungeon, Questreihe oder Ausrüstung: **Düsterbruch Nord, Tribut-Run**, die Questreihe **Hyjal: Der Stab des Berges**, die **Brustplatte des Chromatischen Drachenschwarms**, die **Dämmerungstrickfalle** (die Falle für den Vorführraum in Scholomance)
 - Was du mitbringen musst, in deinen Taschen geprüft (Schlüssel, Teile für die Falle, Mats für den Ogeranzug, etwas für die innere Tür), dann jeder Schritt der Reihe nach: wen nicht angreifen, wo vorbeischleichen, die Falle, der Ogeranzug, nur König Gordok – und die Tributtruhe
 - Questreihen in der richtigen Reihenfolge, mit Questgebern, Pfeilen und Zielen aus QuestieDB
 - **Ein Guide für jede Questbelohnung:** Gegenstand eingeben (Name, ID oder Link) – Sideline baut den Guide durch die ganze Questkette

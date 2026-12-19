@@ -232,6 +232,57 @@ local function chromaticScript()
     return s
 end
 
+-- Dawn's Gambit: Tinkee (Burning Steppes) – Felnok (Everlook) – eggs in UBRS –
+-- Leonid and Betina (Light's Hope). The item clears the students in
+-- Scholomance's Viewing Room.
+local function dawnScript()
+    local s = {}
+    local function A(id) s[#s + 1] = { "A", id } end
+    local function D(id) s[#s + 1] = { "D", id } end
+    local function T(id) s[#s + 1] = { "T", id } end
+    local function N(lines, point) s[#s + 1] = { "N", lines = lines, point = point } end
+    N({ "    >>" .. t("Ab Stufe 52. Für die Dracheneier brauchst du eine Gruppe für die Obere Schwarzfelsspitze (Stufe 60), für die Falle eine für Scholomance.",
+                     "From level 52. For the dragon eggs you need a group for Upper Blackrock Spire (level 60), for the trap one for Scholomance."),
+        tick(t("Los geht's", "Let's go")) })
+    A(4726)
+    N({ "    >>" .. t("Benutze Tinkees Gerät auf die Brütlinge, töte sie und plündere die Brütlingsessenz",
+                     "Use Tinkee's device on the broodlings, kill them and loot the Broodling Essence"),
+        tick(t("Gerät benutzt", "Device used")) })
+    D(4726); T(4726); A(4808)
+    N({ "    >>" .. t("Weiter nach Winterquell: Felnok steht in der Ewigen Warte",
+                     "On to Winterspring: Felnok is in Everlook"),
+        tick(t("In der Ewigen Warte", "In Everlook")) })
+    T(4808); A(4809); D(4809); T(4809); A(4810)
+    N({ "    >>" .. t("Zurück zu Tinkee in die Brennende Steppe",
+                     "Back to Tinkee in the Burning Steppes"),
+        tick(t("Bei Tinkee", "At Tinkee")) })
+    T(4810)
+    N({ "    >>" .. t("Bist du noch nicht 60, gibt Tinkee die nächste Quest später: dann holt dich die Quest „Tinkee Dampfblase“ zurück",
+                     "Not level 60 yet? Tinkee gives the next quest later – the quest \"Tinkee Steamboil\" brings you back"),
+        tick(t("Stufe 60", "Level 60")) })
+    A(4734)
+    N({ "    >>" .. t("In der Oberen Schwarzfelsspitze: teste den Prototyp an einem Ei in der Brutstätte (hinter dem Raum mit dem Ei-Event)",
+                     "In Upper Blackrock Spire: test the prototype on an egg in the rookery (the room with the egg event)"),
+        tick(t("Ei getestet", "Egg tested")) })
+    D(4734); T(4734); A(4735)
+    N({ "    >>" .. t("Wieder in die Brutstätte der Oberen Schwarzfelsspitze: 8 Dracheneier einsammeln",
+                     "Back into the Upper Blackrock Spire rookery: collect 8 dragon eggs"),
+        tick(t("8 Eier", "8 eggs")) })
+    D(4735); T(4735); A(5522)
+    N({ "    >>" .. t("In die Östlichen Pestländer zur Kapelle des hoffnungsvollen Lichts",
+                     "To Light's Hope Chapel in the Eastern Plaguelands"),
+        tick(t("An der Kapelle", "At the chapel")) })
+    T(5522); A(5531); T(5531); A(4771)
+    N({ "    >>" .. t("In Scholomance, im Vorführraum (Vectus und Marduk Schwarzpfuhl mit den Studenten): stell die Dämmerungstrickfalle auf. Die Studenten verlieren fast alle Lebenspunkte – mit Flächenschaden wegmachen, dann Vectus töten",
+                     "In Scholomance, in the Viewing Room (Vectus and Marduk Blackpool with the students): place Dawn's Gambit. The students lose most of their health – clear them with AoE, then kill Vectus"),
+        tick(t("Falle gestellt", "Trap placed")) })
+    D(4771); T(4771)
+    N({ "    >>" .. t("Die Falle hat nur eine Ladung. Für den nächsten Run holst du dir bei Betina Bigglezink an der Kapelle eine neue",
+                     "The trap has a single charge. For the next run, get a new one from Betina Bigglezink at the chapel"),
+        tick(t("Fertig", "Done")) })
+    return s
+end
+
 local CHROMATIC_BRING = {
     { item = 12871, count = 1 },    -- Chromatic Carapace (Gyth)
     { item = 12607, count = 10 },   -- Brilliant Chromatic Scale
@@ -319,6 +370,16 @@ Dungeons.LIST = {
         script = chromaticScript,
         bring = CHROMATIC_BRING,
         kind = "gear",
+    },
+    {
+        key = "dawns-gambit",
+        name = "Dawn's Gambit",
+        title = function() return t("Dämmerungstrickfalle", "Dawn's Gambit") end,
+        about = function() return t("Questreihe ab Tinkee in der Brennenden Steppe über Winterquell und UBRS zur Kapelle – die Falle macht die Studenten im Vorführraum von Scholomance fast tot.",
+                                    "Quest line from Tinkee in the Burning Steppes via Winterspring and UBRS to Light's Hope – the trap nearly kills the students in Scholomance's Viewing Room.") end,
+        level = "52–60",
+        script = dawnScript,
+        kind = "quests",
     },
 }
 
