@@ -420,6 +420,8 @@ function ns.Refresh(forceShow)
         ns.UI.Show("gaps")
     end
     if ns.Group then ns.Group.Publish() end
+    -- guides built from QuestieDB data, once it's ready (Dungeons.lua)
+    if QS.Ready() then ns.Dungeons.RegisterAll() end
     -- a quest in the next steps wants an item that's in the bank / gone
     if QS.Ready() and ns.Opt("needWarn") then ns.Needs.WarnSoon() end
     if ns.UI.IsShown() then ns.UI.Render() end

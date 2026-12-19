@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.12 – 2026-12-19
+
+- **Guides tab (was Dungeons):** dungeons and quest lines together; in RestedXP's guide list they now sit under *Sideline Guides*.
+- **New quest line guide: Mount Hyjal – The Staff of the Mountain.** The whole line in the right order: the six quests one at a time (Velician, the Curious Crow, Ketharas, Moonglade, Orokai), Skylord Omnuron and the Jewel of the Horizon, the Crow Effigy on the bridge, the Wild Gods Marrosis and Renalard, back to Ketharas, and the last part at Summit of Eternity up to Ve'han's Fall.
+  - Only the order is written by hand – quest givers, places, the arrow and the objectives come from QuestieDB when the guide is built, so it follows the data as QuestieDB improves. Travel into Moonglade and back gets its own steps.
+  - The guide is ready once QuestieDB has loaded (the tab says so until then).
+
 ## 0.4.11 – 2026-12-16
 
 - **Dungeon guides (new tab "Dungeons"):** hand-written RestedXP guides for dungeons, in their own group *Sideline Dungeons* in RestedXP's guide list – the whole group can follow them with Syncline. First one: **Dire Maul North – Tribute run**.

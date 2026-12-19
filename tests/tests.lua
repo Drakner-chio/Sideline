@@ -223,7 +223,7 @@ local function fakeWorld(cfg)
         currentGuide = guide,
         GetGuideProgress = function() return 2 end,
         GetGuideTable = function(group, name)
-            if group == "Sideline Dungeons" then
+            if group == "Sideline Guides" then
                 if extraDungeons[name] then return { group = group, name = name } end
                 return nil
             end
@@ -299,7 +299,7 @@ local function fakeWorld(cfg)
         RXP = RXP,
         RXPGuides = { RegisterGuide = function(text)
             -- Sideline's dungeon guides (registered at load) apart from the mini guides
-            local dn = text:match("#group Sideline Dungeons") and text:match("#name ([^\n]+)")
+            local dn = text:match("#group Sideline Guides") and text:match("#name ([^\n]+)")
             if dn then extraDungeons[dn] = text else registered = text end
         end },
         LibQuestieDB = lib,
@@ -1531,7 +1531,7 @@ test("dungeon guide: Dire Maul tribute – registered, same lines in German and 
     local ns, env = boot(extra)
     -- registered at load, in its own group
     local text = world.dungeons["Dire Maul North - Tribute"]
-    has(text, "#group Sideline Dungeons\n")
+    has(text, "#group Sideline Guides\n")
     has(text, "#displayname Düsterbruch Nord – Tribut-Run\n")
     has(text, ".collect 18266,1 >>")
     has(text, ".accept 5518 >>Akzeptiert die Quest Der Ogeranzug der Gordok")
@@ -1551,7 +1551,7 @@ test("dungeon guide: Dire Maul tribute – registered, same lines in German and 
     eq(select(2, starts(en)), select(2, starts(text)))
     env.GetLocale = function() return "deDE" end
     -- the guide is not a main guide: no gap, no guide check in it
-    eq(ns.RXPAdapter.IsSidelineGuide({ group = "Sideline Dungeons" }), true)
+    eq(ns.RXPAdapter.IsSidelineGuide({ group = "Sideline Guides" }), true)
     -- tab: checklist with what I have
     local v = ns.Views.dungeons()
     has(v.rows[1].text, "Düsterbruch Nord – Tribut-Run")
@@ -1564,7 +1564,39 @@ test("dungeon guide: Dire Maul tribute – registered, same lines in German and 
     -- load it
     eq(ns.Dungeons.Start("dmn-tribute"), true)
     local _, loaded = result()
-    eq(loaded.group, "Sideline Dungeons"); eq(loaded.name, "Dire Maul North - Tribute")
+    eq(loaded.group, "Sideline Guides"); eq(loaded.name, "Dire Maul North - Tribute")
+end)
+
+test("scripted guide: order by hand, quest givers and objectives from QuestieDB", function()
+    local extra, result = chainWorld()
+    local ns = boot(extra)
+    ns.Refresh()
+    eq(ns.QuestSource.Ready(), true)
+    local d = { key = "test", name = "Test - Script", title = function() return "Test" end,
+        script = function()
+            return { { "A", 300 }, { "D", 300 }, { "T", 300 }, { "A", 301 },
+                     { "N", lines = { "    .aura 1 >>Hand-written" }, point = { map = 1412, x = 41, y = 45 } },
+                     { "T", 301 } }
+        end }
+    local text = ns.Dungeons.Text(d)
+    has(text, "#group Sideline Guides\n")
+    has(text, "#displayname Test\n")
+    -- turn in 300 and take 301 at the same giver: one step
+    has(text, "    .turnin 300 >>Gebt die Quest Kette 1 ab\n    .accept 301 >>Akzeptiert die Quest Kette 2\n")
+    has(text, ">>Erledigt Kette 1\n    .isQuestNotComplete 300\n")
+    has(text, "step\n    .goto 1412,41.00,45.00\n    .aura 1 >>Hand-written\n")
+    -- the Hyjal quest line builds, and is registered once QuestieDB is ready
+    local hy = ns.Dungeons.Text(ns.Dungeons.Get("hyjal-staff"))
+    has(hy, "#name Mount Hyjal - The Staff of the Mountain\n")
+    has(hy, ".accept 96321 >>")
+    has(hy, ".goto 2482,41.00,45.00\n    >>Rechtsklick auf das |cRXP_PICK_Krähenbildnis|r")
+    has(hy, ".turnin 93848 >>")
+    -- 96321 … 93773 one after the other: each turned in before the next is taken
+    local a2, t1 = hy:find(".accept 96131", 1, true), hy:find(".turnin 96321", 1, true)
+    if not (t1 and a2 and t1 < a2) then error("chain out of order") end
+    eq(ns.Dungeons.Start("hyjal-staff"), true)
+    local _, loaded = result()
+    eq(loaded.group, "Sideline Guides")
 end)
 
 print(string.format("%d passed, %d failed", passed, failures))

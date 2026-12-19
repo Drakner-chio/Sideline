@@ -323,10 +323,11 @@ function Views.dungeons()
             end
         end
         local _, class = ns.Call(_G.UnitClass, "player")
-        if ns.Plain(class) == "ROGUE" then doorOk = true end
+        if #doorRows > 0 and ns.Plain(class) == "ROGUE" then doorOk = true end
         for _, r in ipairs(doorRows) do v.rows[#v.rows + 1] = r end
         if doorOk then v.rows[#v.rows + 1] = { text = "   " .. col(GREEN, L.DUNGEON_DOOR_OK), info = "" } end
-        v.buttons[#v.buttons + 1] = { label = #DL > 1 and d.title() or L.DUNGEON_START, enabled = true,
+        if not ns.Dungeons.Ready(d) then v.rows[#v.rows + 1] = { text = "   " .. col(GREY, L.NOT_READY), info = "" } end
+        v.buttons[#v.buttons + 1] = { label = #DL > 1 and d.title() or L.DUNGEON_START, enabled = ns.Dungeons.Ready(d),
                                       onClick = function() ns.Dungeons.Start(d.key) end, tip = L.DUNGEON_TIP }
     end
     return v

@@ -49,11 +49,12 @@
 
 ![Delete it? Ask first.](https://raw.githubusercontent.com/Drakner-chio/Sideline/main/docs/images/sideline-4.jpg)
 
-### Dungeon guides
+### Dungeon and quest line guides
 
-- A **Dungeons** tab with hand-written RestedXP guides for dungeons – the first: **Dire Maul North, tribute run**
+- A **Guides** tab with extra RestedXP guides – **Dire Maul North, tribute run** and the quest line **Mount Hyjal: The Staff of the Mountain**
 - What to bring, checked in your bags (key, trap parts, ogre suit mats, something for the inner door), then every step in order: who not to attack, where to sneak past, the trap, the ogre suit, King Gordok only – and the tribute chest
-- Loads like any RestedXP guide, so the whole group follows it with Syncline. Inside the dungeon you tick the steps RestedXP can't see
+- Quest lines in the right order, with quest givers, arrows and objectives from QuestieDB
+- Loads like any RestedXP guide, so the whole group follows it with Syncline. Inside a dungeon you tick the steps RestedXP can't see
 
 ### Bag check – and what to bring along
 

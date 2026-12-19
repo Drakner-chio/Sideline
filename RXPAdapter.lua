@@ -22,7 +22,7 @@ function RXPAdapter.CurrentGuide()
 end
 
 -- Sideline's own guides: mini guides ("Sideline") and dungeon guides
--- ("Sideline Dungeons") – no gaps to fill, nothing to check in them
+-- ("Sideline Guides") – no gaps to fill, nothing to check in them
 function RXPAdapter.IsSidelineGuide(guide)
     return guide and type(guide.group) == "string" and guide.group:sub(1, #ns.GuideBuilder.GROUP) == ns.GuideBuilder.GROUP
 end

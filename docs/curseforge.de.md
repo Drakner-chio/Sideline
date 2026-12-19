@@ -49,10 +49,11 @@
 
 ![Delete it? Ask first.](https://raw.githubusercontent.com/Drakner-chio/Sideline/main/docs/images/sideline-4.jpg)
 
-### Dungeon-Guides
+### Dungeon- und Questreihen-Guides
 
-- Ein Tab **Dungeons** mit handgeschriebenen RestedXP-Guides für Dungeons – der erste: **Düsterbruch Nord, Tribut-Run**
+- Ein Tab **Guides** mit zusätzlichen RestedXP-Guides – **Düsterbruch Nord, Tribut-Run** und die Questreihe **Hyjal: Der Stab des Berges**
 - Was du mitbringen musst, in deinen Taschen geprüft (Schlüssel, Teile für die Falle, Mats für den Ogeranzug, etwas für die innere Tür), dann jeder Schritt der Reihe nach: wen nicht angreifen, wo vorbeischleichen, die Falle, der Ogeranzug, nur König Gordok – und die Tributtruhe
+- Questreihen in der richtigen Reihenfolge, mit Questgebern, Pfeilen und Zielen aus QuestieDB
 - Lädt wie jeder RestedXP-Guide, die ganze Gruppe folgt ihm also mit Syncline. Im Dungeon hakst du die Schritte ab, die RestedXP nicht sieht
 
 ### Taschen-Check – und was du mitbringen musst

@@ -321,7 +321,7 @@ function GuideBuilder.Build(picks, main, name, L, opts)
         "#forever",
         "#name " .. name,
         "#version 1",
-        "#group " .. GuideBuilder.GROUP,
+        "#group " .. (opts.group or GuideBuilder.GROUP),
     }
     if opts.display then lines[#lines + 1] = "#displayname " .. clean(opts.display) end
     if main and main.name then
@@ -342,6 +342,7 @@ function GuideBuilder.Build(picks, main, name, L, opts)
             at = walkInto(steps, at, stop.point)
             local p = stop.quest
             if stop.kind == "bank" then steps[#steps + 1] = { kind = "bank", stop = stop }
+            elseif stop.kind == "note" then steps[#steps + 1] = { kind = "note", stop = stop }
             elseif stop.kind == "accept" then steps[#steps + 1] = talkStep(giverOf(p, "s"), p, "accept")
             elseif stop.kind == "do" then steps[#steps + 1] = { kind = "do", quest = p }
             else steps[#steps + 1] = talkStep(giverOf(p, "f"), p, "turnin") end
@@ -375,6 +376,12 @@ function GuideBuilder.Build(picks, main, name, L, opts)
     for _, st in ipairs(mergeDos(mergeTalks(steps))) do
         if st.kind == "talk" then renderTalk(lines, st, L)
         elseif st.kind == "do" then renderDo(lines, st, L)
+        elseif st.kind == "note" then
+            -- a hand-written step (Dungeons.lua scripts): where, and what to do
+            lines[#lines + 1] = "step"
+            local gl = st.stop.point and gotoLine(st.stop.point)
+            if gl then lines[#lines + 1] = gl end
+            for _, l in ipairs(st.stop.lines or {}) do lines[#lines + 1] = l end
         elseif st.kind == "bank" then
             -- to the banker, take the items out (done when they're in the bags)
             local b = st.stop

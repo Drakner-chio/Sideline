@@ -1,7 +1,7 @@
 local _, ns = ...
 
--- Dungeon guides: written by hand, loaded into RestedXP like any guide
--- (group "Sideline Dungeons"), so a whole group can follow them with
+-- Extra guides – dungeons and quest lines: written by hand, loaded into
+-- RestedXP like any guide (group "Sideline Guides"), so a whole group can follow them with
 -- Syncline. Inside a dungeon QuestieDB knows no positions, so most steps
 -- are a checklist: tick them in RestedXP's guide window (or the leader
 -- skips for everyone in Syncline). Steps that can check themselves do:
@@ -12,7 +12,7 @@ local _, ns = ...
 local Dungeons = {}
 ns.Dungeons = Dungeons
 
-Dungeons.GROUP = "Sideline Dungeons"
+Dungeons.GROUP = "Sideline Guides"
 
 local BUBBLE = "|Tinterface/worldmap/chatbubble_64grey.blp:20|t"
 -- a step to tick by hand: an aura nobody has (spell 1) never completes by itself
@@ -158,6 +158,90 @@ local function dmTribute()
     return steps
 end
 
+---------------------------------------------------------------------------
+-- Mount Hyjal – The Staff of the Mountain (WoW Forever quest line).
+-- Only the order is written here (from a players' guide); quest givers,
+-- positions and objectives come from QuestieDB when the guide is built.
+-- A = accept, D = do the objectives, T = turn in, N = a step written by hand
+---------------------------------------------------------------------------
+local HYJAL = 2482
+
+local function hyjalScript()
+    local s = {}
+    local function A(id) s[#s + 1] = { "A", id } end
+    local function D(id) s[#s + 1] = { "D", id } end
+    local function T(id) s[#s + 1] = { "T", id } end
+    local function N(lines, point) s[#s + 1] = { "N", lines = lines, point = point } end
+    -- 1: six quests, one after the other
+    for _, id in ipairs({ 96321, 96131, 92612, 96209, 95006, 93773 }) do A(id); T(id) end
+    -- 2: two at Ketharas
+    A(96930); A(92171)
+    -- 3: Skylord Omnuron, the jewel from the harpy nests (keep it for now)
+    T(92171); A(92500); D(92500)
+    -- the crow
+    T(96930); A(96931)
+    -- 4: the Crow Effigy on the bridge
+    N({ "    >>" .. t("Rechtsklick auf das ", "Right-click the ") .. pick(t("Krähenbildnis", "Crow Effigy"))
+            .. t(" auf der Brücke – Jereman erscheint", " on the bridge – Jereman appears") },
+      { map = HYJAL, x = 41.0, y = 45.0 })
+    T(96931)
+    -- 5: two wild gods (Kala'th's venison is only for completion)
+    A(96939); A(96964)
+    N({ "    >>" .. t("Optional: ", "Optional: ") .. t("„Aggressives Wildbret“ braucht ihr nur, wenn ihr alles machen wollt",
+                                                  "\"Violent Venison\" is only needed for completion"),
+        tick(t("Weiter", "Go on")) })
+    -- 6, 7: Marrosis and Renalard, the drop of life and the ashes (keep them)
+    T(96939); A(92317); D(92317)
+    T(96964); A(92335); D(92335)
+    -- 8: fly back
+    N({ tick(t("Fliegt vom Summit of Eternity zu den Tainted Foothills", "Fly from Summit of Eternity to Tainted Foothills")) })
+    -- 9: hand in all three at Ketharas
+    T(92500); T(92317); T(92335)
+    -- 10: the last quest line, one at a time
+    A(90647)
+    N({ tick(t("Zurück zum Summit of Eternity – zu Tiala Weißmähne", "Back to Summit of Eternity – to Tiala Whitemane")) })
+    T(90647)
+    A(92169); D(92169); T(92169)
+    A(92833); D(92833); T(92833)
+    A(93848); T(93848)
+    return s
+end
+
+-- the guide text from a script: quest givers, places and objectives from QuestieDB
+local function scriptText(d)
+    local QS = ns.QuestSource
+    if not (QS and QS.Ready()) then return nil end
+    local picks, byId = {}, {}
+    local function P(id)
+        if byId[id] then return byId[id] end
+        local st = QS.PickGiver(id, "s", nil, true)
+        local fin = QS.PickGiver(id, "f", nil, true)
+        if fin and not fin.map then fin = nil end
+        local p = { questId = id, name = ns.QuestLabel(id), starter = st, finisher = fin }
+        p.obj = QS.Objectives(id, st and st.map and st or nil)
+        byId[id] = p
+        picks[#picks + 1] = p
+        return p
+    end
+    local route = {}
+    for _, a in ipairs(d.script()) do
+        if a[1] == "N" then
+            route[#route + 1] = { kind = "note", lines = a.lines, point = a.point }
+        else
+            local p = P(a[2])
+            if a[1] == "A" then
+                route[#route + 1] = { kind = "accept", quest = p, point = p.starter and p.starter.map and p.starter or nil }
+            elseif a[1] == "D" then
+                local o = p.obj
+                route[#route + 1] = { kind = "do", quest = p, point = o and o.targets and o.targets[1] and o.targets[1].point }
+            else
+                route[#route + 1] = { kind = "turnin", quest = p, point = p.finisher or (p.starter and p.starter.map and p.starter) }
+            end
+        end
+    end
+    return (ns.GuideBuilder.Build(picks, nil, d.name, ns.L, { route = route, display = d.title(), group = Dungeons.GROUP }))
+end
+
 -- What to bring, for the checklist in the Dungeons tab: { item, count, who }
 -- who = "one": one in the group is enough
 local DM_BRING = {
@@ -181,6 +265,17 @@ Dungeons.LIST = {
         level = "56–60",
         steps = dmTribute,
         bring = DM_BRING,
+        kind = "dungeon",
+    },
+    {
+        key = "hyjal-staff",
+        name = "Mount Hyjal - The Staff of the Mountain",
+        title = function() return t("Hyjal: Der Stab des Berges", "Mount Hyjal: The Staff of the Mountain") end,
+        about = function() return t("Die Questreihe um den schwach leuchtenden Stab: Moonglade, die Wilden Götter, Ve'han.",
+                                    "The quest line of the Faintly Glowing Staff: Moonglade, the Wild Gods, Ve'han.") end,
+        level = "54+",
+        script = hyjalScript,
+        kind = "quests",
     },
 }
 
@@ -189,6 +284,7 @@ function Dungeons.Get(key)
 end
 
 function Dungeons.Text(d)
+    if d.script then return scriptText(d) end
     local lines = {
         "#forever",
         "#name " .. d.name,
@@ -204,16 +300,25 @@ function Dungeons.Text(d)
 end
 
 -- into RestedXP's guide list (also so Syncline finds it for the group)
+-- guides built from QuestieDB data wait until it's ready (Refresh calls again)
+local done = {}
 function Dungeons.RegisterAll()
     for _, d in ipairs(Dungeons.LIST) do
-        ns.RXPAdapter.RegisterGuide(Dungeons.Text(d), d.name, Dungeons.GROUP)
+        if not done[d.key] then
+            local text = Dungeons.Text(d)
+            if text and ns.RXPAdapter.RegisterGuide(text, d.name, Dungeons.GROUP) then done[d.key] = true end
+        end
     end
 end
+
+function Dungeons.Ready(d) return not d.script or (ns.QuestSource and ns.QuestSource.Ready()) end
 
 function Dungeons.Start(key)
     local d = Dungeons.Get(key)
     if not d then return false end
-    local ok = ns.RXPAdapter.StartGuide(Dungeons.Text(d), d.name, Dungeons.GROUP)
+    local text = Dungeons.Text(d)
+    if not text then ns.Print(ns.L.NOT_READY); return false end
+    local ok = ns.RXPAdapter.StartGuide(text, d.name, Dungeons.GROUP)
     ns.Print(ok and string.format(ns.L.DUNGEON_STARTED, d.title()) or ns.L.NO_RXP)
     return ok
 end
