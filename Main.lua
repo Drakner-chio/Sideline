@@ -473,6 +473,8 @@ events:SetScript("OnEvent", function(self, event, arg1)
         L = ns.L
         ns.RestoreGuides()
         ns.Dungeons.RegisterAll()
+        ns.Wish.HookTooltip()
+        ns.UI.HookLinks()
         if ns.Group then ns.Group.Init() end
         ns.UpdateMinimapButton()
         ns.Options.Register()
@@ -518,6 +520,7 @@ local COMMANDS = {
     bags = "bags", taschen = "bags",
     search = "search", suche = "search",
     chains = "chains", ketten = "chains",
+    guides = "dungeons",
     gaps = "gaps", luecken = "gaps", ["lücken"] = "gaps",
 }
 
@@ -555,6 +558,18 @@ SlashCmdList["SIDELINE"] = function(msg)
         -- a guide for an item: link (shift-click), ID or name
         local found = ns.ItemGuide.Find(rest, 1)
         if found[1] then ns.ItemGuide.Start(found[1]) else ns.Print(L.ITEM_NOT_FOUND) end
+    elseif cmd == "wish" or cmd == "merk" or cmd == "merkliste" then
+        -- add an item (link, ID, name) – or open the wish list
+        if rest ~= "" then
+            local found = ns.Wish.Find(rest, 1)
+            if not found[1] then ns.Print(L.ITEM_NOT_FOUND)
+            else
+                local ok, why = ns.Wish.Add(found[1])
+                local name = ns.Needs.ItemPlainName(found[1]) or ("#" .. found[1])
+                ns.Print(ok and string.format(L.WISH_ADDED, name) or (why == "full" and L.WISH_FULL or string.format(L.WISH_ALREADY, name)))
+            end
+        end
+        ns.UI.Show("wish")
     elseif cmd == "turnin" or cmd == "abgabe" or cmd == "abgeben" then
         ns.StartTurnIns()
     elseif cmd == "help" or cmd == "hilfe" then

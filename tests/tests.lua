@@ -856,8 +856,8 @@ test("minimap button, clicks, compartment, settings page", function()
     eq(ns.UI.IsShown(), false, "left click toggles")
     eq(registered.name, "Sideline")
     registered.panel.scripts.OnShow(registered.panel)
-    eq(#ns.Options.switches, 7)
-    ns.Options.switches[7].scripts.OnClick()
+    eq(#ns.Options.switches, 8)
+    ns.Options.switches[8].scripts.OnClick()
     eq(ns.db.look, "own")
     env.SlashCmdList.SIDELINE("optionen")
     eq(registered.opened, 7)
@@ -1692,6 +1692,102 @@ test("guides: items the client doesn't know yet show QuestieDB's name, and get a
     has(all, "|T134400:14:14|t |cffa335eeChromatischer Knochenpanzer|r")
     eq(asked[12871], true)
     ns.UI.guideSel = nil
+end)
+
+test("wish list: add, have, where from, group, tooltip, Craftline", function()
+    local extra = chainWorld()
+    extra.LibQuestieDB.Item.relatedQuests = function(id) if id == 999 then return { 302 } end end
+    extra.LibQuestieDB.Item.GetAllIds = function() return { 999, 777, 555, 444 } end
+    extra.LibQuestieDB.Item.npcDrops = function(id) if id == 555 then return { 7 } end end
+    local counts = { [777] = { 1, 1 }, [555] = { 0, 2 } }
+    extra.C_Item = {
+        GetItemNameByID = function(id) return "Item" .. id end,
+        GetItemCount = function(id, bank) local c = counts[id] or { 0, 0 }; return bank and c[2] or c[1] end,
+        IsEquippedItem = function(id) return id == 444 end,
+    }
+    local sl = fakeSyncline(true, { { name = "Me", me = true, lead = true }, { name = "Bob-Realm" } })
+    extra.SynclineAPI = sl.api
+    local setCalls = {}
+    extra.CraftlineAPI = { version = 1, Ready = function() return true end,
+        Crafters = function(id) if id == 777 then return { { char = "Elara-Forever", prof = "tailoring" } } end return {} end,
+        SetList = function(name, items, opts) setCalls[#setCalls + 1] = { name = name, items = items, opts = opts }; return "L1", #items end,
+        ShowList = function() return true end }
+    STUB.level = 6
+    local ns = boot(extra)
+    ns.Refresh(true)
+    -- finding: ID, link, name
+    eq(ns.Wish.Find("555")[1], 555)
+    eq(ns.Wish.Find("|Hitem:444::|h[x]|h")[1], 444)
+    eq(ns.Wish.Find("item77")[1], 777)
+    -- adding (twice is once), via the slash command too
+    eq(ns.Wish.Add(999), true); eq(ns.Wish.Add(999), false)
+    ns.Wish.Add(777); ns.Wish.Add(555)
+    eq(ns.Wish.Count(), 3)
+    -- have: bags / bank / worn
+    eq(ns.Wish.Have(777).done, true)
+    eq(ns.Wish.Have(555).bank, 2); eq(ns.Wish.Have(555).done, true)
+    eq(ns.Wish.Have(999).done, false)
+    ns.Wish.Add(444); eq(ns.Wish.Have(444).worn, true); eq(ns.Wish.Have(444).done, true)
+    -- where from
+    local q = ns.Wish.Sources(999)[1]
+    eq(q.kind, "quest"); has(q.text, "Kette 3 – 3 Quests")
+    eq(ns.Wish.Sources(777)[1].kind, "craft"); has(ns.Wish.Sources(777)[1].text, "Elara")
+    eq(ns.Wish.Sources(555)[1].kind, "drop"); has(ns.Wish.Sources(555)[1].text, "Npc7")
+    eq(ns.Wish.Sources(444)[1].kind, "unknown")
+    -- the group gets what I still miss, and I see theirs
+    ns.Refresh()
+    eq(sl.last("m"), "m^9^999")
+    sl.def.onMessage("Bob-Realm", "m^9^555,999")
+    eq(table.concat(ns.Wish.WantedBy(999), ","), "du,Bob")
+    eq(ns.Wish.TipLine(555), "Merkliste: Bob")
+    eq(ns.Wish.TipLine(1), nil)
+    -- the tab
+    ns.UI.tab, ns.UI.wishText = "wish", "item44"
+    local v = ns.Views.wish()
+    local texts = {}
+    for _, r in ipairs(v.rows) do texts[#texts + 1] = r.text .. " | " .. r.info end
+    local all = table.concat(texts, "\n")
+    has(all, "gemerkt"); has(all, "Item999"); has(all, "Deine Gruppe braucht noch")
+    has(all, "Bob")
+    has(v.summary, "4 Teile auf der Liste · 1 fehlen noch")
+    -- to Craftline: only what's missing, with the amount
+    v.buttons[1].onClick()
+    has(setCalls[1].name, "Sideline: "); eq(#setCalls[1].items, 1)
+    eq(setCalls[1].items[1].id, 999); eq(setCalls[1].items[1].qty, 1); eq(setCalls[1].opts.replace, true)
+    -- detail: guide button, remove
+    ns.UI.wishText = ""
+    ns.UI.wishSel = 999
+    local d = ns.Views.wish()
+    eq(d.buttons[1].enabled, true)
+    d.buttons[2].onClick()
+    eq(ns.Wish.Has(999), false)
+    eq(ns.UI.wishSel, nil)
+    -- a guide's bring list to Craftline
+    ns.UI.tab, ns.UI.guideSel = "dungeons", "chromatic-breastplate"
+    local g = ns.Views.dungeons()
+    eq(g.buttons[3].enabled, true)
+    g.buttons[3].onClick()
+    has(setCalls[#setCalls].name, "Sideline: ")
+    eq(#setCalls[#setCalls].items, 4)
+    ns.UI.guideSel = nil
+end)
+
+test("wish list: slash command and shift-click into the box", function()
+    local extra = fakeWorld()
+    local ns, env = boot(extra)
+    env.SlashCmdList.SIDELINE("merk 12345")
+    eq(ns.Wish.Has(12345), true)
+    eq(ns.UI.tab, "wish")
+    has(STUB.lastPrint, "Merkliste")
+    ns.UI.Show("wish")
+    local box = ns.UI.frame.box
+    box.HasFocus = function() return true end
+    eq(ns.UI.InsertLink("|Hitem:4711::|h[x]|h"), true)
+    eq(ns.UI.wishText, "|Hitem:4711::|h[x]|h")
+    local v = ns.Views.wish()
+    has(v.rows[1].text, "Merken")
+    v.rows[1].onClick()
+    eq(ns.Wish.Has(4711), true)
 end)
 
 print(string.format("%d passed, %d failed", passed, failures))

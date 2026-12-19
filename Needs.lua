@@ -63,10 +63,14 @@ end
 function Needs.RememberBank()
     if not ns.char then return end
     ns.char.bank = ns.char.bank or {}
-    for _, n in ipairs(Needs.List(true)) do
-        local bags = count(n.item, false)
-        ns.char.bank[n.item] = math.max(0, count(n.item, true) - bags)
-        if ns.char.bank[n.item] == 0 then ns.char.bank[n.item] = nil end
+    local items = {}
+    for _, n in ipairs(Needs.List(true)) do items[#items + 1] = n.item end
+    -- and the wish list (Wish.lua)
+    for _, id in ipairs(ns.Wish and ns.Wish.List() or {}) do items[#items + 1] = id end
+    for _, item in ipairs(items) do
+        local bags = count(item, false)
+        ns.char.bank[item] = math.max(0, count(item, true) - bags)
+        if ns.char.bank[item] == 0 then ns.char.bank[item] = nil end
     end
 end
 

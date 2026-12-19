@@ -346,6 +346,12 @@ local function guideDetail(d, v)
                      onClick = function() ns.Dungeons.Start(d.key) end }
     v.buttons[2] = { label = L.GUIDE_BACK, enabled = true,
                      onClick = function() ns.UI.guideSel = nil; ns.UI.offset = 0; ns.UI.Render() end }
+    -- what's still missing to a Craftline collection list (to gather or craft with the group)
+    if #bring > 0 then
+        v.buttons[3] = { label = L.WISH_TO_CRAFTLINE, enabled = ns.Wish.CraftlineApi() ~= nil, primary = false,
+                         tip = { L.WISH_TO_CRAFTLINE, ns.Wish.CraftlineApi() and L.GUIDE_CRAFTLINE_TIP or L.WISH_NO_CRAFTLINE },
+                         onClick = function() ns.Wish.BringToCraftline(d, true) end }
+    end
 end
 
 function Views.dungeons()
@@ -399,5 +405,116 @@ function Views.dungeons()
         v.buttons[i] = { label = L["GUIDE_FILTER_" .. k], enabled = true, primary = (filter == k),
                          onClick = function() UI.guideFilter = k; UI.offset = 0; UI.Render() end }
     end
+    return v
+end
+
+---------------------------------------------------------------------------
+-- the wish list (Wish.lua): add by name, ID or link; mine with have/where
+-- from; what the group still misses. A click opens one item.
+local SRC_COLOR = { quest = GREEN, questdone = GREY, questother = GREY, craft = BLUE, drop = ORANGE, unknown = GREY }
+
+local function haveText(h)
+    local L = ns.L
+    if h.done then return col(GREEN, h.worn and L.WISH_WORN or L.NEED_OK) end
+    if h.have > 0 and h.bags + (h.worn and 1 or 0) >= h.want then return col(GREEN, L.NEED_OK) end
+    if h.bank > 0 then return col(ORANGE, L.NEED_BANK) end
+    return col(RED, L.NEED_MISSING_SHORT)
+end
+
+local function wishDetail(id, v)
+    local L, UI = ns.L, ns.UI
+    local h = ns.Wish.Have(id)
+    local sources = ns.Wish.Sources(id)
+    v.message = L.WISH_DETAIL_HEAD
+    v.rows[#v.rows + 1] = {
+        text = itemName(id) .. (h.want > 1 and (" x" .. h.want) or ""),
+        info = haveText(h) .. "  " .. col(GREY, string.format(L.NEED_TIP_COUNT, h.want, h.bags, h.bank)),
+        tip = { itemName(id), string.format(L.NEED_TIP_COUNT, h.want, h.bags, h.bank) },
+    }
+    local quest
+    for _, s in ipairs(sources) do
+        if s.kind == "quest" then quest = s end
+        v.rows[#v.rows + 1] = {
+            text = "   " .. col(SRC_COLOR[s.kind] or GREY, L["WISH_KIND_" .. s.kind]),
+            info = s.text,
+            tip = { L["WISH_KIND_" .. s.kind], s.text, s.kind == "quest" and L.ITEM_TIP or nil },
+            onClick = s.kind == "quest" and function() ns.ItemGuide.Start(id) end or nil,
+        }
+    end
+    local who = ns.Wish.WantedBy(id)
+    if #who > 0 then
+        v.rows[#v.rows + 1] = { text = col(BLUE, L.WISH_WANTED_BY), info = table.concat(who, ", ") }
+    end
+    v.buttons[1] = { label = L.WISH_GUIDE, enabled = quest ~= nil, tip = { L.WISH_GUIDE, quest and quest.text or L.ITEM_NO_QUEST },
+                     onClick = function() ns.ItemGuide.Start(id) end }
+    v.buttons[2] = { label = L.WISH_REMOVE, enabled = true, primary = false,
+                     onClick = function() ns.Wish.Remove(id); UI.wishSel = nil; UI.offset = 0; UI.Render() end }
+    v.buttons[3] = { label = L.GUIDE_BACK, enabled = true, primary = false,
+                     onClick = function() UI.wishSel = nil; UI.offset = 0; UI.Render() end }
+end
+
+function Views.wish()
+    local L, UI = ns.L, ns.UI
+    local v = { rows = {}, buttons = {} }
+    if UI.wishSel and ns.Wish.Has(UI.wishSel) then wishDetail(UI.wishSel, v); return v end
+    UI.wishSel = nil
+    v.search = true
+
+    -- typed in: items to add
+    local text = UI.wishText or ""
+    for _, id in ipairs(text ~= "" and ns.Wish.Find(text, 5) or {}) do
+        local on = ns.Wish.Has(id)
+        v.rows[#v.rows + 1] = {
+            text = col(on and GREY or GREEN, on and L.WISH_ON or L.WISH_ADD) .. "  " .. itemName(id),
+            info = ns.Wish.Sources(id)[1].text,
+            tip = { itemName(id), on and L.WISH_ON_TIP or L.WISH_ADD_TIP },
+            onClick = not on and function()
+                ns.Wish.Add(id)
+                UI.wishText = ""
+                if UI.frame and UI.frame.box then UI.frame.box:SetText("") end
+                UI.Render()
+            end or nil,
+        }
+    end
+
+    local list = ns.Wish.List()
+    local missing = 0
+    for _, id in ipairs(list) do
+        local h = ns.Wish.Have(id)
+        if not h.done then missing = missing + 1 end
+        local src = ns.Wish.Sources(id)[1]
+        v.rows[#v.rows + 1] = {
+            text = haveText(h) .. "  " .. itemName(id) .. (h.want > 1 and (" x" .. h.want) or ""),
+            info = col(SRC_COLOR[src.kind] or GREY, L["WISH_KIND_" .. src.kind]) .. " · " .. src.text,
+            tip = { itemName(id), src.text, L.WISH_OPEN },
+            onClick = function() UI.wishSel = id; UI.offset = 0; UI.Render() end,
+        }
+    end
+
+    -- the group: what the others still miss
+    local theirs = {}
+    for who, p in pairs(ns.Group and ns.Group.Peers() or {}) do
+        for id in pairs(p.wish or {}) do theirs[#theirs + 1] = { who = who, id = id } end
+    end
+    table.sort(theirs, function(a, b) if a.who ~= b.who then return a.who < b.who end return a.id < b.id end)
+    if #theirs > 0 then
+        v.rows[#v.rows + 1] = { text = col(BLUE, L.WISH_GROUP_HEAD), info = "" }
+        for _, t in ipairs(theirs) do
+            local src = ns.Wish.Sources(t.id)[1]
+            v.rows[#v.rows + 1] = {
+                text = "   " .. col(BLUE, t.who) .. ":  " .. itemName(t.id),
+                info = col(SRC_COLOR[src.kind] or GREY, L["WISH_KIND_" .. src.kind]) .. " · " .. src.text,
+                tip = { itemName(t.id), t.who, src.text },
+            }
+        end
+    end
+
+    if #list == 0 and text == "" then v.message = L.WISH_EMPTY
+    else v.message = L.WISH_HEAD end
+    if #list > 0 then v.summary = string.format(L.WISH_SUMMARY, #list, missing) end
+    local api = ns.Wish.CraftlineApi()
+    v.buttons[1] = { label = L.WISH_TO_CRAFTLINE, enabled = api ~= nil and missing > 0,
+                     tip = { L.WISH_TO_CRAFTLINE, api and L.WISH_CRAFTLINE_TIP or L.WISH_NO_CRAFTLINE },
+                     onClick = function() ns.Wish.SendToCraftline(true) end }
     return v
 end

@@ -7,6 +7,7 @@ local _, ns = ...
 --   n^<proto>^<ids>      quests I could take nearby (for group fillers)
 --   c^<proto>^<ids>      my catch-up list (missing prerequisites, skipped quests)
 --   w^<proto>^<ids>      quests in my log and coming guides (bag check: who needs an item)
+--   m^<proto>^<item ids> items on my wish list I still miss (Wish.lua)
 --   p^<proto>^f|c^<name>^<ids>^<travel>  I started this mini guide (f: fillers, c: catch-up):
 --                         travel: "2>F58-30,T3;2<F30-58" (before accept / before turn-in of pick 2)
 --                         everyone builds the same guide under the same name,
@@ -102,9 +103,16 @@ function Group.Publish(force)
     -- the quests my guide takes next, and whether I can take them (Share.lua)
     send("e", "e^" .. PROTO .. "^" .. ns.Share.Encode(ns.Share.Upcoming()), force)
     -- my next steps by line, and the ones only I have (Extra.lua)
+    Group.PublishWish(force)
     local mine = ns.Extra.Mine()
     send("l", "l^" .. PROTO .. "^" .. ns.Extra.EncodeLines(mine), force)
     Group.SendExtras(mine, force)
+end
+
+-- my wish list, the items I still miss
+function Group.PublishWish(force)
+    if not (api and Group.Active()) then return end
+    send("m", "m^" .. PROTO .. "^" .. idsString(ns.Wish.Missing(), room(8)), force)
 end
 
 ---------------------------------------------------------------------------
@@ -168,6 +176,8 @@ function Group.OnMessage(sender, payload)
         p.catchup = parseIds(f[3])
     elseif kind == "w" then
         p.wants = set(parseIds(f[3]))
+    elseif kind == "m" then
+        p.wish = set(parseIds(f[3]))
     elseif kind == "e" then
         p.share = ns.Share.Decode(f[3])
     elseif kind == "l" then

@@ -94,6 +94,7 @@ ns.defaults = {
     minimapButton = true,
     travel = true,
     needWarn = true,
+    wishTip = true,      -- item tooltip: who has it on their wish list
     extraWarn = true,    -- chat: someone in the group has steps the others don't     -- chat: a coming quest needs an item from the bank / that's gone           -- catch-up guides: flights, zeppelins and boats as steps
     look = "auto",           -- auto: EllesmereUI / ElvUI / RestedXP theme when there; own: Sideline's
     ownLook = false,

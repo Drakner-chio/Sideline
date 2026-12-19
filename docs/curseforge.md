@@ -57,6 +57,13 @@
 - **A guide for any quest reward:** type the item (name, ID or link) – Sideline builds the guide through its whole quest chain
 - Loads like any RestedXP guide, so the whole group follows it with Syncline. Inside a dungeon you tick the steps RestedXP can't see
 
+### Wish list
+
+- Put the items you want on a **wish list** – picked from a BiS list or in the game: type a name or ID, or shift-click an item
+- For each item: do you have it (bags, bank, worn), and **where it comes from** – a quest (Sideline builds the guide), a crafter in your group (with **Craftline**) or a drop
+- With Syncline you see what your group still needs, and the **item tooltip** says who wants it – handy when it drops
+- **To Craftline:** your missing items – or what a guide wants you to bring – go on a Craftline collection list, so the group can gather or craft them
+
 ### Bag check – and what to bring along
 
 - For **every quest item** in your bags: **keep** – with the quest in your log, the **coming RestedXP guide** or the **group member** that still needs it – **starts a quest**, **optional** (its quest is open but not in your coming guides) or **can go** (every quest done)
@@ -88,6 +95,7 @@
 - **RestedXP Guides** and **QuestieDB** (required) – Sideline reads its quest data through QuestieDB's public API. Questie itself is not needed.
 - **Syncline** (optional) for the group features – everyone in the group needs Sideline (the same version – Sideline tells you if someone's differs) and Syncline 0.22 or newer.
 - **TomTom** (optional) for arrows to quest givers.
+- **Craftline** (optional) for crafters and collection lists from the wish list.
 
 Made for **World of Warcraft: Forever**.
 
@@ -106,9 +114,10 @@ Made for **World of Warcraft: Forever**.
 | `/sdl look` | own look or your skin's |
 | `/sdl options` | settings |
 | `/sdl item <link/ID/name>` | guide for an item: the quest that rewards it and its chain |
+| `/sdl wish <link/ID/name>` | put an item on your wish list (without an item: open it) |
 | `/sdl version` | versions of Sideline, QuestieDB, RestedXP, Syncline, TomTom (handy for bug reports) |
 
-German clients can use the German words too (`/sdl prüfen`, `/sdl taschen`, `/sdl ketten`, `/sdl abgabe`, `/sdl suche`, `/sdl optionen`).
+German clients can use the German words too (`/sdl prüfen`, `/sdl taschen`, `/sdl ketten`, `/sdl abgabe`, `/sdl merk`, `/sdl suche`, `/sdl optionen`).
 
 Minimap button: left click opens the window, right click the guide check, shift + left click the bag check, drag to move it.
 

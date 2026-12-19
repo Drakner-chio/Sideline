@@ -146,6 +146,7 @@ function O.Build(panel)
     add(L.OPT_TRAVEL, L.OPT_TRAVEL_HELP, "travel")
     add(L.OPT_NEED_WARN, L.OPT_NEED_WARN_HELP, "needWarn")
     add(L.OPT_EXTRA_WARN, L.OPT_EXTRA_WARN_HELP, "extraWarn")
+    add(L.OPT_WISH_TIP, L.OPT_WISH_TIP_HELP, "wishTip")
     add(L.OPT_OWNLOOK, L.OPT_OWNLOOK_HELP, "ownLook", function()
         ns.db.look = ns.db.ownLook and "own" or "auto"
         ns.UI.Restyle()

@@ -57,6 +57,13 @@
 - **Ein Guide für jede Questbelohnung:** Gegenstand eingeben (Name, ID oder Link) – Sideline baut den Guide durch die ganze Questkette
 - Lädt wie jeder RestedXP-Guide, die ganze Gruppe folgt ihm also mit Syncline. Im Dungeon hakst du die Schritte ab, die RestedXP nicht sieht
 
+### Merkliste
+
+- Setz die Teile, die du willst, auf eine **Merkliste** – ausgesucht auf einer BiS-Liste oder im Spiel: Name oder ID tippen oder Gegenstand mit Umschalt-Klick einfügen
+- Zu jedem Teil: hast du es (Taschen, Bank, angelegt), und **woher es kommt** – eine Quest (Sideline baut den Guide), jemand in der Gruppe, der es herstellen kann (mit **Craftline**), oder ein Drop
+- Mit Syncline siehst du, was deine Gruppe noch braucht, und der **Gegenstands-Tooltip** zeigt, wer das Teil sucht – praktisch, wenn es droppt
+- **Nach Craftline:** deine fehlenden Teile – oder was ein Guide zum Mitbringen will – landen auf einer Craftline-Sammelliste, damit die Gruppe sie sammeln oder herstellen kann
+
 ### Taschen-Check – und was du mitbringen musst
 
 - Für **jeden Questgegenstand** in deinen Taschen: **behalten** – mit der Quest im Log, dem **kommenden RestedXP-Guide** oder dem **Mitspieler**, der ihn noch braucht –, **startet eine Quest**, **optional** (Quest offen, aber nicht in deinen kommenden Guides) oder **kann weg** (alle Quests erledigt)
@@ -88,6 +95,7 @@
 - **RestedXP Guides** und **QuestieDB** (Pflicht) – Sideline liest die Questdaten über die öffentliche Schnittstelle von QuestieDB. Questie selbst wird nicht gebraucht.
 - **Syncline** (optional) für die Gruppenfunktionen – alle in der Gruppe brauchen Sideline (dieselbe Version – Sideline sagt Bescheid, wenn jemand eine andere hat) und Syncline 0.22 oder neuer.
 - **TomTom** (optional) für Pfeile zu Questgebern.
+- **Craftline** (optional) für Hersteller und Sammellisten aus der Merkliste.
 
 Gemacht für **World of Warcraft: Forever**.
 
@@ -106,9 +114,10 @@ Gemacht für **World of Warcraft: Forever**.
 | `/sdl look` | eigener Look oder der deines Skins |
 | `/sdl optionen` | Einstellungen |
 | `/sdl gegenstand <Link/ID/Name>` | Guide für einen Gegenstand: die Quest, die ihn gibt, und ihre Kette |
+| `/sdl merk <Link/ID/Name>` | Gegenstand auf die Merkliste setzen (ohne Gegenstand: Merkliste öffnen) |
 | `/sdl version` | Versionen von Sideline, QuestieDB, RestedXP, Syncline, TomTom (praktisch für Fehlermeldungen) |
 
-Die englischen Befehle gehen auch (`/sdl check`, `/sdl bags`, `/sdl chains`, `/sdl turnin`, `/sdl search`, `/sdl options`).
+Die englischen Befehle gehen auch (`/sdl check`, `/sdl bags`, `/sdl chains`, `/sdl turnin`, `/sdl wish`, `/sdl search`, `/sdl options`).
 
 Minimap-Knopf: Linksklick öffnet das Fenster, Rechtsklick den Guide-Check, Umschalt + Linksklick den Taschen-Check, ziehen verschiebt ihn.
 

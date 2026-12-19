@@ -6,14 +6,14 @@ local _, ns = ...
 local UI = {}
 ns.UI = UI
 
-UI.TABS = { "gaps", "check", "search", "bags", "chains", "dungeons" }
+UI.TABS = { "gaps", "check", "search", "bags", "chains", "dungeons", "wish" }
 UI.tab = "gaps"
 UI.offset = 0
 UI.searchText = ""
 
 local ROWS = 9
 local ROW_H = 34
-local WIDTH, HEIGHT = 460, 500
+local WIDTH, HEIGHT = 530, 500
 local PAD = 12
 
 function UI.Create()
@@ -39,8 +39,7 @@ function UI.Create()
     box:SetScript("OnTextChanged", function(self, user)
         if not user then return end
         -- the Guides tab has its own search
-        if UI.tab == "dungeons" then UI.guideText = self:GetText() or ""
-        else UI.searchText = self:GetText() or "" end
+        UI.SetBoxText(self:GetText() or "")
         UI.offset = 0
         UI.Render()
     end)
@@ -146,7 +145,7 @@ function UI.Render()
     if model.search then
         f.box:ClearAllPoints()
         f.box:SetPoint("TOPLEFT", PAD, y)
-        local want = (UI.tab == "dungeons" and UI.guideText or UI.searchText) or ""
+        local want = UI.BoxText()
         if (f.box:GetText() or "") ~= want then f.box:SetText(want) end
         f.box:Show()
         y = y - 32
@@ -228,6 +227,42 @@ function UI.SetSearch(text)
     UI.Create():Show()
     if UI.frame.box then UI.frame.box:SetText(UI.searchText) end
     UI.Render()
+end
+
+-- the Guides and wish list tabs have their own search text
+function UI.BoxText()
+    if UI.tab == "dungeons" then return UI.guideText or "" end
+    if UI.tab == "wish" then return UI.wishText or "" end
+    return UI.searchText or ""
+end
+
+function UI.SetBoxText(text)
+    if UI.tab == "dungeons" then UI.guideText = text
+    elseif UI.tab == "wish" then UI.wishText = text
+    else UI.searchText = text end
+end
+
+-- shift-click on an item while typing in Sideline's box: the link goes in
+function UI.InsertLink(link)
+    local box = UI.frame and UI.frame.box
+    if type(link) ~= "string" or not (box and UI.IsShown() and box:IsShown()) then return false end
+    if not ns.IsTrue(ns.CallMethod(box, "HasFocus")) then return false end
+    box:SetText(link)
+    UI.SetBoxText(link)
+    UI.offset = 0
+    UI.Render()
+    return true
+end
+
+local linkHooked = false
+function UI.HookLinks()
+    if linkHooked or not _G.hooksecurefunc then return end
+    linkHooked = true
+    if type(_G.ChatEdit_InsertLink) == "function" then
+        _G.hooksecurefunc("ChatEdit_InsertLink", function(link) UI.InsertLink(link) end)
+    elseif type(_G.ChatFrameUtil) == "table" and type(_G.ChatFrameUtil.InsertLink) == "function" then
+        _G.hooksecurefunc(_G.ChatFrameUtil, "InsertLink", function(link) UI.InsertLink(link) end)
+    end
 end
 
 function UI.Hide() if UI.frame then UI.frame:Hide() end end

@@ -39,6 +39,7 @@ Needs.lua
 TurnIn.lua
 Dungeons.lua
 ItemGuide.lua
+Wish.lua
 QuestSource.lua
 Views.lua
 UI.lua
