@@ -362,6 +362,25 @@ function Views.dungeons()
             }
         end
     end
+    -- an item typed (or shift-clicked) in: a guide for it, built from its quest chain
+    local items = (UI.guideText or "") ~= "" and ns.ItemGuide.Find(UI.guideText, 6) or {}
+    for _, id in ipairs(items) do
+        local plan = ns.ItemGuide.Plan(id)
+        local name = ns.Needs.ItemPlainName(id) or ("#" .. id)
+        local info
+        if plan.chain then
+            info = string.format(L.ITEM_ROW_INFO, ns.QuestLabel(plan.quest), #plan.chain)
+        else
+            info = plan.why or L.ITEM_NO_QUEST
+        end
+        v.rows[#v.rows + 1] = {
+            text = col(plan.chain and GREEN or GREY, string.format(L.ITEM_ROW, name)),
+            info = info,
+            tip = { name, info, plan.chain and L.ITEM_TIP or nil },
+            onClick = plan.chain and function() ns.ItemGuide.Start(id) end or nil,
+        }
+        shown = shown + 1
+    end
     v.message = shown == 0 and L.GUIDE_NONE or L.DUNGEONS_HEAD
     for i, k in ipairs(KINDS) do
         v.buttons[i] = { label = L["GUIDE_FILTER_" .. k], enabled = true, primary = (filter == k),

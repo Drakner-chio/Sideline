@@ -53,7 +53,7 @@ function GuideBuilder.NameFor(kind, ids, travel)
     local list = {}
     for i, id in ipairs(ids or {}) do list[i] = tostring(id) end
     local key = "v" .. GuideBuilder.FORMAT .. ":" .. kind .. ":" .. table.concat(list, ",") .. (travel and travel ~= "" and ("/" .. travel) or "")
-    local letter = kind == "catchup" and "C" or kind == "turnin" and "T" or "F"
+    local letter = kind == "catchup" and "C" or kind == "turnin" and "T" or kind == "item" and "I" or "F"
     return GuideBuilder.NAME .. " " .. letter .. "-" .. hash(key)
 end
 

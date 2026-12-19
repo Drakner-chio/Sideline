@@ -54,6 +54,7 @@
 - Ein Tab **Guides** mit zusätzlichen RestedXP-Guides – Suche und Filter nach Dungeon, Questreihe oder Ausrüstung: **Düsterbruch Nord, Tribut-Run**, die Questreihe **Hyjal: Der Stab des Berges**, die **Brustplatte des Chromatischen Drachenschwarms**
 - Was du mitbringen musst, in deinen Taschen geprüft (Schlüssel, Teile für die Falle, Mats für den Ogeranzug, etwas für die innere Tür), dann jeder Schritt der Reihe nach: wen nicht angreifen, wo vorbeischleichen, die Falle, der Ogeranzug, nur König Gordok – und die Tributtruhe
 - Questreihen in der richtigen Reihenfolge, mit Questgebern, Pfeilen und Zielen aus QuestieDB
+- **Ein Guide für jede Questbelohnung:** Gegenstand eingeben (Name, ID oder Link) – Sideline baut den Guide durch die ganze Questkette
 - Lädt wie jeder RestedXP-Guide, die ganze Gruppe folgt ihm also mit Syncline. Im Dungeon hakst du die Schritte ab, die RestedXP nicht sieht
 
 ### Taschen-Check – und was du mitbringen musst
@@ -104,6 +105,7 @@ Gemacht für **World of Warcraft: Forever**.
 | `/sdl minimap` | Minimap-Knopf zeigen oder verstecken |
 | `/sdl look` | eigener Look oder der deines Skins |
 | `/sdl optionen` | Einstellungen |
+| `/sdl gegenstand <Link/ID/Name>` | Guide für einen Gegenstand: die Quest, die ihn gibt, und ihre Kette |
 | `/sdl version` | Versionen von Sideline, QuestieDB, RestedXP, Syncline, TomTom (praktisch für Fehlermeldungen) |
 
 Die englischen Befehle gehen auch (`/sdl check`, `/sdl bags`, `/sdl chains`, `/sdl turnin`, `/sdl search`, `/sdl options`).

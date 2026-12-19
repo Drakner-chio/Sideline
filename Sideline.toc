@@ -38,6 +38,7 @@ Extra.lua
 Needs.lua
 TurnIn.lua
 Dungeons.lua
+ItemGuide.lua
 QuestSource.lua
 Views.lua
 UI.lua

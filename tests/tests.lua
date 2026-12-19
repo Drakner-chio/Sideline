@@ -1626,5 +1626,51 @@ test("scripted guide: order by hand, quest givers and objectives from QuestieDB"
     eq(loaded.group, "Sideline Guides")
 end)
 
+test("item guide: the quest that rewards it and its missing chain", function()
+    local extra, result = chainWorld()
+    -- item 999 is the reward of 302; item 950 is only an objective of 301
+    extra.LibQuestieDB.Item.relatedQuests = function(id)
+        if id == 999 then return { 302 } end
+        if id == 950 then return { 301 } end
+    end
+    extra.LibQuestieDB.Item.GetAllIds = function() return { 950, 999, 5 } end
+    local objectives = extra.LibQuestieDB.Quest.objectives
+    extra.LibQuestieDB.Quest.objectives = function(id)
+        if id == 301 then return { nil, nil, { { 950, "x", 3 } } } end
+        return objectives and objectives(id)
+    end
+    STUB.level = 6
+    local ns = boot(extra)
+    ns.Refresh(true)
+    eq(table.concat(ns.ItemGuide.Rewards(999), ","), "302")
+    eq(#ns.ItemGuide.Rewards(950), 0, "an objective isn't a reward")
+    local plan = ns.ItemGuide.Plan(999)
+    eq(plan.quest, 302)
+    eq(table.concat(plan.chain, ","), "300,301,302")
+    -- found by ID, link or name
+    eq(ns.ItemGuide.Find("999")[1], 999)
+    eq(ns.ItemGuide.Find("|cffa335ee|Hitem:999::::::::60:::::|h[Item999]|h|r")[1], 999)
+    eq(ns.ItemGuide.Find("item99")[1], 999)
+    eq(#ns.ItemGuide.Find("item95"), 0, "no quest gives it")
+    -- in the Guides search
+    ns.UI.guideSel, ns.UI.guideFilter, ns.UI.guideText = nil, "all", "item999"
+    local v = ns.Views.dungeons()
+    local row = v.rows[#v.rows]
+    has(row.text, "Guide für Item999 bauen")
+    has(row.info, "Belohnung von Kette 3 – 3 Quests")
+    ns.UI.guideText = ""
+    -- start it
+    eq(ns.ItemGuide.Start(999), true)
+    local text = result()
+    has(text, "#displayname Sideline: Item999\n")
+    has(text, "#name Sideline I-")
+    has(text, ".accept 300"); has(text, ".turnin 302")
+    if text:find(".accept 301", 1, true) < text:find(".turnin 300", 1, true) then error("chain out of order") end
+    -- not a quest reward
+    STUB.lastPrint = nil
+    eq(ns.ItemGuide.Start(950), false)
+    has(STUB.lastPrint, "keine Quest gibt ihn")
+end)
+
 print(string.format("%d passed, %d failed", passed, failures))
 return failures

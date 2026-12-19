@@ -234,10 +234,11 @@ local function withObjectives(picks)
 end
 
 -- route: Route.Build's stops; code: Route.Encode (start + travel), also the plan's
-function ns.BuildGuide(picks, kind, main, name, route, code)
+function ns.BuildGuide(picks, kind, main, name, route, code, title)
     withObjectives(picks)
     name = name or ns.GuideBuilder.NameFor(kind, ids(picks), code or travelCode(picks))
-    local display = string.format(kind == "catchup" and L.G_TITLE_CATCHUP or kind == "turnin" and L.G_TITLE_TURNIN
+    local display = kind == "item" and string.format(L.G_TITLE_ITEM, tostring(title or "?"))
+        or string.format(kind == "catchup" and L.G_TITLE_CATCHUP or kind == "turnin" and L.G_TITLE_TURNIN
         or L.G_TITLE_FILL, #picks)
     local start = code and ns.Route.DecodeStart(code) or nil
     local text = ns.GuideBuilder.Build(picks, main, name, L,
@@ -263,7 +264,7 @@ function ns.StartGuide(picks, kind, main, opts)
     if not (picks and #picks > 0) then return false end
     main = main or mainGuide()
     -- a turn-in run is my own quest log: not for the group
-    local forGroup = kind ~= "turnin" and ns.Group and ns.Group.Active()
+    local forGroup = kind ~= "turnin" and kind ~= "item" and ns.Group and ns.Group.Active()
     if forGroup then
         picks = ns.Group.Fit(picks)
     end
@@ -271,7 +272,7 @@ function ns.StartGuide(picks, kind, main, opts)
     local start = ns.Geo.Player()
     withObjectives(picks)
     local route = ns.Route.Build(picks, start, { turninOnly = kind == "turnin", extra = opts.extra })
-    if (kind == "catchup" or kind == "turnin") and ns.Opt("travel") then
+    if (kind == "catchup" or kind == "turnin" or kind == "item") and ns.Opt("travel") then
         local ctx = ns.Travel.Context(playerXP())
         zoneNames(ctx)
         ns.Route.AddTravel(route, start, ctx)
@@ -282,7 +283,7 @@ function ns.StartGuide(picks, kind, main, opts)
         for _, st in ipairs(route) do st.travel = nil end
         code = ns.Route.Encode(start, route)
     end
-    local text, name = ns.BuildGuide(picks, kind, main, nil, route, code)
+    local text, name = ns.BuildGuide(picks, kind, main, nil, route, code, opts.title)
     if forGroup then ns.Group.Announce(kind, name, ids(picks), code) end
     if RXPA.StartGuide(text, name) then
         ns.Print(string.format(L.STARTED, tostring(main and main.name or "?")))
@@ -540,6 +541,10 @@ SlashCmdList["SIDELINE"] = function(msg)
         ns.UI.Restyle()
     elseif cmd == "version" or cmd == "ver" or cmd == "v" then
         ns.PrintVersion()
+    elseif cmd == "item" or cmd == "gegenstand" then
+        -- a guide for an item: link (shift-click), ID or name
+        local found = ns.ItemGuide.Find(rest, 1)
+        if found[1] then ns.ItemGuide.Start(found[1]) else ns.Print(L.ITEM_NOT_FOUND) end
     elseif cmd == "turnin" or cmd == "abgabe" or cmd == "abgeben" then
         ns.StartTurnIns()
     elseif cmd == "help" or cmd == "hilfe" then

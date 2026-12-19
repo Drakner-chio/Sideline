@@ -2,6 +2,7 @@
 
 ## 0.4.13 – 2026-12-19
 
+- **Guide for an item:** type an item into the Guides search (name, ID or an item link) – for quest rewards Sideline offers *Build a guide for …*: the quest that gives it and every quest of its chain you still miss, in an order that works, with the way, travel steps and objectives (the same route as a catch-up guide). Also `/sdl item <link, ID or name>`. Items that only drop have no guide; quests done, or not for your race or class, are said.
 - **Guides tab, reworked:** a list with a **search box** (title, description and the items a guide needs) and a **filter** – All, Dungeons, Quest lines, Gear. Click a guide to open it: what it's for, what to bring (with you / in the bank / missing) and *Load guide*; *Back* returns to the list. Room for as many guides as come.
 - **New gear guide: Breastplate of the Chromatic Flight.** The chain from Awbee in Upper Blackrock Spire via Haleh on Mazthoril to Jeziba in Andorhal and the Catalogue of the Wayward, then the breastplate. Checklist for the materials: Chromatic Carapace (Gyth, very rare), 10 Brilliant Chromatic Scales, 10 Blood of Heroes, 10 Frayed Abomination Stitchings.
 

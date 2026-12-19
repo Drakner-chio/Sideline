@@ -54,6 +54,7 @@
 - A **Guides** tab with extra RestedXP guides – search and filter by dungeon, quest line or gear: **Dire Maul North, tribute run**, the quest line **Mount Hyjal: The Staff of the Mountain**, the **Breastplate of the Chromatic Flight**
 - What to bring, checked in your bags (key, trap parts, ogre suit mats, something for the inner door), then every step in order: who not to attack, where to sneak past, the trap, the ogre suit, King Gordok only – and the tribute chest
 - Quest lines in the right order, with quest givers, arrows and objectives from QuestieDB
+- **A guide for any quest reward:** type the item (name, ID or link) – Sideline builds the guide through its whole quest chain
 - Loads like any RestedXP guide, so the whole group follows it with Syncline. Inside a dungeon you tick the steps RestedXP can't see
 
 ### Bag check – and what to bring along
@@ -104,6 +105,7 @@ Made for **World of Warcraft: Forever**.
 | `/sdl minimap` | show or hide the minimap button |
 | `/sdl look` | own look or your skin's |
 | `/sdl options` | settings |
+| `/sdl item <link/ID/name>` | guide for an item: the quest that rewards it and its chain |
 | `/sdl version` | versions of Sideline, QuestieDB, RestedXP, Syncline, TomTom (handy for bug reports) |
 
 German clients can use the German words too (`/sdl prüfen`, `/sdl taschen`, `/sdl ketten`, `/sdl abgabe`, `/sdl suche`, `/sdl optionen`).
