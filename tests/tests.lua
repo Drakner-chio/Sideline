@@ -1555,12 +1555,33 @@ test("dungeon guide: Dire Maul tribute – registered, same lines in German and 
     -- tab: checklist with what I have
     local v = ns.Views.dungeons()
     has(v.rows[1].text, "Düsterbruch Nord – Tribut-Run")
+    eq(v.search, true)
+    -- filter and search
+    ns.UI.guideFilter = "gear"
+    v = ns.Views.dungeons()
+    eq(#v.rows, 1); has(v.rows[1].text, "Brustplatte")
+    eq(v.buttons[4].primary, true)
+    ns.UI.guideFilter = "all"; ns.UI.guideText = "gordok"
+    v = ns.Views.dungeons()
+    eq(#v.rows, 1); has(v.rows[1].text, "Düsterbruch")
+    ns.UI.guideText = "nichtda"
+    v = ns.Views.dungeons()
+    eq(#v.rows, 0); has(v.message, "Kein Guide passt")
+    ns.UI.guideText = ""
+    -- a click opens the detail with the checklist
+    ns.Views.dungeons().rows[1].onClick()
+    eq(ns.UI.guideSel, "dmn-tribute")
+    v = ns.Views.dungeons()
+    eq(v.buttons[2].label, "Zurück")
     local all = {}
     for _, r in ipairs(v.rows) do all[#all + 1] = r.text end
     all = table.concat(all, "\n")
     has(all, "dabei|r  Item18249")
     has(all, "auf der Bank|r  Item3829")
     has(all, "fehlt|r  Item14048 x4")
+    -- back to the list
+    v.buttons[2].onClick()
+    eq(ns.UI.guideSel, nil)
     -- load it
     eq(ns.Dungeons.Start("dmn-tribute"), true)
     local _, loaded = result()
@@ -1594,6 +1615,12 @@ test("scripted guide: order by hand, quest givers and objectives from QuestieDB"
     -- 96321 … 93773 one after the other: each turned in before the next is taken
     local a2, t1 = hy:find(".accept 96131", 1, true), hy:find(".turnin 96321", 1, true)
     if not (t1 and a2 and t1 < a2) then error("chain out of order") end
+    local cb = ns.Dungeons.Text(ns.Dungeons.Get("chromatic-breastplate"))
+    has(cb, "#name Breastplate of the Chromatic Flight\n")
+    for _, id in ipairs({ 5160, 5161, 5162, 5164, 5166 }) do has(cb, ".accept " .. id .. " >>") end
+    has(cb, ".turnin 5166 >>")
+    has(cb, "Awbee|r auf dem Vorsprung hinter der Arena")
+    if cb:find(".turnin 5166", 1, true) < cb:find(".accept 5166", 1, true) then error("turn-in before accept") end
     eq(ns.Dungeons.Start("hyjal-staff"), true)
     local _, loaded = result()
     eq(loaded.group, "Sideline Guides")

@@ -288,47 +288,84 @@ function Views.chains()
 end
 
 ---------------------------------------------------------------------------
--- dungeon guides (Dungeons.lua): what they're for, what to bring, start
+-- extra guides (Dungeons.lua): a list with search and a filter by kind;
+-- a click opens one – what it's for, what to bring, load it
+local KINDS = { "all", "dungeon", "quests", "gear" }
+local KIND_COLOR = { dungeon = ORANGE, quests = BLUE, gear = GREEN }
+
+local function guideDetail(d, v)
+    local L = ns.L
+    v.message = d.about()
+    v.rows[#v.rows + 1] = {
+        text = col(KIND_COLOR[d.kind] or BLUE, d.title()),
+        info = L["GUIDE_KIND_" .. (d.kind or "quests")] .. " · " .. string.format(L.DUNGEON_LEVEL, d.level),
+        tip = { d.title(), d.about(), L.DUNGEON_TIP },
+        onClick = function() ns.Dungeons.Start(d.key) end,
+    }
+    local bring = ns.Dungeons.Bring(d)
+    if #bring > 0 then v.rows[#v.rows + 1] = { text = col(BLUE, L.GUIDE_BRING), info = "" } end
+    local doorOk, doorRows = false, {}
+    for _, b in ipairs(bring) do
+        local status
+        if b.have >= b.count then status = col(GREEN, L.NEED_OK)
+        elseif b.have + b.bank >= b.count then status = col(ORANGE, L.NEED_BANK)
+        elseif b.have > 0 then status = col(ORANGE, L.NEED_SHORT)
+        else status = col(b.door and GREY or RED, L.NEED_MISSING_SHORT) end
+        local row = {
+            text = "   " .. status .. "  " .. itemName(b.item) .. (b.count > 1 and (" x" .. b.count) or ""),
+            info = b.door and L.DUNGEON_DOOR or (b.one and L.DUNGEON_ONE or ""),
+            tip = { itemName(b.item), string.format(L.NEED_TIP_COUNT, b.count, b.have, b.bank),
+                    b.door and L.DUNGEON_DOOR_TIP or (b.one and L.DUNGEON_ONE_TIP) or nil },
+        }
+        if b.door then
+            if b.have >= b.count then doorOk = true end
+            doorRows[#doorRows + 1] = row
+        else
+            v.rows[#v.rows + 1] = row
+        end
+    end
+    local _, class = ns.Call(_G.UnitClass, "player")
+    if #doorRows > 0 and ns.Plain(class) == "ROGUE" then doorOk = true end
+    for _, r in ipairs(doorRows) do v.rows[#v.rows + 1] = r end
+    if doorOk then v.rows[#v.rows + 1] = { text = "   " .. col(GREEN, L.DUNGEON_DOOR_OK), info = "" } end
+    if not ns.Dungeons.Ready(d) then v.rows[#v.rows + 1] = { text = "   " .. col(GREY, L.NOT_READY), info = "" } end
+    v.buttons[1] = { label = L.DUNGEON_START, enabled = ns.Dungeons.Ready(d), tip = L.DUNGEON_TIP,
+                     onClick = function() ns.Dungeons.Start(d.key) end }
+    v.buttons[2] = { label = L.GUIDE_BACK, enabled = true,
+                     onClick = function() ns.UI.guideSel = nil; ns.UI.offset = 0; ns.UI.Render() end }
+end
+
 function Views.dungeons()
     local L = ns.L
     local v = { rows = {}, buttons = {} }
-    local DL = ns.Dungeons.LIST
-    v.message = L.DUNGEONS_HEAD
-    for i, d in ipairs(DL) do
-        v.rows[#v.rows + 1] = {
-            text = col(BLUE, d.title()) .. "  " .. col(GREY, string.format(L.DUNGEON_LEVEL, d.level)),
-            info = d.about(),
-            tip = { d.title(), d.about(), L.DUNGEON_TIP },
-            onClick = function() ns.Dungeons.Start(d.key) end,
-        }
-        -- what to bring: with you, in the bank, missing (one in the group is enough)
-        local doorOk, doorRows = false, {}
-        for _, b in ipairs(ns.Dungeons.Bring(d)) do
-            local status
-            if b.have >= b.count then status = col(GREEN, L.NEED_OK)
-            elseif b.have + b.bank >= b.count then status = col(ORANGE, L.NEED_BANK)
-            elseif b.have > 0 then status = col(ORANGE, L.NEED_SHORT)
-            else status = col(b.door and GREY or RED, L.NEED_MISSING_SHORT) end
-            local row = {
-                text = "   " .. status .. "  " .. itemName(b.item) .. (b.count > 1 and (" x" .. b.count) or ""),
-                info = b.door and L.DUNGEON_DOOR or (b.one and L.DUNGEON_ONE or ""),
-                tip = { itemName(b.item), string.format(L.NEED_TIP_COUNT, b.count, b.have, b.bank),
-                        b.door and L.DUNGEON_DOOR_TIP or L.DUNGEON_ONE_TIP },
+    local UI = ns.UI
+    local sel = UI.guideSel and ns.Dungeons.Get(UI.guideSel)
+    if sel then guideDetail(sel, v); return v end
+
+    v.search = true
+    local filter = UI.guideFilter or "all"
+    local words = {}
+    for w in tostring(UI.guideText or ""):lower():gmatch("%S+") do words[#words + 1] = w end
+    local shown = 0
+    for _, d in ipairs(ns.Dungeons.LIST) do
+        local hay = ns.Dungeons.SearchText(d)
+        local ok = filter == "all" or d.kind == filter
+        for _, w in ipairs(words) do if ok and not hay:find(w, 1, true) then ok = false end end
+        if ok then
+            shown = shown + 1
+            local ready = ns.Dungeons.Ready(d)
+            v.rows[#v.rows + 1] = {
+                text = col(KIND_COLOR[d.kind] or BLUE, d.title()) .. "  " .. col(GREY, string.format(L.DUNGEON_LEVEL, d.level)),
+                info = L["GUIDE_KIND_" .. (d.kind or "quests")] .. (ready and "" or (" · " .. L.NOT_READY)) .. " – " .. d.about(),
+                tip = { d.title(), d.about(), L.GUIDE_OPEN },
+                onClick = function() UI.guideSel = d.key; UI.offset = 0; UI.Render() end,
             }
-            if b.door then
-                if b.have >= b.count then doorOk = true end
-                doorRows[#doorRows + 1] = row
-            else
-                v.rows[#v.rows + 1] = row
-            end
         end
-        local _, class = ns.Call(_G.UnitClass, "player")
-        if #doorRows > 0 and ns.Plain(class) == "ROGUE" then doorOk = true end
-        for _, r in ipairs(doorRows) do v.rows[#v.rows + 1] = r end
-        if doorOk then v.rows[#v.rows + 1] = { text = "   " .. col(GREEN, L.DUNGEON_DOOR_OK), info = "" } end
-        if not ns.Dungeons.Ready(d) then v.rows[#v.rows + 1] = { text = "   " .. col(GREY, L.NOT_READY), info = "" } end
-        v.buttons[#v.buttons + 1] = { label = #DL > 1 and d.title() or L.DUNGEON_START, enabled = ns.Dungeons.Ready(d),
-                                      onClick = function() ns.Dungeons.Start(d.key) end, tip = L.DUNGEON_TIP }
+    end
+    v.message = shown == 0 and L.GUIDE_NONE or L.DUNGEONS_HEAD
+    for i, k in ipairs(KINDS) do
+        v.buttons[i] = { label = L["GUIDE_FILTER_" .. k], enabled = true, primary = (filter == k),
+                         onClick = function() UI.guideFilter = k; UI.offset = 0; UI.Render() end }
     end
     return v
 end

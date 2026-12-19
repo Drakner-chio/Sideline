@@ -51,7 +51,7 @@
 
 ### Dungeon and quest line guides
 
-- A **Guides** tab with extra RestedXP guides – **Dire Maul North, tribute run** and the quest line **Mount Hyjal: The Staff of the Mountain**
+- A **Guides** tab with extra RestedXP guides – search and filter by dungeon, quest line or gear: **Dire Maul North, tribute run**, the quest line **Mount Hyjal: The Staff of the Mountain**, the **Breastplate of the Chromatic Flight**
 - What to bring, checked in your bags (key, trap parts, ogre suit mats, something for the inner door), then every step in order: who not to attack, where to sneak past, the trap, the ogre suit, King Gordok only – and the tribute chest
 - Quest lines in the right order, with quest givers, arrows and objectives from QuestieDB
 - Loads like any RestedXP guide, so the whole group follows it with Syncline. Inside a dungeon you tick the steps RestedXP can't see

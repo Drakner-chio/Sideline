@@ -51,7 +51,7 @@
 
 ### Dungeon- und Questreihen-Guides
 
-- Ein Tab **Guides** mit zusätzlichen RestedXP-Guides – **Düsterbruch Nord, Tribut-Run** und die Questreihe **Hyjal: Der Stab des Berges**
+- Ein Tab **Guides** mit zusätzlichen RestedXP-Guides – Suche und Filter nach Dungeon, Questreihe oder Ausrüstung: **Düsterbruch Nord, Tribut-Run**, die Questreihe **Hyjal: Der Stab des Berges**, die **Brustplatte des Chromatischen Drachenschwarms**
 - Was du mitbringen musst, in deinen Taschen geprüft (Schlüssel, Teile für die Falle, Mats für den Ogeranzug, etwas für die innere Tür), dann jeder Schritt der Reihe nach: wen nicht angreifen, wo vorbeischleichen, die Falle, der Ogeranzug, nur König Gordok – und die Tributtruhe
 - Questreihen in der richtigen Reihenfolge, mit Questgebern, Pfeilen und Zielen aus QuestieDB
 - Lädt wie jeder RestedXP-Guide, die ganze Gruppe folgt ihm also mit Syncline. Im Dungeon hakst du die Schritte ab, die RestedXP nicht sieht

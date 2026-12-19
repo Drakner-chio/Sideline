@@ -38,7 +38,9 @@ function UI.Create()
     local box = T.Input(f, WIDTH - 2 * PAD, 26)
     box:SetScript("OnTextChanged", function(self, user)
         if not user then return end
-        UI.searchText = self:GetText() or ""
+        -- the Guides tab has its own search
+        if UI.tab == "dungeons" then UI.guideText = self:GetText() or ""
+        else UI.searchText = self:GetText() or "" end
         UI.offset = 0
         UI.Render()
     end)
@@ -144,7 +146,8 @@ function UI.Render()
     if model.search then
         f.box:ClearAllPoints()
         f.box:SetPoint("TOPLEFT", PAD, y)
-        if (f.box:GetText() or "") ~= UI.searchText then f.box:SetText(UI.searchText) end
+        local want = (UI.tab == "dungeons" and UI.guideText or UI.searchText) or ""
+        if (f.box:GetText() or "") ~= want then f.box:SetText(want) end
         f.box:Show()
         y = y - 32
     else
@@ -199,7 +202,7 @@ function UI.Render()
             b:SetText(spec.label)
             b:SetScript("OnClick", spec.onClick)
             b.tip = spec.tip
-            b:SetPrimary(i == 1 and spec.enabled)
+            if spec.primary ~= nil then b:SetPrimary(spec.primary) else b:SetPrimary(i == 1 and spec.enabled) end
             b:SetUsable(spec.enabled)
             b:Show()
         else

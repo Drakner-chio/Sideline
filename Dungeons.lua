@@ -207,6 +207,38 @@ local function hyjalScript()
     return s
 end
 
+---------------------------------------------------------------------------
+-- Breastplate of the Chromatic Flight (quest 5166): Awbee in UBRS ->
+-- Haleh (Winterspring) -> Jeziba (Andorhal) -> Catalogue of the Wayward.
+---------------------------------------------------------------------------
+local function chromaticScript()
+    local s = {}
+    local function A(id) s[#s + 1] = { "A", id } end
+    local function D(id) s[#s + 1] = { "D", id } end
+    local function T(id) s[#s + 1] = { "T", id } end
+    local function N(lines, point) s[#s + 1] = { "N", lines = lines, point = point } end
+    N({ "    >>" .. t("Ab Stufe 57, mit Gruppe für UBRS und Stratholme. Mitbringen: 1 Chromatischer Knochenpanzer (Gyth, sehr selten), 10 Glänzende chromatische Schuppen, 10 Blut von Helden, 10 Ausgefranste Monstrositätenstickereien",
+                     "From level 57, with a group for UBRS and Stratholme. Bring: 1 Chromatic Carapace (Gyth, very rare), 10 Brilliant Chromatic Scales, 10 Blood of Heroes, 10 Frayed Abomination Stitchings"),
+        tick(t("Los geht's", "Let's go")) })
+    N({ "    >>" .. t("In der Oberen Schwarzfelsspitze: ", "In Upper Blackrock Spire: ") .. "|cRXP_FRIENDLY_Awbee|r"
+            .. t(" auf dem Vorsprung hinter der Arena", " on the ledge behind the arena"),
+        tick(t("Bei Awbee", "At Awbee")) })
+    A(5160)
+    N({ "    >>" .. t("Haleh steht oben auf Mazthoril (Winterquell) – in der Höhle über die Rune nach oben",
+                     "Haleh stands on top of Mazthoril (Winterspring) – up through the rune in the cave"),
+        tick(t("Bei Haleh", "At Haleh")) })
+    T(5160); A(5161); T(5161); A(5162)
+    T(5162); A(5164); T(5164); A(5166); D(5166); T(5166)
+    return s
+end
+
+local CHROMATIC_BRING = {
+    { item = 12871, count = 1 },    -- Chromatic Carapace (Gyth)
+    { item = 12607, count = 10 },   -- Brilliant Chromatic Scale
+    { item = 12938, count = 10 },   -- Blood of Heroes
+    { item = 12735, count = 10 },   -- Frayed Abomination Stitching
+}
+
 -- the guide text from a script: quest givers, places and objectives from QuestieDB
 local function scriptText(d)
     local QS = ns.QuestSource
@@ -277,7 +309,25 @@ Dungeons.LIST = {
         script = hyjalScript,
         kind = "quests",
     },
+    {
+        key = "chromatic-breastplate",
+        name = "Breastplate of the Chromatic Flight",
+        title = function() return t("Brustplatte des Chromatischen Drachenschwarms", "Breastplate of the Chromatic Flight") end,
+        about = function() return t("Epische Platten-Brust (Stufe 62): Kette ab Awbee in UBRS über Haleh zu Jeziba in Andorhal – dazu Gyths seltener Knochenpanzer.",
+                                    "Epic plate chest (item level 62): the chain from Awbee in UBRS via Haleh to Jeziba in Andorhal – plus Gyth's rare carapace.") end,
+        level = "57–60",
+        script = chromaticScript,
+        bring = CHROMATIC_BRING,
+        kind = "gear",
+    },
 }
+
+-- for the search in the Guides tab: title, description, what to bring
+function Dungeons.SearchText(d)
+    local parts = { d.title(), d.about(), d.name, d.kind or "" }
+    for _, b in ipairs(d.bring or {}) do parts[#parts + 1] = ns.Needs.ItemPlainName(b.item) or "" end
+    return table.concat(parts, " "):lower()
+end
 
 function Dungeons.Get(key)
     for _, d in ipairs(Dungeons.LIST) do if d.key == key then return d end end

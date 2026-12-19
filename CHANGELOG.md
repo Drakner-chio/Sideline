@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.13 – 2026-12-19
+
+- **Guides tab, reworked:** a list with a **search box** (title, description and the items a guide needs) and a **filter** – All, Dungeons, Quest lines, Gear. Click a guide to open it: what it's for, what to bring (with you / in the bank / missing) and *Load guide*; *Back* returns to the list. Room for as many guides as come.
+- **New gear guide: Breastplate of the Chromatic Flight.** The chain from Awbee in Upper Blackrock Spire via Haleh on Mazthoril to Jeziba in Andorhal and the Catalogue of the Wayward, then the breastplate. Checklist for the materials: Chromatic Carapace (Gyth, very rare), 10 Brilliant Chromatic Scales, 10 Blood of Heroes, 10 Frayed Abomination Stitchings.
+
 ## 0.4.12 – 2026-12-19
 
 - **Guides tab (was Dungeons):** dungeons and quest lines together; in RestedXP's guide list they now sit under *Sideline Guides*.
