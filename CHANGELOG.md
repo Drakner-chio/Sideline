@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.15 – 2026-12-21
+
+- **German client:** the extra guides use the names the German game shows (Winterspring, Everlook, Blackrockspitze, Marduk Blackpool, Brutlinge, Gipfel der Ewigkeit …), so you can find the places and enemies on your map.
+- Dawn's Gambit guide (German): the dragon eggs are in the room with the egg event, not behind it.
+- Smaller wording fixes in the German texts.
+
 ## 0.4.14 – 2026-12-19
 
 - **Wish list** (new tab): put the items you want on a list – from a BiS list or in the game. Type a name or ID, shift-click an item into the box, or `/sdl wish <item>`. For each item Sideline shows whether you have it (bags, bank, worn) and where it comes from: a quest (click to build the guide), a crafter in your group (with Craftline) or a drop.

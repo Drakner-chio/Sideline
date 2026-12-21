@@ -43,7 +43,7 @@ Vorher: RestedXP und QuestieDB aktiv, Sideline 0.4.14 installiert. Einmal mit un
 - [ ] Nichts fertig: Chat „Nichts abzugeben …“.
 - [ ] Gruppe mit verschiedenen Klassen, Guide mit Klassen-Schritt (z. B. Kriegerlehrer): Beim Betroffenen „Nur für dich: Schritt … – …“ (Chat + Syncline-Karte), bei den anderen „<Name> (<Klasse>) hat einen Schritt, den du nicht hast: …“; jeweils nur einmal.
 - [ ] Kettenfenster: jede Box hat unter dem Namen den Questgeber; zu hohe Quest zeigt rot „ab Stufe …“; Tooltip zeigt Questgeber (Zone), Abgabe bei …, Anforderungen (fehlende Vorquest rot).
-- [ ] Guides-Tab: „Dämmerungstrickfalle“ laden – Kette Tinkee → Felnok (Ewige Warte) → Tinkee → UBRS-Eier → Leonid → Betina → Scholomance in der richtigen Reihenfolge, Pfeile zu den Questgebern.
+- [ ] Guides-Tab: „Dämmerungstrickfalle“ laden – Kette Tinkee → Felnok (Everlook) → Tinkee → UBRS-Eier → Leonid → Betina → Scholomance in der richtigen Reihenfolge, Pfeile zu den Questgebern.
 - [ ] Merkliste-Tab: Name tippen → „+ Merken“; Umschalt-Klick auf einen Gegenstand ins Suchfeld fügt den Link ein; `/sdl merk <Link>`.
 - [ ] Merkliste: „habe“/„Bank“/„angelegt“/„fehlt“ stimmt; Quelle Quest (Klick → Details → Guide bauen), Craften (mit Craftline), Drop.
 - [ ] Merkliste in der Gruppe: die anderen sehen meine fehlenden Teile; Tooltip „Merkliste: du, …“.

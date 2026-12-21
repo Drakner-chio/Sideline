@@ -130,9 +130,9 @@ local function dmTribute()
             "    .mob " .. N.gordok,
         },
         {
-            "    >>" .. t("Zweimal mit ", "Talk to ") .. friend(N.mizzle) .. t(" sprechen – ihr werdet König der Gordok –, dann die ",
+            "    >>" .. t("Zweimal mit ", "Talk to ") .. friend(N.mizzle) .. t(" sprechen – ihr werdet König der Gordok –, dann die Truhe ",
                                                                          " twice – you become King of the Gordok – then open the ")
-                .. pick(t("Tributtruhe", "Gordok Tribute")) .. t(" öffnen", ""),
+                .. pick(t("Tribut der Gordok", "Gordok Tribute")) .. t(" öffnen", ""),
             tick(t("Tributtruhe geöffnet", "Tribute chest opened")),
             "    .target " .. N.mizzle,
         },
@@ -194,12 +194,12 @@ local function hyjalScript()
     T(96939); A(92317); D(92317)
     T(96964); A(92335); D(92335)
     -- 8: fly back
-    N({ tick(t("Fliegt vom Summit of Eternity zu den Tainted Foothills", "Fly from Summit of Eternity to Tainted Foothills")) })
+    N({ tick(t("Fliegt vom Gipfel der Ewigkeit ins Besudelte Vorgebirge", "Fly from Summit of Eternity to Tainted Foothills")) })
     -- 9: hand in all three at Ketharas
     T(92500); T(92317); T(92335)
     -- 10: the last quest line, one at a time
     A(90647)
-    N({ tick(t("Zurück zum Summit of Eternity – zu Tiala Weißmähne", "Back to Summit of Eternity – to Tiala Whitemane")) })
+    N({ tick(t("Zurück zum Gipfel der Ewigkeit – zu Tiala Weißmähne", "Back to Summit of Eternity – to Tiala Whitemane")) })
     T(90647)
     A(92169); D(92169); T(92169)
     A(92833); D(92833); T(92833)
@@ -220,11 +220,11 @@ local function chromaticScript()
     N({ "    >>" .. t("Ab Stufe 57, mit Gruppe für UBRS und Stratholme. Mitbringen: 1 Chromatischer Knochenpanzer (Gyth, sehr selten), 10 Glänzende chromatische Schuppen, 10 Blut von Helden, 10 Ausgefranste Monstrositätenstickereien",
                      "From level 57, with a group for UBRS and Stratholme. Bring: 1 Chromatic Carapace (Gyth, very rare), 10 Brilliant Chromatic Scales, 10 Blood of Heroes, 10 Frayed Abomination Stitchings"),
         tick(t("Los geht's", "Let's go")) })
-    N({ "    >>" .. t("In der Oberen Schwarzfelsspitze: ", "In Upper Blackrock Spire: ") .. "|cRXP_FRIENDLY_Awbee|r"
+    N({ "    >>" .. t("In der Oberen Blackrockspitze: ", "In Upper Blackrock Spire: ") .. "|cRXP_FRIENDLY_Awbee|r"
             .. t(" auf dem Vorsprung hinter der Arena", " on the ledge behind the arena"),
         tick(t("Bei Awbee", "At Awbee")) })
     A(5160)
-    N({ "    >>" .. t("Haleh steht oben auf Mazthoril (Winterquell) – in der Höhle über die Rune nach oben",
+    N({ "    >>" .. t("Haleh steht oben auf Mazthoril (Winterspring) – in der Höhle über die Rune nach oben",
                      "Haleh stands on top of Mazthoril (Winterspring) – up through the rune in the cave"),
         tick(t("Bei Haleh", "At Haleh")) })
     T(5160); A(5161); T(5161); A(5162)
@@ -241,31 +241,31 @@ local function dawnScript()
     local function D(id) s[#s + 1] = { "D", id } end
     local function T(id) s[#s + 1] = { "T", id } end
     local function N(lines, point) s[#s + 1] = { "N", lines = lines, point = point } end
-    N({ "    >>" .. t("Ab Stufe 52. Für die Dracheneier brauchst du eine Gruppe für die Obere Schwarzfelsspitze (Stufe 60), für die Falle eine für Scholomance.",
+    N({ "    >>" .. t("Ab Stufe 52. Für die Dracheneier brauchst du eine Gruppe für die Obere Blackrockspitze (Stufe 60), für die Falle eine für Scholomance.",
                      "From level 52. For the dragon eggs you need a group for Upper Blackrock Spire (level 60), for the trap one for Scholomance."),
         tick(t("Los geht's", "Let's go")) })
     A(4726)
-    N({ "    >>" .. t("Benutze Tinkees Gerät auf die Brütlinge, töte sie und plündere die Brütlingsessenz",
+    N({ "    >>" .. t("Benutze Tinkees Gerät auf die Brutlinge, töte sie und plündere die Brutlingessenz",
                      "Use Tinkee's device on the broodlings, kill them and loot the Broodling Essence"),
         tick(t("Gerät benutzt", "Device used")) })
     D(4726); T(4726); A(4808)
-    N({ "    >>" .. t("Weiter nach Winterquell: Felnok steht in der Ewigen Warte",
+    N({ "    >>" .. t("Weiter nach Winterspring: Felnok steht in Everlook",
                      "On to Winterspring: Felnok is in Everlook"),
-        tick(t("In der Ewigen Warte", "In Everlook")) })
+        tick(t("In Everlook", "In Everlook")) })
     T(4808); A(4809); D(4809); T(4809); A(4810)
     N({ "    >>" .. t("Zurück zu Tinkee in die Brennende Steppe",
                      "Back to Tinkee in the Burning Steppes"),
         tick(t("Bei Tinkee", "At Tinkee")) })
     T(4810)
-    N({ "    >>" .. t("Bist du noch nicht 60, gibt Tinkee die nächste Quest später: dann holt dich die Quest „Tinkee Dampfblase“ zurück",
+    N({ "    >>" .. t("Bist du noch nicht 60, gibt Tinkee die nächste Quest später: dann holt dich die Quest „Tinkee Steamboil“ zurück",
                      "Not level 60 yet? Tinkee gives the next quest later – the quest \"Tinkee Steamboil\" brings you back"),
         tick(t("Stufe 60", "Level 60")) })
     A(4734)
-    N({ "    >>" .. t("In der Oberen Schwarzfelsspitze: teste den Prototyp an einem Ei in der Brutstätte (hinter dem Raum mit dem Ei-Event)",
+    N({ "    >>" .. t("In der Oberen Blackrockspitze: teste den Prototyp an einem Ei im Horst (der Raum mit dem Ei-Event)",
                      "In Upper Blackrock Spire: test the prototype on an egg in the rookery (the room with the egg event)"),
         tick(t("Ei getestet", "Egg tested")) })
     D(4734); T(4734); A(4735)
-    N({ "    >>" .. t("Wieder in die Brutstätte der Oberen Schwarzfelsspitze: 8 Dracheneier einsammeln",
+    N({ "    >>" .. t("Wieder in den Horst der Oberen Blackrockspitze: 8 Dracheneier einsammeln",
                      "Back into the Upper Blackrock Spire rookery: collect 8 dragon eggs"),
         tick(t("8 Eier", "8 eggs")) })
     D(4735); T(4735); A(5522)
@@ -273,7 +273,7 @@ local function dawnScript()
                      "To Light's Hope Chapel in the Eastern Plaguelands"),
         tick(t("An der Kapelle", "At the chapel")) })
     T(5522); A(5531); T(5531); A(4771)
-    N({ "    >>" .. t("In Scholomance, im Vorführraum (Vectus und Marduk Schwarzpfuhl mit den Studenten): stell die Dämmerungstrickfalle auf. Die Studenten verlieren fast alle Lebenspunkte – mit Flächenschaden wegmachen, dann Vectus töten",
+    N({ "    >>" .. t("In Scholomance, im Vorführraum (Vectus und Marduk Blackpool mit den Studenten): stell die Dämmerungstrickfalle auf. Die Studenten verlieren fast alle Lebenspunkte – mit Flächenschaden wegmachen, dann Vectus töten",
                      "In Scholomance, in the Viewing Room (Vectus and Marduk Blackpool with the students): place Dawn's Gambit. The students lose most of their health – clear them with AoE, then kill Vectus"),
         tick(t("Falle gestellt", "Trap placed")) })
     D(4771); T(4771)
@@ -375,7 +375,7 @@ Dungeons.LIST = {
         key = "dawns-gambit",
         name = "Dawn's Gambit",
         title = function() return t("Dämmerungstrickfalle", "Dawn's Gambit") end,
-        about = function() return t("Questreihe ab Tinkee in der Brennenden Steppe über Winterquell und UBRS zur Kapelle – die Falle macht die Studenten im Vorführraum von Scholomance fast tot.",
+        about = function() return t("Questreihe ab Tinkee in der Brennenden Steppe über Winterspring und UBRS zur Kapelle – die Falle macht die Studenten im Vorführraum von Scholomance fast tot.",
                                     "Quest line from Tinkee in the Burning Steppes via Winterspring and UBRS to Light's Hope – the trap nearly kills the students in Scholomance's Viewing Room.") end,
         level = "52–60",
         script = dawnScript,
