@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.17 – 2026-12-22
+
+- **Ghost Katana guide:** "Strange Pylons" needs all three pylons – west, east and at the temple. The guide now sends you to each one with an arrow and only goes on when the quest counts it.
+
 ## 0.4.16 – 2026-12-22
 
 - **New guide: Ghost Katana (Shen'dralas)** (Guides tab, gear) – the pylon chain in Shen'dralas up to Vindael, the ghost smith. The guide tells you when to die with his unfinished sword and release your spirit; at the end you pick the ghost katana, a dagger or a two-hander.

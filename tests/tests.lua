@@ -1646,6 +1646,9 @@ test("scripted guide: order by hand, quest givers and objectives from QuestieDB"
         last = tn
     end
     has(gk, "Stirb mit dem Schwert in der Tasche")
+    has(gk, ".goto 2652,43.56,34.29\n    .complete 92914,1 >>")
+    has(gk, ".goto 2652,73.33,23.09\n    .complete 92914,2 >>")
+    has(gk, ".goto 2652,47.38,77.31\n    .complete 92914,3 >>")
     local qs = ns.Dungeons.Text(ns.Dungeons.Get("quel-shalla"))
     has(qs, "#name Quel'Shalla - The Darkened Glaive\n")
     has(qs, ".goto 2482,63.41,26.10 >>")

@@ -298,7 +298,16 @@ local function katanaScript()
     N({ "    >>" .. t("Die Reihe beginnt an einem ", "The chain starts at a ") .. pick(t("Pylon der Shen'dralar", "Shen'dralar Pylon"))
             .. t(" – Rechtsklick darauf", " – right-click it"),
         tick(t("Pylon gefunden", "Pylon found")) })
-    A(92914); D(92914); T(92914)
+    A(92914)
+    -- three pylons to find (QuestieDB only knows the temple one): west, east, temple
+    local SHEN = 2652
+    N({ "    .complete 92914,1 >>" .. t("Findet den westlichen ", "Find the western ") .. pick(t("Pylon der Shen'dralar", "Shen'dralar Pylon")) },
+      { map = SHEN, x = 43.56, y = 34.29 })
+    N({ "    .complete 92914,2 >>" .. t("Findet den östlichen ", "Find the eastern ") .. pick(t("Pylon der Shen'dralar", "Shen'dralar Pylon")) },
+      { map = SHEN, x = 73.33, y = 23.09 })
+    N({ "    .complete 92914,3 >>" .. t("Findet den Pylon am Tempel", "Find the pylon at the temple") },
+      { map = SHEN, x = 47.38, y = 77.31 })
+    T(92914)
     A(96010); D(96010); T(96010)
     A(96018)
     N({ "    >>" .. t("Hol das ", "Get the ") .. loot(t("Manasieb", "Mana Sieve")) .. t(" im Tempel von Shen'dralas, sammle damit die Manakristalle und lade die Pylonen auf",
