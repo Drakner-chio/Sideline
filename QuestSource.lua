@@ -217,10 +217,14 @@ function QuestSource.Objectives(id, near)
     local function list(i) return type(obj[i]) == "table" and obj[i] or {} end
     -- parts: one per objective, for RestedXP-style lines ("Kill X. Loot them for Y")
     local targets, goals, parts = {}, {}, {}
+    -- each part also gets its objective number (for .complete) and its spot,
+    -- so far-apart objectives can become steps of their own
+    local index = 0
     local function target(name, points, where)
-        if not name then return end
+        if not name then return nil end
         local pt = near and nearest(points, near) or points[1]
         targets[#targets + 1] = { name = where or name, point = pt }
+        return pt
     end
     -- short goal: "9× Hauer der Bloodscalp"
     local function goal(name, n)
@@ -231,21 +235,24 @@ function QuestSource.Objectives(id, near)
     local Npc, Obj, Item = lib.Npc, lib.Object, lib.Item
     for _, o in ipairs(list(1)) do
         if type(o) == "table" then
+            index = index + 1
             local n = nameOf(Npc, o[1])
-            target(n, spawnPoints(Npc, o[1]))
+            local pt = target(n, spawnPoints(Npc, o[1]))
             goal(n, o[3])
-            if n then parts[#parts + 1] = { kind = "kill", name = n, count = ns.Num(o[3]), mobs = { n } } end
+            if n then parts[#parts + 1] = { kind = "kill", name = n, count = ns.Num(o[3]), mobs = { n }, index = index, point = pt } end
         end
     end
     for _, o in ipairs(list(2)) do
         if type(o) == "table" then
+            index = index + 1
             local n = nameOf(Obj, o[1])
-            target(n, spawnPoints(Obj, o[1]))
+            local pt = target(n, spawnPoints(Obj, o[1]))
             goal(n, o[3])
-            if n then parts[#parts + 1] = { kind = "click", name = n, count = ns.Num(o[3]) } end
+            if n then parts[#parts + 1] = { kind = "click", name = n, count = ns.Num(o[3]), index = index, point = pt } end
         end
     end
     for _, o in ipairs(list(3)) do
+        if type(o) == "table" then index = index + 1 end
         if type(o) == "table" and Item then
             -- where the item comes from: mobs that drop it, objects that hold it
             local pts, sources, mobs, objs = {}, {}, {}, {}
@@ -265,23 +272,26 @@ function QuestSource.Objectives(id, near)
             end
             local itemName = nameOf(Item, o[1])
             local where = #sources > 0 and table.concat(sources, ", ", 1, math.min(#sources, 2)) or nil
-            target(itemName, pts, where)
+            local pt = target(itemName, pts, where)
             if itemName then
                 parts[#parts + 1] = {
                     kind = #mobs > 0 and "loot" or #objs > 0 and "pick" or "collect",
                     name = itemName, count = ns.Num(o[3]), item = o[1],
                     sources = #mobs > 0 and mobs or objs, mobs = mobs,
+                    index = index, point = pt,
                 }
             end
             goal(itemName, o[3])
         end
     end
+    if type(obj[4]) == "table" then index = index + 1 end
     for _, o in ipairs(list(5)) do
         if type(o) == "table" then
+            index = index + 1
             local n = nameOf(Npc, o[2])
-            target(n, spawnPoints(Npc, o[2]))
+            local pt = target(n, spawnPoints(Npc, o[2]))
             goal(n)
-            if n then parts[#parts + 1] = { kind = "kill", name = n, mobs = { n } } end
+            if n then parts[#parts + 1] = { kind = "kill", name = n, mobs = { n }, index = index, point = pt } end
         end
     end
     local count = #list(1) + #list(2) + #list(3) + (type(obj[4]) == "table" and 1 or 0) + #list(5) + #list(6)

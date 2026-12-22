@@ -3,6 +3,7 @@
 ## 0.4.17 – 2026-12-22
 
 - **Ghost Katana guide:** "Strange Pylons" needs all three pylons – west, east and at the temple. The guide now sends you to each one with an arrow and only goes on when the quest counts it.
+- **Objectives at different places get their own steps:** when a quest wants things from two places (one item here, the other far away), Sideline's guides now make one step per place, each with its own arrow – before, the arrow only pointed at the first one. In a group everyone needs this version (Sideline tells you if someone's differs).
 
 ## 0.4.16 – 2026-12-22
 

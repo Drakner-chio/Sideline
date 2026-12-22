@@ -41,7 +41,7 @@ end
 
 -- Bump FORMAT whenever the guide text changes shape (and Group's PROTO with
 -- it): a new name, so nobody reuses a text an older version built.
-GuideBuilder.FORMAT = 8
+GuideBuilder.FORMAT = 9
 -- Every step has the same number of lines on every client. Syncline matches
 -- steps by their line in the guide; a line one client has and another hasn't
 -- (no "From:", no #next, an older QuestieDB) would shift all later steps.
@@ -172,8 +172,64 @@ local function partLine(part, L)
     end
 end
 
+-- one quest's objectives at places far apart (one item here, the other there):
+-- groups of parts that are close to each other, in objective order
+local function placeGroups(o)
+    local groups = {}
+    for _, part in ipairs(o.parts or {}) do
+        local home
+        for _, g in ipairs(groups) do
+            local d = part.point and g.point and ns.Geo and ns.Geo.Distance(part.point, g.point)
+            -- split only when we know it's far: no spot or no distance keeps them together
+            if not (part.point and g.point) or not d or d <= GuideBuilder.TOGETHER_YARDS then home = g; break end
+        end
+        if not home then home = { point = part.point, parts = {} }; groups[#groups + 1] = home end
+        home.parts[#home.parts + 1] = part
+    end
+    return groups
+end
+
+-- one step per place: its arrow, its objectives, its .complete lines
+local function renderDoSplit(lines, p, groups, L)
+    local o = p.obj
+    local covered = {}
+    for _, g in ipairs(groups) do
+        for _, part in ipairs(g.parts) do if part.index then covered[part.index] = true end end
+    end
+    for gi, g in ipairs(groups) do
+        lines[#lines + 1] = "step"
+        local gl = g.point and gotoLine(g.point)
+        if gl then lines[#lines + 1] = gl end
+        local mobs, idx = {}, {}
+        for _, part in ipairs(g.parts) do
+            local t = partLine(part, L)
+            if t then lines[#lines + 1] = "    >>" .. t end
+            for _, m in ipairs(part.mobs or {}) do mobs[#mobs + 1] = m end
+            if part.index then idx[#idx + 1] = part.index end
+        end
+        -- objectives without a part of their own (reputation …) go with the last place
+        if gi == #groups then
+            for i = 1, math.min(o.count or 0, GuideBuilder.MAX_COMPLETE) do
+                if not covered[i] then idx[#idx + 1] = i end
+            end
+        end
+        table.sort(idx)
+        for _, i in ipairs(idx) do lines[#lines + 1] = string.format("    .complete %d,%d", p.questId, i) end
+        local m = list(mobs, 3)
+        if #m > 0 then
+            for i, n in ipairs(m) do m[i] = arg(n) end
+            lines[#lines + 1] = "    .mob " .. table.concat(m, ";")
+        end
+        lines[#lines + 1] = string.format("    .isQuestNotComplete %d", p.questId)
+    end
+end
+
 local function renderDo(lines, st, L)
     local quests = st.quests or { st.quest }
+    if #quests == 1 and quests[1].obj then
+        local groups = placeGroups(quests[1].obj)
+        if #groups > 1 then return renderDoSplit(lines, quests[1], groups, L) end
+    end
     lines[#lines + 1] = "step"
     local first
     for _, p in ipairs(quests) do
