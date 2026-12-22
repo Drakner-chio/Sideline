@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.16 – 2026-12-22
+
+- **New guide: Ghost Katana (Shen'dralas)** (Guides tab, gear) – the pylon chain in Shen'dralas up to Vindael, the ghost smith. The guide tells you when to die with his unfinished sword and release your spirit; at the end you pick the ghost katana, a dagger or a two-hander.
+
 ## 0.4.15 – 2026-12-21
 
 - **German client:** the extra guides use the names the German game shows (Winterspring, Everlook, Blackrockspitze, Marduk Blackpool, Brutlinge, Gipfel der Ewigkeit …), so you can find the places and enemies on your map.

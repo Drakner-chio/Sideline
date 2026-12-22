@@ -283,6 +283,51 @@ local function dawnScript()
     return s
 end
 
+-- The ghost katana (Forever): the pylon chain in Shen'dralas leads to Vindael,
+-- the ghost smith. His unfinished sword only crosses into the spirit realm
+-- when you die carrying it and release your spirit.
+local function katanaScript()
+    local s = {}
+    local function A(id) s[#s + 1] = { "A", id } end
+    local function D(id) s[#s + 1] = { "D", id } end
+    local function T(id) s[#s + 1] = { "T", id } end
+    local function N(lines, point) s[#s + 1] = { "N", lines = lines, point = point } end
+    N({ "    >>" .. t("Ab Stufe 35, alles in Shen'dralas. Am Ende wählst du: Einhandschwert (das Geister-Katana), Dolch oder Zweihänder",
+                     "From level 35, all in Shen'dralas. At the end you pick: one-hand sword (the ghost katana), dagger or two-hander"),
+        tick(t("Los geht's", "Let's go")) })
+    N({ "    >>" .. t("Die Reihe beginnt an einem ", "The chain starts at a ") .. pick(t("Pylon der Shen'dralar", "Shen'dralar Pylon"))
+            .. t(" – Rechtsklick darauf", " – right-click it"),
+        tick(t("Pylon gefunden", "Pylon found")) })
+    A(92914); D(92914); T(92914)
+    A(96010); D(96010); T(96010)
+    A(96018)
+    N({ "    >>" .. t("Hol das ", "Get the ") .. loot(t("Manasieb", "Mana Sieve")) .. t(" im Tempel von Shen'dralas, sammle damit die Manakristalle und lade die Pylonen auf",
+                     " inside the temple of Shen'dralas, collect the mana crystals with it and charge the pylons"),
+        tick(t("Pylonen geladen", "Pylons charged")) })
+    D(96018); T(96018)
+    A(93016); D(93016); T(93016)
+    A(93394); T(93394)
+    A(93450)
+    N({ "    >>" .. t("Nimm das ", "Take the ") .. pick(t("Unvollendete meisterliche Schwert", "Unfinished Masterwork Sword"))
+            .. t(" von Vindaels Amboss", " from Vindael's anvil"),
+        tick(t("Schwert genommen", "Sword taken")) })
+    N({ "    >>" .. warn(t("Stirb mit dem Schwert in der Tasche und lass deinen Geist frei", "Die with the sword in your bags and release your spirit"))
+            .. t(" – als Geist wird es zur geisterhaften Klinge. Dann zurück zur Leiche und wiederbeleben",
+                 " – as a ghost it turns into the Phantasmal Blade. Then run back to your corpse and resurrect"),
+        tick(t("Klinge geholt", "Blade claimed")) })
+    D(93450); T(93450)
+    A(93546); D(93546); T(93546)
+    A(96060)
+    N({ "    >>" .. t("Benutze die geisterhafte Klinge auf Wildtiere in Shen'dralas (Bären, Blinde Kreischer) – 8 Stück",
+                     "Use the Phantasmal Blade on wildlife in Shen'dralas (bears, Blind Screechers) – 8 of them"),
+        tick(t("8 Wildtiere", "8 wildlife")) })
+    D(96060); T(96060)
+    N({ "    >>" .. t("Belohnung wählen: das Einhandschwert ist das Geister-Katana",
+                     "Pick your reward: the one-hand sword is the ghost katana"),
+        tick(t("Fertig", "Done")) })
+    return s
+end
+
 local CHROMATIC_BRING = {
     { item = 12871, count = 1 },    -- Chromatic Carapace (Gyth)
     { item = 12607, count = 10 },   -- Brilliant Chromatic Scale
@@ -380,6 +425,16 @@ Dungeons.LIST = {
         level = "52–60",
         script = dawnScript,
         kind = "quests",
+    },
+    {
+        key = "ghost-katana",
+        name = "Ghost Katana - Shen'dralas",
+        title = function() return t("Geister-Katana (Shen'dralas)", "Ghost Katana (Shen'dralas)") end,
+        about = function() return t("Die Pylonen-Reihe in Shen'dralas bis zu Vindael, dem Geisterschmied: sein Schwert kommt nur mit dir in die Geisterwelt, wenn du stirbst. Belohnung: Katana, Dolch oder Zweihänder.",
+                                    "The pylon chain in Shen'dralas up to Vindael, the ghost smith: his sword only crosses into the spirit realm if you die carrying it. Reward: katana, dagger or two-hander.") end,
+        level = "35–43",
+        script = katanaScript,
+        kind = "gear",
     },
 }
 

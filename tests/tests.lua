@@ -1559,7 +1559,7 @@ test("dungeon guide: Dire Maul tribute – registered, same lines in German and 
     -- filter and search
     ns.UI.guideFilter = "gear"
     v = ns.Views.dungeons()
-    eq(#v.rows, 1); has(v.rows[1].text, "Brustplatte")
+    eq(#v.rows, 2); has(v.rows[1].text, "Brustplatte"); has(v.rows[2].text, "Geister-Katana")
     eq(v.buttons[4].primary, true)
     ns.UI.guideFilter = "all"; ns.UI.guideText = "gordok"
     v = ns.Views.dungeons()
@@ -1632,6 +1632,16 @@ test("scripted guide: order by hand, quest givers and objectives from QuestieDB"
         last = tn
     end
     has(dg, "Vorführraum")
+    local gk = ns.Dungeons.Text(ns.Dungeons.Get("ghost-katana"))
+    has(gk, "#name Ghost Katana - Shen'dralas\n")
+    last = 0
+    for _, id in ipairs({ 92914, 96010, 96018, 93016, 93394, 93450, 93546, 96060 }) do
+        local at = gk:find(".accept " .. id .. " >>", 1, true)
+        local tn = gk:find(".turnin " .. id .. " >>", 1, true)
+        if not (at and tn and at > last and tn > at) then error("katana chain out of order at " .. id) end
+        last = tn
+    end
+    has(gk, "Stirb mit dem Schwert in der Tasche")
     eq(ns.Dungeons.Start("hyjal-staff"), true)
     local _, loaded = result()
     eq(loaded.group, "Sideline Guides")
