@@ -1549,7 +1549,11 @@ test("dungeon guide: Dire Maul tribute – registered, same lines in German and 
     has(en, ".aura 1 >>|cRXP_ENEMY_King Gordok|r – kill him, and only him")
     eq(select(1, starts(en)), select(1, starts(text)))
     eq(select(2, starts(en)), select(2, starts(text)))
+    local qsEn = ns.Dungeons.Text(ns.Dungeons.Get("quel-shalla"))
+    has(qsEn, "Lorekeeper Lydros")
     env.GetLocale = function() return "deDE" end
+    local qsDe = ns.Dungeons.Text(ns.Dungeons.Get("quel-shalla"))
+    eq(select(1, starts(qsEn)), select(1, starts(qsDe)))
     -- the guide is not a main guide: no gap, no guide check in it
     eq(ns.RXPAdapter.IsSidelineGuide({ group = "Sideline Guides" }), true)
     -- tab: checklist with what I have
@@ -1559,7 +1563,7 @@ test("dungeon guide: Dire Maul tribute – registered, same lines in German and 
     -- filter and search
     ns.UI.guideFilter = "gear"
     v = ns.Views.dungeons()
-    eq(#v.rows, 2); has(v.rows[1].text, "Brustplatte"); has(v.rows[2].text, "Geister-Katana")
+    eq(#v.rows, 3); has(v.rows[1].text, "Brustplatte"); has(v.rows[2].text, "Geister-Katana"); has(v.rows[3].text, "Quel'Shalla")
     eq(v.buttons[4].primary, true)
     ns.UI.guideFilter = "all"; ns.UI.guideText = "gordok"
     v = ns.Views.dungeons()
@@ -1642,6 +1646,10 @@ test("scripted guide: order by hand, quest givers and objectives from QuestieDB"
         last = tn
     end
     has(gk, "Stirb mit dem Schwert in der Tasche")
+    local qs = ns.Dungeons.Text(ns.Dungeons.Get("quel-shalla"))
+    has(qs, "#name Quel'Shalla - The Darkened Glaive\n")
+    has(qs, ".goto 2482,63.41,26.10 >>")
+    has(qs, "Umbrinoth")
     eq(ns.Dungeons.Start("hyjal-staff"), true)
     local _, loaded = result()
     eq(loaded.group, "Sideline Guides")

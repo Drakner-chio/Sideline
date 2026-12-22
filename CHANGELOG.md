@@ -3,6 +3,7 @@
 ## 0.4.16 – 2026-12-22
 
 - **New guide: Ghost Katana (Shen'dralas)** (Guides tab, gear) – the pylon chain in Shen'dralas up to Vindael, the ghost smith. The guide tells you when to die with his unfinished sword and release your spirit; at the end you pick the ghost katana, a dagger or a two-hander.
+- **New guide: Quel'Shalla** (Guides tab, gear) – the secret chain for Sonya's Darkened Glaive from the Barrow Deeps: Maerion on Mount Hyjal, Lorekeeper Lydros in Dire Maul, resurrecting Sonya to reach Umbrinoth. Don't disenchant the glaive!
 
 ## 0.4.15 – 2026-12-21
 

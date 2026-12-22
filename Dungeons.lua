@@ -372,6 +372,63 @@ end
 
 -- What to bring, for the checklist in the Dungeons tab: { item, count, who }
 -- who = "one": one in the group is enough
+---------------------------------------------------------------------------
+-- Quel'Shalla (Forever secret): Sonya's Darkened Glaive from the Barrow Deeps
+-- is cleansed via Maerion (Hyjal) and Lydros (Dire Maul), then filled with
+-- demon power at Umbrinoth. The quests aren't in QuestieDB yet, so the steps
+-- are hand-written (sources: icy-veins, kami-labs / wowforever.be, Dec 2026).
+---------------------------------------------------------------------------
+local function quelShalla()
+    local glaive = loot(t("Sonyas verdunkelte Gleve", "Sonya's Darkened Glaive"))
+    local maerion = friend("Maerion Thaelemaches")
+    local steps = {
+        {
+            "    >>" .. t("Geheime Questreihe (Stufe 60). Du brauchst die ", "Secret quest line (level 60). You need ") .. glaive
+                .. t(" – Beute von Sonya Darkhallow, dem letzten Boss der Barrow Deeps (Raid). Selten, und mit −11 Ausdauer sieht sie wie Müll aus: nicht entzaubern!",
+                     " – loot from Sonya Darkhallow, the last boss of the Barrow Deeps raid. Rare, and with −11 Stamina it looks like junk: don't disenchant it!"),
+            tick(t("Gleve im Gepäck", "Got the glaive")),
+        },
+        {
+            "    .goto 2482,63.41,26.10 >>" .. t("Leg die Gleve an und sprich mit ", "Equip the glaive and talk to ") .. maerion
+                .. t(" am Berg Hyjal, bei Dae'gun", " on Mount Hyjal, at Dae'gun"),
+            tick(t("Mit Maerion gesprochen", "Talked to Maerion")),
+        },
+        {
+            "    >>" .. t("Düsterbruch West, Bibliothek: ", "Dire Maul West, the library: ") .. friend(t("Hüter des Wissens Lydros", "Lorekeeper Lydros"))
+                .. t(" untersucht die Klinge. Für die Tür brauchst du den ", " studies the blade. For the door you need the ")
+                .. loot(t("Mondsichelschlüssel", "Crescent Key")) .. t(" (Pusillin, Düsterbruch Ost)", " (Pusillin, Dire Maul East)"),
+            tick(t("Bei Lydros", "At Lydros")),
+        },
+        {
+            "    .goto 2482,63.41,26.10 >>" .. t("Zurück zu ", "Back to ") .. maerion .. t(" – er schickt dich zum Dämon, der die Klinge verdorben hat",
+                                                                                    " – he sends you to the demon that corrupted the blade"),
+            tick(t("Kampfquest von Maerion", "Combat quest from Maerion")),
+        },
+        {
+            "    >>" .. t("Barrow Deeps: Sonya besiegen, dann ", "Barrow Deeps: defeat Sonya, then ") .. warn(t("Sonya mit einem normalen Wiederbelebungszauber anvisieren", "target Sonya with a standard resurrection spell"))
+                .. t(" (Priester, Paladin, Schamane, Druide). Sprich mit ihr – sie öffnet den Weg zu ", " (priest, paladin, shaman, druid). Talk to her – she opens the way to ") .. enemy("Umbrinoth"),
+            tick(t("Weg zu Umbrinoth offen", "Way to Umbrinoth open")),
+        },
+        {
+            "    >>" .. warn(t("Gleve im ganzen Kampf angelegt lassen", "Keep the glaive equipped for the whole fight"))
+                .. t(" und damit die Diener töten, die ", " and kill the minions ") .. enemy("Umbrinoth")
+                .. t(" ruft – bis die Klinge sagt, dass sie genug Dämonenkraft hat. Dann Umbrinoth töten",
+                     " summons with it – until the blade tells you it has enough demon power. Then kill Umbrinoth"),
+            tick(t("Umbrinoth besiegt", "Umbrinoth defeated")),
+        },
+        {
+            "    .goto 2482,63.41,26.10 >>" .. t("Zurück zu ", "Back to ") .. maerion .. t(" (wo die letzte Quest abgegeben wird, ist noch nicht sicher)",
+                                                                                    " (where the last quest is turned in isn't confirmed yet)"),
+            tick(t("Quel'Shalla, die vollkommene Finsternis", "Quel'Shalla, the Perfect Darkness")),
+        },
+    }
+    return steps
+end
+
+local QUEL_BRING = {
+    { item = 18249, count = 1, one = true },       -- Crescent Key (Dire Maul library door)
+}
+
 local DM_BRING = {
     { item = 18249, count = 1, one = true },       -- Crescent Key
     { item = 3829, count = 1, one = true },        -- Frost Oil
@@ -434,6 +491,17 @@ Dungeons.LIST = {
                                     "The pylon chain in Shen'dralas up to Vindael, the ghost smith: his sword only crosses into the spirit realm if you die carrying it. Reward: katana, dagger or two-hander.") end,
         level = "35–43",
         script = katanaScript,
+        kind = "gear",
+    },
+    {
+        key = "quel-shalla",
+        name = "Quel'Shalla - The Darkened Glaive",
+        title = function() return t("Quel'Shalla (Sonyas verdunkelte Gleve)", "Quel'Shalla (Sonya's Darkened Glaive)") end,
+        about = function() return t("Geheime Reihe: die verfluchte Gleve aus den Barrow Deeps über Maerion (Hyjal) und Lydros (Düsterbruch) reinigen, dann Umbrinoth – der geheime Endboss.",
+                                    "Secret chain: cleanse the cursed glaive from the Barrow Deeps via Maerion (Hyjal) and Lydros (Dire Maul), then Umbrinoth – the secret last boss.") end,
+        level = "60",
+        steps = quelShalla,
+        bring = QUEL_BRING,
         kind = "gear",
     },
 }
