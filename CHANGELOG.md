@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.18 – 2026-12-24
+
+- The addon now shows up in its own category in the AddOn list, together with the author's other addons.
+
 ## 0.4.17 – 2026-12-22
 
 - **Ghost Katana guide:** "Strange Pylons" needs all three pylons – west, east and at the temple. The guide now sends you to each one with an arrow and only goes on when the quest counts it.

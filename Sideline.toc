@@ -1,5 +1,6 @@
 ## Interface: 16001
 ## Title: |cff4fc3f7Sideline|r
+## Category: Foreverline
 ## Notes: Fills RestedXP guide gaps with side quests, catches up skipped quest chains, checks your bags. Group play through Syncline.
 ## Notes-deDE: Füllt Lücken in RestedXP-Guides mit Nebenquests, holt übersprungene Questketten nach, prüft die Taschen. Gruppe über Syncline.
 ## Author: Drakner-chio
