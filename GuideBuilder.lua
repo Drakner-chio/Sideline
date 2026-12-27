@@ -41,7 +41,7 @@ end
 
 -- Bump FORMAT whenever the guide text changes shape (and Group's PROTO with
 -- it): a new name, so nobody reuses a text an older version built.
-GuideBuilder.FORMAT = 9
+GuideBuilder.FORMAT = 10
 -- Every step has the same number of lines on every client. Syncline matches
 -- steps by their line in the guide; a line one client has and another hasn't
 -- (no "From:", no #next, an older QuestieDB) would shift all later steps.
@@ -323,14 +323,57 @@ local function zoneName(map)
     return type(name) == "string" and name ~= "" and name or ("#" .. map)
 end
 
+-- RestedXP's .zone only ticks when the map you stand on is exactly that ID.
+-- Quest givers often stand on a smaller map inside a zone (a cave, a building,
+-- a town with its own map): travel steps aim at the zone, and .zoneskip lists
+-- the zone with all its smaller maps, so any of them counts as "arrived".
+local ZONE_TYPE = 3       -- Enum.UIMapType.Zone; 4 Dungeon, 5 Micro, 6 Orphan
+GuideBuilder.MAX_ZONE_MAPS = 24
+
+-- the zone a map belongs to (itself if it is a zone or bigger)
+local function zoneLevel(map)
+    local cmap = _G.C_Map
+    if not (map and cmap and cmap.GetMapInfo) then return map end
+    local at, seen = map, 0
+    while seen < 6 do
+        local info = ns.Call(cmap.GetMapInfo, at)
+        local kind = type(info) == "table" and ns.Num(info.mapType)
+        local parent = type(info) == "table" and ns.Num(info.parentMapID)
+        if not kind or kind <= ZONE_TYPE or not parent or parent == 0 then break end
+        at, seen = parent, seen + 1
+    end
+    return at
+end
+GuideBuilder.ZoneLevel = zoneLevel
+
+-- the zone and every smaller map in it: "1446/1447/…" for .zoneskip
+local function zoneFamily(map)
+    local ids, seen = { map }, { [map] = true }
+    local cmap = _G.C_Map
+    local kids = cmap and cmap.GetMapChildrenInfo and ns.Call(cmap.GetMapChildrenInfo, map, nil, true)
+    for _, k in ipairs(type(kids) == "table" and kids or {}) do
+        local id = type(k) == "table" and ns.Num(k.mapID)
+        local kind = type(k) == "table" and ns.Num(k.mapType)
+        -- smaller maps of this zone only (not a neighbouring zone shown on it)
+        if id and not seen[id] and (not kind or kind > ZONE_TYPE) then
+            seen[id] = true
+            ids[#ids + 1] = id
+            if #ids >= GuideBuilder.MAX_ZONE_MAPS then break end
+        end
+    end
+    return table.concat(ids, "/")
+end
+GuideBuilder.ZoneFamily = zoneFamily
+
 -- where the steps leave you: walking into another zone gets its own step
 -- ("Reist nach Tanaris"), shown together with the next one (#completewith
 -- next) so the arrow already points at the quest giver.
 local function walkInto(steps, at, point)
-    if point and point.map and at and at ~= point.map then
-        steps[#steps + 1] = { kind = "walk", map = point.map }
+    local to = point and point.map and zoneLevel(point.map)
+    if to and at and zoneLevel(at) ~= to then
+        steps[#steps + 1] = { kind = "walk", map = to }
     end
-    return point and point.map or at
+    return to or at
 end
 
 local function afterLegs(at, legs)
@@ -357,9 +400,10 @@ local function renderTravel(lines, st, L)
         if g then lines[#lines + 1] = g end
         local zone = clean(tr.toZoneName or tostring(tr.toZone))
         local text = string.format(tr.kind == "zeppelin" and L.G_ZEPPELIN or L.G_BOAT, zone)
-        lines[#lines + 1] = string.format("    .zone %d >>%s", tr.toZone, text)
-        -- already there: nothing to do
-        lines[#lines + 1] = string.format("    .zoneskip %d", tr.toZone)
+        local to = zoneLevel(tr.toZone)
+        lines[#lines + 1] = string.format("    .zone %d >>%s", to, text)
+        -- arrived (or already there): anywhere in that zone counts
+        lines[#lines + 1] = "    .zoneskip " .. zoneFamily(to)
     end
 end
 
@@ -461,7 +505,7 @@ function GuideBuilder.Build(picks, main, name, L, opts)
             lines[#lines + 1] = "    #completewith next"
             lines[#lines + 1] = string.format("    .zone %d >>%s", st.map,
                 string.format(L.G_WALK, "|cFFfa9602" .. clean(zoneName(st.map)) .. "|r"))
-            lines[#lines + 1] = string.format("    .zoneskip %d", st.map)
+            lines[#lines + 1] = "    .zoneskip " .. zoneFamily(st.map)
         else renderTravel(lines, st, L) end
     end
     return table.concat(GuideBuilder.Pad(lines), "\n") .. "\n", name

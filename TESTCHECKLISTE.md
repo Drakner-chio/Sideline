@@ -1,6 +1,6 @@
 # Sideline – Testcheckliste (im Spiel)
 
-Vorher: RestedXP und QuestieDB aktiv, Sideline 0.4.17 installiert. Einmal mit und einmal ohne Questie testen. Für die Gruppe: Syncline 0.22 bei allen. Fehleranzeige an (`/console scriptErrors 1` oder BugSack).
+Vorher: RestedXP und QuestieDB aktiv, Sideline 0.4.19 installiert. Einmal mit und einmal ohne Questie testen. Für die Gruppe: Syncline 0.22 bei allen. Fehleranzeige an (`/console scriptErrors 1` oder BugSack).
 
 ## 0. Look, Minimap, Einstellungen
 - [ ] Mit EllesmereUI: Fenster schwarz-transparent, Expressway-Schrift mit Kontur, Akzent in EUI-Grün (wie Syncline-Leiste).
@@ -45,6 +45,7 @@ Vorher: RestedXP und QuestieDB aktiv, Sideline 0.4.17 installiert. Einmal mit un
 - [ ] Kettenfenster: jede Box hat unter dem Namen den Questgeber; zu hohe Quest zeigt rot „ab Stufe …“; Tooltip zeigt Questgeber (Zone), Abgabe bei …, Anforderungen (fehlende Vorquest rot).
 - [ ] Guides-Tab: „Dämmerungstrickfalle“ laden – Kette Tinkee → Felnok (Everlook) → Tinkee → UBRS-Eier → Leonid → Betina → Scholomance in der richtigen Reihenfolge, Pfeile zu den Questgebern.
 - [ ] Guides-Tab: „Geister-Katana (Shen'dralas)“ laden – Pylon → Mordent → Tempel/Manasieb → Kirandis → Vindael; Hinweis zum Sterben mit dem Schwert; Pfeile zu den Zielen.
+- [ ] „Reist nach …“ hakt sich ab, sobald man in der Zone ist – auch in einer Höhle, einem Gebäude oder einem Ort mit eigener Karte; kein Reise-Schritt für eine Höhle in der Zone, in der man schon ist.
 - [ ] Quest mit zwei Zielen an verschiedenen Orten (z. B. „Die Fragmente der Pylonen“): zwei Schritte, jeder mit eigenem Pfeil.
 - [ ] Guides-Tab: „Quel'Shalla“ – Pfeil zu Maerion (Hyjal), Mitbringen zeigt den Mondsichelschlüssel; Schritte abhakbar.
 - [ ] Merkliste-Tab: Name tippen → „+ Merken“; Umschalt-Klick auf einen Gegenstand ins Suchfeld fügt den Link ein; `/sdl merk <Link>`.

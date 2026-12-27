@@ -627,13 +627,13 @@ test("group: status out, peers in, card rows", function()
     local ns = boot(extra)
     eq(sl.name, "Sideline")
     ns.Refresh()
-    has(sl.last("s"), "s^10^grind^1800^6")
-    has(sl.last("n"), "n^10^")
-    sl.def.onMessage("Bob-Realm", "s^10^underlevel^2400^10^2^1")
-    sl.def.onMessage("Bob-Realm", "n^10^200,201")
-    sl.def.onMessage("Bob-Realm", "c^10^300,301")
-    sl.def.onMessage("Bob-Realm", "w^10^301")
-    sl.def.onMessage("Bob-Realm", "x^10^nonsense")
+    has(sl.last("s"), "s^11^grind^1800^6")
+    has(sl.last("n"), "n^11^")
+    sl.def.onMessage("Bob-Realm", "s^11^underlevel^2400^11^2^1")
+    sl.def.onMessage("Bob-Realm", "n^11^200,201")
+    sl.def.onMessage("Bob-Realm", "c^11^300,301")
+    sl.def.onMessage("Bob-Realm", "w^11^301")
+    sl.def.onMessage("Bob-Realm", "x^11^nonsense")
     eq(ns.Group.Peers().Bob.missing, 2400)
     eq(ns.Group.Missing(), 2400, "largest gap")
     eq(ns.Group.Wants(301)[1], "Bob")
@@ -654,13 +654,13 @@ test("group: the leader's mini guide is ready for everyone under the same name",
     STUB.level, STUB.xp, STUB.xpMax = 5, 1000, 2800
     local ns = boot(extra)
     ns.Refresh()
-    sl.def.onMessage("Bob", "n^10^200")          -- Bob only has 200 nearby
+    sl.def.onMessage("Bob", "n^11^200")          -- Bob only has 200 nearby
     ns.Group.StartFillers()
     local name = ns.GuideBuilder.NameFor("fill", { 200 })
     local plan = sl.last("p")
-    has(plan, "p^10^f^Sideline F-")
+    has(plan, "p^11^f^Sideline F-")
     has(plan, "^200^@1412:50.00:50.00", "the plan with the leader's start")
-    name = plan:match("^p%^10%^f%^([^%^]+)%^")
+    name = plan:match("^p%^11%^f%^([^%^]+)%^")
     local text, loaded = result()
     has(text, ".accept 200")
     eq(loaded.name, name)
@@ -669,7 +669,7 @@ test("group: the leader's mini guide is ready for everyone under the same name",
     local extra2, result2 = fakeWorld({ globals = { SynclineAPI = sl2.api } })
     local ns2, env2 = boot(extra2)
     ns2.Refresh()
-    sl2.def.onMessage("Leader-Realm", "p^10^f^Bad name^200")
+    sl2.def.onMessage("Leader-Realm", "p^11^f^Bad name^200")
     eq(result2(), nil, "only Sideline names")
     sl2.def.onMessage("Leader-Realm", plan)
     local text2, loaded2 = result2()
@@ -1197,13 +1197,13 @@ test("group: someone with another Sideline version gets a warning, once", functi
     local extra = fakeWorld({ globals = { SynclineAPI = sl.api } })
     local ns = boot(extra)
     STUB.lastPrint = nil
-    sl.def.onMessage("Bob-Realm", "s^2^grind^100^10^0^0")
+    sl.def.onMessage("Bob-Realm", "s^2^grind^100^11^0^0")
     has(STUB.lastPrint, "Bob hat eine ältere Sideline-Version")
     STUB.lastPrint = nil
     sl.def.onMessage("Bob-Realm", "p^2^c^Sideline C-123456^1,2^")
     eq(STUB.lastPrint, nil, "only once, and no guide from it")
     eq(ns.Group.Peers().Bob, nil)
-    sl.def.onMessage("Bob-Realm", "s^10^grind^100^10^0^0^0.4.2")
+    sl.def.onMessage("Bob-Realm", "s^11^grind^100^11^0^0^0.4.2")
     eq(ns.Group.Peers().Bob.version, "0.4.2")
 end)
 
@@ -1306,21 +1306,21 @@ test("group: who has to go to the quest giver (shareable quests)", function()
     ns.Refresh()
     -- my next quest (guide step 3) and what I tell the group
     eq(table.concat(ns.Share.Upcoming(), ","), "101")
-    has(sl.last("e"), "e^10^101:o")
+    has(sl.last("e"), "e^11^101:o")
     local snap = { members = { { name = "Me", me = true }, { name = "Bob" } } }
     local function row() local r = ns.Group.ShareRows(snap)[1]; return r and r.text end
     -- Bob hasn't said anything yet: unknown, still listed
-    sl.def.onMessage("Bob-Realm", "e^10^101:o")
+    sl.def.onMessage("Bob-Realm", "e^11^101:o")
     has(row(), "teilbar – einer holt sie und teilt sie")
-    sl.def.onMessage("Bob-Realm", "e^10^101:h")
+    sl.def.onMessage("Bob-Realm", "e^11^101:h")
     has(row(), "Bob hat sie schon – einfach teilen")
     flags[101] = 0
-    sl.def.onMessage("Bob-Realm", "e^10^101:o")
+    sl.def.onMessage("Bob-Realm", "e^11^101:o")
     has(row(), "nicht teilbar – zum Questgeber: Bob, Me")
-    sl.def.onMessage("Bob-Realm", "e^10^101:p")
+    sl.def.onMessage("Bob-Realm", "e^11^101:p")
     has(row(), "nicht teilbar – zum Questgeber: Me")
     has(row(), "Bob: Vorquest fehlt")
-    sl.def.onMessage("Bob-Realm", "e^10^101:d")
+    sl.def.onMessage("Bob-Realm", "e^11^101:d")
     flags[101] = 8
     has(row(), "zum Questgeber: Me")
     -- in the guide: "(teilbar)" on the accept
@@ -1379,7 +1379,7 @@ test("needed items: in the bank, gone, with you – view, chat, group", function
     eq(ns.Share.Status(101), "b")
     counts[5000] = { 1, 1 }
     eq(ns.Share.Status(101), "o")
-    sl.def.onMessage("Bob-Realm", "e^10^101:b")
+    sl.def.onMessage("Bob-Realm", "e^11^101:b")
     has(ns.Group.ShareRows({ members = { { name = "Me", me = true }, { name = "Bob" } } })[1].text, "Bob: Gegenstand auf der Bank")
 end)
 
@@ -1501,21 +1501,21 @@ test("group: extra steps only some of us have (class/race steps)", function()
     eq(table.concat(mine.lines, ","), "10,12,14,16")
     eq(mine.byLine[12].label, "Sprecht mit Krom'zar")
     eq(mine.byLine[14].label, "Tötet Eber 8 Stück", "no separators of our messages")
-    has(sl.last("l"), "l^10^" .. mine.key .. "^10,12,14,16")
+    has(sl.last("l"), "l^11^" .. mine.key .. "^10,12,14,16")
     -- Bob looks at the same stretch but has no line 12: that one is only mine
     STUB.lastPrint = nil
-    sl.def.onMessage("Bob-Realm", "l^10^" .. mine.key .. "^10,14,16")
+    sl.def.onMessage("Bob-Realm", "l^11^" .. mine.key .. "^10,14,16")
     has(STUB.lastPrint, "Nur für dich: Schritt 3 – Sprecht mit Krom'zar (nicht für Bob)")
-    has(sl.last("x"), "x^10^3:Sprecht mit Krom'zar")
+    has(sl.last("x"), "x^11^3:Sprecht mit Krom'zar")
     -- other guide: nothing
-    sl.def.onMessage("Bob-Realm", "l^10^ffffff^10,14,16")
+    sl.def.onMessage("Bob-Realm", "l^11^ffffff^10,14,16")
     eq(#ns.Group.MyExtras(), 0)
     -- Bob names his: a chat line once, and a row on the card
     STUB.lastPrint = nil
-    sl.def.onMessage("Bob-Realm", "x^10^7:Sprecht mit dem Kriegerlehrer")
+    sl.def.onMessage("Bob-Realm", "x^11^7:Sprecht mit dem Kriegerlehrer")
     has(STUB.lastPrint, "Bob (Krieger) hat einen Schritt, den du nicht hast: Sprecht mit dem Kriegerlehrer")
     STUB.lastPrint = nil
-    sl.def.onMessage("Bob-Realm", "x^10^7:Sprecht mit dem Kriegerlehrer")
+    sl.def.onMessage("Bob-Realm", "x^11^7:Sprecht mit dem Kriegerlehrer")
     eq(STUB.lastPrint, nil, "only once")
     local rows = ns.Group.ExtraRows({ members = { { name = "Me", me = true }, { name = "Bob" } } })
     has(rows[1].text, "Bob (Krieger)")
@@ -1769,8 +1769,8 @@ test("wish list: add, have, where from, group, tooltip, Craftline", function()
     eq(ns.Wish.Sources(444)[1].kind, "unknown")
     -- the group gets what I still miss, and I see theirs
     ns.Refresh()
-    eq(sl.last("m"), "m^10^999")
-    sl.def.onMessage("Bob-Realm", "m^10^555,999")
+    eq(sl.last("m"), "m^11^999")
+    sl.def.onMessage("Bob-Realm", "m^11^555,999")
     eq(table.concat(ns.Wish.WantedBy(999), ","), "du,Bob")
     eq(ns.Wish.TipLine(555), "Merkliste: Bob")
     eq(ns.Wish.TipLine(1), nil)
@@ -1835,6 +1835,41 @@ test("do step: objectives close together stay one step", function()
     local n = 0
     for _ in text:gmatch(".isQuestNotComplete 590") do n = n + 1 end
     eq(n, 1)
+end)
+
+test("travel steps: aim at the zone, any smaller map in it counts", function()
+    local extra = fakeWorld()
+    -- 1446 zone with a cave 9001 in it; 1444 zone with a building 9002
+    local maps = {
+        [1446] = { name = "Tanaris", mapType = 3, parentMapID = 12 },
+        [9001] = { name = "Höhle", mapType = 5, parentMapID = 1446 },
+        [1444] = { name = "Feralas", mapType = 3, parentMapID = 12 },
+        [9002] = { name = "Turm", mapType = 4, parentMapID = 9003 },
+        [9003] = { name = "Ort", mapType = 5, parentMapID = 1444 },
+    }
+    extra.C_Map = extra.C_Map or {}
+    extra.C_Map.GetMapInfo = function(m) return maps[m] end
+    extra.C_Map.GetMapChildrenInfo = function(m)
+        if m == 1444 then return { { mapID = 9003, mapType = 5 }, { mapID = 9002, mapType = 4 }, { mapID = 1446, mapType = 3 } } end
+        return {}
+    end
+    local ns = boot(extra)
+    local GB = ns.GuideBuilder
+    eq(GB.ZoneLevel(9002), 1444); eq(GB.ZoneLevel(9001), 1446); eq(GB.ZoneLevel(1446), 1446)
+    eq(GB.ZoneFamily(1444), "1444/9003/9002")
+    local function q(id, map) return { questId = id, name = "Q" .. id, starter = { map = map, x = 50, y = 50 } } end
+    local route = {
+        { kind = "accept", quest = q(701, 1446), point = { map = 1446, x = 50, y = 50 } },
+        -- into the cave of the same zone: no travel step
+        { kind = "accept", quest = q(702, 9001), point = { map = 9001, x = 50, y = 50 } },
+        -- into a building in another zone: travel to that zone
+        { kind = "accept", quest = q(703, 9002), point = { map = 9002, x = 50, y = 50 } },
+    }
+    local text = GB.Build({ q(701, 1446), q(702, 9001), q(703, 9002) }, nil, "Sideline C-00000a", ns.L,
+                          { route = route, start = { map = 1446, x = 1, y = 1 } })
+    local _, walks = text:gsub("Reist nach", "")
+    eq(walks, 1)
+    has(text, "    .zone 1444 >>Reist nach |cFFfa9602Feralas|r\n    .zoneskip 1444/9003/9002\n")
 end)
 
 print(string.format("%d passed, %d failed", passed, failures))

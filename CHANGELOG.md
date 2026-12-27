@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.19 – 2026-12-27
+
+- **"Travel to …" steps tick off when you arrive:** RestedXP only counted the exact map, so the step stayed open when you arrived in a cave, a building or a town with its own map. Travel steps now aim at the zone, and anywhere inside it counts. No more extra travel step for a quest giver in a cave of the zone you're already in. In a group everyone needs this version.
+
 ## 0.4.18 – 2026-12-24
 
 - The addon now shows up in its own category in the AddOn list, together with the author's other addons.
