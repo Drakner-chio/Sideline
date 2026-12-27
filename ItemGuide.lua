@@ -76,6 +76,38 @@ function ItemGuide.Plan(item)
     return { item = item, why = L.ITEM_NOT_FOR_YOU }
 end
 
+--[[ A guide up to one quest (search / chain diagram): the quests still missing
+  before it, in an order that works, and the quest itself.
+  { quest, chain } or { quest, done = true, why } or { quest, why } ]]
+function ItemGuide.PlanQuest(q)
+    local L = ns.L
+    local QS = ns.QuestSource
+    if not (QS and QS.Ready() and q) then return { quest = q, why = L.NOT_READY } end
+    local d = data()
+    if d.done(q) then return { quest = q, done = true, why = L.QUEST_GUIDE_DONE } end
+    local who = QS.PlayerInfo(ns.Num(ns.Call(_G.UnitLevel, "player")) or 1)
+    who.maxLevelAbove = 99
+    local ok, why = ns.Availability.Check(q, QS.Fields(q), who)
+    if not ok and (why == "race" or why == "class" or why == "special" or why == "exclusive") then
+        return { quest = q, why = L.ITEM_NOT_FOR_YOU }
+    end
+    local missing, sound = ns.Chains.Missing(q, d)
+    if not sound then return { quest = q, why = L.QUEST_GUIDE_UNSURE } end
+    local chain = {}
+    for _, x in ipairs(missing) do chain[#chain + 1] = x end
+    chain[#chain + 1] = q
+    return { quest = q, chain = chain }
+end
+
+function ItemGuide.StartQuest(q)
+    local L = ns.L
+    local plan = ItemGuide.PlanQuest(q)
+    if not plan.chain then ns.Print(plan.why or L.QUEST_GUIDE_UNSURE); return false end
+    local name = ns.QuestLabel(q)
+    ns.Print(string.format(L.QUEST_GUIDE_STARTED, name, #plan.chain))
+    return ns.StartGuide(ns.PicksFor(plan.chain), "item", nil, { title = name })
+end
+
 function ItemGuide.Start(item)
     local L = ns.L
     local plan = ItemGuide.Plan(item)

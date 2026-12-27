@@ -45,6 +45,7 @@ Vorher: RestedXP und QuestieDB aktiv, Sideline 0.4.19 installiert. Einmal mit un
 - [ ] Kettenfenster: jede Box hat unter dem Namen den Questgeber; zu hohe Quest zeigt rot „ab Stufe …“; Tooltip zeigt Questgeber (Zone), Abgabe bei …, Anforderungen (fehlende Vorquest rot).
 - [ ] Guides-Tab: „Dämmerungstrickfalle“ laden – Kette Tinkee → Felnok (Everlook) → Tinkee → UBRS-Eier → Leonid → Betina → Scholomance in der richtigen Reihenfolge, Pfeile zu den Questgebern.
 - [ ] Guides-Tab: „Geister-Katana (Shen'dralas)“ laden – Pylon → Mordent → Tempel/Manasieb → Kirandis → Vindael; Hinweis zum Sterben mit dem Schwert; Pfeile zu den Zielen.
+- [ ] Suche → Quest anklicken → Kette: „Guide bis zu dieser Quest“ baut den Guide (alle fehlenden Vorquests); Umschalt-Klick auf einen offenen Kasten baut den Guide bis dahin.
 - [ ] „Reist nach …“ hakt sich ab, sobald man in der Zone ist – auch in einer Höhle, einem Gebäude oder einem Ort mit eigener Karte; kein Reise-Schritt für eine Höhle in der Zone, in der man schon ist.
 - [ ] Quest mit zwei Zielen an verschiedenen Orten (z. B. „Die Fragmente der Pylonen“): zwei Schritte, jeder mit eigenem Pfeil.
 - [ ] Guides-Tab: „Quel'Shalla“ – Pfeil zu Maerion (Hyjal), Mitbringen zeigt den Mondsichelschlüssel; Schritte abhakbar.

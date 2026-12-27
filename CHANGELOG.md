@@ -3,6 +3,7 @@
 ## 0.4.19 – 2026-12-27
 
 - **"Travel to …" steps tick off when you arrive:** RestedXP only counted the exact map, so the step stayed open when you arrived in a cave, a building or a town with its own map. Travel steps now aim at the zone, and anywhere inside it counts. No more extra travel step for a quest giver in a cave of the zone you're already in. In a group everyone needs this version.
+- **Guide from the quest search:** in a quest chain (Search and Chains tabs), "Guide to this quest" builds a guide up to the quest you looked for – everything still missing before it, in an order that works, with route and travel steps. Shift-click any open box in the chain for a guide up to that one.
 
 ## 0.4.18 – 2026-12-24
 

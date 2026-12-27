@@ -106,6 +106,13 @@ local function create()
     f:RestorePosition("CENTER", 0, 0)
     f.legend = T.Text(f, "", 11, C.muted)
     f.legend:SetPoint("TOPLEFT", 12, -36)
+    -- a guide up to the quest you looked for (ItemGuide.StartQuest)
+    f.guide = T.FlatButton(f, ns.L.QUEST_GUIDE_BUTTON, 170, 22)
+    f.guide:SetPoint("TOPRIGHT", -12, -31)
+    f.guide.tip = ns.L.QUEST_GUIDE_TIP
+    f.guide:SetScript("OnClick", function(self)
+        if self.questId then ns.ItemGuide.StartQuest(self.questId) end
+    end)
 
     local scroll = CreateFrame("ScrollFrame", nil, f)
     scroll:SetPoint("TOPLEFT", 12, -58)
@@ -153,7 +160,11 @@ local function node(f, i)
     b.sub:SetPoint("BOTTOMLEFT", 9, 4)
     b.sub:SetPoint("BOTTOMRIGHT", -6, 4)
     if b.sub.SetWordWrap then b.sub:SetWordWrap(false) end
-    b:SetScript("OnClick", function(self) Diagram.Pin(self.questId) end)
+    b:SetScript("OnClick", function(self)
+        -- shift-click: a guide up to this quest; click: map pin at its giver
+        if ns.IsTrue(ns.Call(_G.IsShiftKeyDown)) then ns.ItemGuide.StartQuest(self.questId)
+        else Diagram.Pin(self.questId) end
+    end)
     b:SetScript("OnEnter", function(self)
         self.bg:SetColorTexture(self.color[1] * 0.3, self.color[2] * 0.3, self.color[3] * 0.3, 0.95)
         T.ShowTip(self, self.tip)
@@ -185,11 +196,16 @@ function Diagram.Open(id)
     local f = create()
     f:SetSubtitle(string.format(L.DIAGRAM_TITLE, ns.QuestLabel(id), #layout.nodes))
     f.legend:SetText(L.DIAGRAM_LEGEND)
+    -- the button builds a guide up to the quest you opened the diagram for
+    local plan = ns.ItemGuide.PlanQuest(id)
+    f.guide.questId = id
+    f.guide:SetUsable(plan.chain ~= nil)
+    f.guide.tip = plan.chain and string.format(L.QUEST_GUIDE_TIP_N, ns.QuestLabel(id), #plan.chain) or (plan.why or L.QUEST_GUIDE_UNSURE)
 
     local w = layout.gridCols * (NODE_W + COL_GAP) - COL_GAP
     local h = layout.gridRows * (NODE_H + ROW_GAP) - ROW_GAP + (layout.bands - 1) * BAND_GAP
     f.canvas:SetSize(math.max(w, 10), math.max(h, 10))
-    f:SetSize(math.max(420, math.min(MAX_W, w + 26)), math.min(MAX_H, h + 72))
+    f:SetSize(math.max(600, math.min(MAX_W, w + 26)), math.min(MAX_H, h + 72))
 
     local byId = {}
     for i, n in ipairs(layout.nodes) do
@@ -217,6 +233,7 @@ function Diagram.Open(id)
             for _, line in ipairs(info.lines) do tip[#tip + 1] = "  " .. line end
         end
         tip[#tip + 1] = L.CLICK_PIN
+        if n.state ~= "done" then tip[#tip + 1] = L.SHIFT_CLICK_GUIDE end
         b.tip = tip
         b:Show()
         byId[n.id] = b

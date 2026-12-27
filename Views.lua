@@ -144,7 +144,7 @@ function Views.QuestRow(id, data)
     return {
         text = col(STATE_COLOR[state], string.format("[%d] %s", level, label(id))) .. col(GREY, "  #" .. id),
         info = info,
-        tip = { label(id), info, L.CLICK_CHAIN },
+        tip = { label(id), info, L.CLICK_CHAIN, L.CLICK_CHAIN_GUIDE },
         onClick = function() ns.Diagram.Open(id) end,
     }
 end
