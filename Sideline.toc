@@ -41,6 +41,7 @@ TurnIn.lua
 Dungeons.lua
 ItemGuide.lua
 Wish.lua
+Farm.lua
 QuestSource.lua
 Views.lua
 UI.lua

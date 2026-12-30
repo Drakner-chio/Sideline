@@ -1,6 +1,6 @@
 # Sideline – Testcheckliste (im Spiel)
 
-Vorher: RestedXP und QuestieDB aktiv, Sideline 0.4.20 installiert. Einmal mit und einmal ohne Questie testen. Für die Gruppe: Syncline 0.22 bei allen. Fehleranzeige an (`/console scriptErrors 1` oder BugSack).
+Vorher: RestedXP und QuestieDB aktiv, Sideline 0.4.21 installiert. Einmal mit und einmal ohne Questie testen. Für die Gruppe: Syncline 0.22 bei allen. Fehleranzeige an (`/console scriptErrors 1` oder BugSack).
 
 ## 0. Look, Minimap, Einstellungen
 - [ ] Mit EllesmereUI: Fenster schwarz-transparent, Expressway-Schrift mit Kontur, Akzent in EUI-Grün (wie Syncline-Leiste).
@@ -50,6 +50,8 @@ Vorher: RestedXP und QuestieDB aktiv, Sideline 0.4.20 installiert. Einmal mit un
 - [ ] Quest mit zwei Zielen an verschiedenen Orten (z. B. „Die Fragmente der Pylonen“): zwei Schritte, jeder mit eigenem Pfeil.
 - [ ] Guides-Tab: „Scharlachrotes Banner“ – Pfeile zu den drei Gräbern, Echos haken sich beim Plündern ab; Mitbringen zeigt die vier Echos; Büsten-Reihenfolge Krieger → Magier → Paladin → Priester.
 - [ ] Guides-Tab: „Quel'Shalla“ – Pfeil zu Maerion (Hyjal), Mitbringen zeigt den Mondsichelschlüssel; Schritte abhakbar.
+- [ ] Merkliste: Händler-Teil zeigt „verkauft <Händler> (Zone)“; „Farm-Guide“ baut einen Guide mit Pfeil zum Händler/zu den Mobs, Schritte haken sich beim Gegenstand ab; Dungeon-Boss als Hinweis.
+- [ ] Craftline „Rezepte finden“ → „Farm-Guide“ startet den Sideline-Guide.
 - [ ] Merkliste-Tab: Name tippen → „+ Merken“; Umschalt-Klick auf einen Gegenstand ins Suchfeld fügt den Link ein; `/sdl merk <Link>`.
 - [ ] Merkliste: „habe“/„Bank“/„angelegt“/„fehlt“ stimmt; Quelle Quest (Klick → Details → Guide bauen), Craften (mit Craftline), Drop.
 - [ ] Merkliste in der Gruppe: die anderen sehen meine fehlenden Teile; Tooltip „Merkliste: du, …“.

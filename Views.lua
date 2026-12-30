@@ -411,7 +411,8 @@ end
 ---------------------------------------------------------------------------
 -- the wish list (Wish.lua): add by name, ID or link; mine with have/where
 -- from; what the group still misses. A click opens one item.
-local SRC_COLOR = { quest = GREEN, questdone = GREY, questother = GREY, craft = BLUE, drop = ORANGE, unknown = GREY }
+local SRC_COLOR = { quest = GREEN, questdone = GREY, questother = GREY, craft = BLUE, drop = ORANGE, unknown = GREY,
+                    vendor = GREEN, dungeon = ORANGE, object = ORANGE, world = GREY }
 
 local function haveText(h)
     local L = ns.L
@@ -431,9 +432,10 @@ local function wishDetail(id, v)
         info = haveText(h) .. "  " .. col(GREY, string.format(L.NEED_TIP_COUNT, h.want, h.bags, h.bank)),
         tip = { itemName(id), string.format(L.NEED_TIP_COUNT, h.want, h.bags, h.bank) },
     }
-    local quest
+    local quest, farm
     for _, s in ipairs(sources) do
         if s.kind == "quest" then quest = s end
+        if s.farm then farm = s end
         v.rows[#v.rows + 1] = {
             text = "   " .. col(SRC_COLOR[s.kind] or GREY, L["WISH_KIND_" .. s.kind]),
             info = s.text,
@@ -451,6 +453,10 @@ local function wishDetail(id, v)
                      onClick = function() ns.Wish.Remove(id); UI.wishSel = nil; UI.offset = 0; UI.Render() end }
     v.buttons[3] = { label = L.GUIDE_BACK, enabled = true, primary = false,
                      onClick = function() UI.wishSel = nil; UI.offset = 0; UI.Render() end }
+    if farm then
+        v.buttons[4] = { label = L.FARM_BUTTON, enabled = true, primary = false, tip = { L.FARM_BUTTON, farm.text },
+                         onClick = function() ns.Farm.Start({ { id = id, count = math.max(1, h.short) } }, ns.Needs.ItemPlainName(id)) end }
+    end
 end
 
 function Views.wish()
@@ -516,5 +522,9 @@ function Views.wish()
     v.buttons[1] = { label = L.WISH_TO_CRAFTLINE, enabled = api ~= nil and missing > 0,
                      tip = { L.WISH_TO_CRAFTLINE, api and L.WISH_CRAFTLINE_TIP or L.WISH_NO_CRAFTLINE },
                      onClick = function() ns.Wish.SendToCraftline(true) end }
+    local farm = ns.Wish.Farmable()
+    v.buttons[2] = { label = L.FARM_BUTTON, enabled = #farm > 0, primary = false,
+                     tip = { L.FARM_BUTTON, #farm > 0 and string.format(L.FARM_WISH_TIP, #farm) or L.FARM_WISH_NONE },
+                     onClick = function() ns.Farm.Start(ns.Wish.Farmable(), L.FARM_WISH_TITLE) end }
     return v
 end

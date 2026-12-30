@@ -237,7 +237,7 @@ end
 function ns.BuildGuide(picks, kind, main, name, route, code, title)
     withObjectives(picks)
     name = name or ns.GuideBuilder.NameFor(kind, ids(picks), code or travelCode(picks))
-    local display = kind == "item" and string.format(L.G_TITLE_ITEM, tostring(title or "?"))
+    local display = (kind == "item" or kind == "farm") and string.format(L.G_TITLE_ITEM, tostring(title or "?"))
         or string.format(kind == "catchup" and L.G_TITLE_CATCHUP or kind == "turnin" and L.G_TITLE_TURNIN
         or L.G_TITLE_FILL, #picks)
     local start = code and ns.Route.DecodeStart(code) or nil
@@ -261,10 +261,11 @@ end
 function ns.StartGuide(picks, kind, main, opts)
     opts = opts or {}
     if inCombat() then ns.Print(L.COMBAT_WAIT); return false end
-    if not (picks and #picks > 0) then return false end
+    -- a farm guide has no quests, only its stops (Farm.lua)
+    if not (picks and #picks > 0) and not (kind == "farm" and opts.extra and #opts.extra > 0) then return false end
     main = main or mainGuide()
     -- a turn-in run is my own quest log: not for the group
-    local forGroup = kind ~= "turnin" and kind ~= "item" and ns.Group and ns.Group.Active()
+    local forGroup = kind ~= "turnin" and kind ~= "item" and kind ~= "farm" and ns.Group and ns.Group.Active()
     if forGroup then
         picks = ns.Group.Fit(picks)
     end
@@ -272,7 +273,7 @@ function ns.StartGuide(picks, kind, main, opts)
     local start = ns.Geo.Player()
     withObjectives(picks)
     local route = ns.Route.Build(picks, start, { turninOnly = kind == "turnin", extra = opts.extra })
-    if (kind == "catchup" or kind == "turnin" or kind == "item") and ns.Opt("travel") then
+    if (kind == "catchup" or kind == "turnin" or kind == "item" or kind == "farm") and ns.Opt("travel") then
         local ctx = ns.Travel.Context(playerXP())
         zoneNames(ctx)
         ns.Route.AddTravel(route, start, ctx)
@@ -283,7 +284,8 @@ function ns.StartGuide(picks, kind, main, opts)
         for _, st in ipairs(route) do st.travel = nil end
         code = ns.Route.Encode(start, route)
     end
-    local text, name = ns.BuildGuide(picks, kind, main, nil, route, code, opts.title)
+    local fixedName = kind == "farm" and ns.GuideBuilder.NameFor("farm", opts.keyIds or {}, code) or nil
+    local text, name = ns.BuildGuide(picks, kind, main, fixedName, route, code, opts.title)
     if forGroup then ns.Group.Announce(kind, name, ids(picks), code) end
     if RXPA.StartGuide(text, name) then
         ns.Print(string.format(L.STARTED, tostring(main and main.name or "?")))

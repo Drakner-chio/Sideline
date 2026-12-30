@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.21 – 2026-12-30
+
+- **Farm guides:** the wish list has a "Farm guide" button – for all missing items you can buy or farm, or for one item in its details. Sideline sends you to the vendors and the mobs that drop them, with arrows and travel steps on the shortest way; dungeon bosses, chests and world drops come as notes. Each step ticks off when the item is in your bags.
+- **Wish list: vendors as a source** – items sold by a vendor now show where (vendors of the other faction are left out), and drops show the zone.
+- **Works with Craftline's new recipe finder:** a farm guide for one recipe or the whole list, straight from Craftline.
+
 ## 0.4.20 – 2026-12-30
 
 - **New guide: Scarlet Banner** (Guides tab, dungeon) – the secret campsite decoration: four Echoes from graves (Arathi, Dustwallow, Swamp of Sorrows, the Monastery graveyard) with arrows, then the four busts in the Scarlet Monastery Library in the right order. "Bring along" shows which Echoes you already have.

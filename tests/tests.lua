@@ -36,7 +36,8 @@ local function maxFor(l) return ({ [3] = 1400, [4] = 2100, [5] = 2800, [6] = 360
 test("only own globals are written (taint)", function()
     local ns, env, writes = boot()
     local allowed = { SidelineDB = true, SidelineCharDB = true, SLASH_SIDELINE1 = true, SLASH_SIDELINE2 = true,
-        Sideline_OnCompartmentClick = true, Sideline_OnCompartmentEnter = true, Sideline_OnCompartmentLeave = true }
+        Sideline_OnCompartmentClick = true, Sideline_OnCompartmentEnter = true, Sideline_OnCompartmentLeave = true,
+        SidelineAPI = true }
     for _, name in ipairs(writes) do
         if not allowed[name] then error("wrote global " .. name) end
     end
@@ -1780,7 +1781,8 @@ test("wish list: add, have, where from, group, tooltip, Craftline", function()
     local q = ns.Wish.Sources(999)[1]
     eq(q.kind, "quest"); has(q.text, "Kette 3 – 3 Quests")
     eq(ns.Wish.Sources(777)[1].kind, "craft"); has(ns.Wish.Sources(777)[1].text, "Elara")
-    eq(ns.Wish.Sources(555)[1].kind, "drop"); has(ns.Wish.Sources(555)[1].text, "Npc7")
+    local s555 = ns.Wish.Sources(555)[1]
+    eq(s555.kind, "drop"); has(s555.text, "Npc7")
     eq(ns.Wish.Sources(444)[1].kind, "unknown")
     -- the group gets what I still miss, and I see theirs
     ns.Refresh()
@@ -1885,6 +1887,49 @@ test("travel steps: aim at the zone, any smaller map in it counts", function()
     local _, walks = text:gsub("Reist nach", "")
     eq(walks, 1)
     has(text, "    .zone 1444 >>Reist nach |cFFfa9602Feralas|r\n    .zoneskip 1444/9003/9002\n")
+end)
+
+test("farm guide: vendor, mob drop, dungeon boss, world drop", function()
+    local extra, result = fakeWorld()
+    local lib = extra.LibQuestieDB
+    -- 801 sold by Npc1 (Horde), 802 dropped by Npc3, 803 by Npc4 in a dungeon, 804 world drop, 805 nothing
+    local drops = { [802] = { 3 }, [803] = { 5 }, [804] = {} }
+    for i = 1, 20 do drops[804][i] = 100 + i end
+    lib.Item.vendors = function(id) if id == 801 then return { 1, 2 } end end
+    lib.Item.npcDrops = function(id) return drops[id] end
+    lib.Item.questRewards = function() return nil end
+    lib.Npc.friendlyToFaction = function(id) return id == 2 and "A" or "AH" end
+    local spawns = lib.Npc.spawns
+    lib.Npc.spawns = function(id) if id == 5 then return { [215] = { { 20, 20 } } } end return spawns(id) end
+    extra.UnitFactionGroup = function() return "Horde" end
+    -- Npc5's spot is on a dungeon map
+    extra.C_Map.GetMapInfo = function(m) return { name = "Kloster", mapType = 4 } end
+    local ns, env = boot(extra)
+    ns.Refresh(true)
+    -- the wish list knows vendors now
+    local kind, text = ns.Farm.Summary(801)
+    eq(kind, "vendor"); has(text, "Npc1")
+    local s = ns.Farm.Sources(801)
+    eq(#s.vendors, 1, "the Alliance vendor is left out")
+    eq(ns.Farm.Sources(804).world, 20)
+    eq(ns.Farm.Stop(805), nil)
+    -- a boss in a dungeon: a note without an arrow
+    local farmDungeon = ns.Farm.Stop(803)
+    eq(farmDungeon.point, nil)
+    has(farmDungeon.lines[1], ".collect 803,1 >>Kloster: Tötet |cRXP_ENEMY_Npc5|r und plündert |cRXP_LOOT_Item803|r")
+    -- the rest in an open zone
+    extra.C_Map.GetMapInfo = function(m) return { name = "Brachland", mapType = 3 } end
+    local ok = ns.Farm.Start({ { id = 801, count = 2 }, { id = 802 }, { id = 804 }, { id = 805 } }, "Test")
+    eq(ok, true)
+    local text = result()
+    has(text, "#name Sideline R-")
+    has(text, ".collect 801,2 >>Kauft |cRXP_LOOT_Item801|r bei |cRXP_FRIENDLY_Npc1|r\n    .target Npc1")
+    has(text, ".collect 802,1 >>Tötet |cRXP_ENEMY_Npc3|r. Plündert sie für |cRXP_LOOT_Item802|r\n    .mob Npc3")
+    has(text, ".goto 1412,90.00,90.00")
+    has(text, ".collect 804,1 >>|cRXP_LOOT_Item804|r ist ein Weltdrop")
+    has(STUB.lastPrint, "Farm-Guide gestartet: 3 Stationen")
+    eq(env.SidelineAPI.version, 1)
+    eq(env.SidelineAPI.Ready(), true)
 end)
 
 print(string.format("%d passed, %d failed", passed, failures))

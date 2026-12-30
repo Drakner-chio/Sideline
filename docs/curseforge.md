@@ -60,7 +60,8 @@
 ### Wish list
 
 - Put the items you want on a **wish list** – picked from a BiS list or in the game: type a name or ID, or shift-click an item
-- For each item: do you have it (bags, bank, worn), and **where it comes from** – a quest (Sideline builds the guide), a crafter in your group (with **Craftline**) or a drop
+- For each item: do you have it (bags, bank, worn), and **where it comes from** – a quest (Sideline builds the guide), a crafter in your group (with **Craftline**), a vendor or a drop
+- **Farm guide:** one click builds a guide for the missing items you can buy or farm – vendors and mobs with arrows on the shortest way, dungeon bosses, chests and world drops as notes; every step ticks off when the item is in your bags. Craftline's recipe finder uses it too
 - With Syncline you see what your group still needs, and the **item tooltip** says who wants it – handy when it drops
 - **To Craftline:** your missing items – or what a guide wants you to bring – go on a Craftline collection list, so the group can gather or craft them
 

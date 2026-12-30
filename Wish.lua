@@ -160,8 +160,15 @@ function Wish.Sources(id)
         out[#out + 1] = { kind = "craft", crafters = crafters,
             text = string.format(L.WISH_SRC_CRAFT, table.concat(names, ", ")) }
     end
-    local d = drops(id)
-    if #d > 0 then out[#out + 1] = { kind = "drop", text = string.format(L.WISH_SRC_DROP, table.concat(d, ", ")) } end
+    -- vendor, drop, dungeon boss, chest … (Farm.lua); older data without a place: the drop list
+    local kind, text
+    if ns.Farm then kind, text = ns.Farm.Summary(id) end
+    if kind and kind ~= "quest" then
+        out[#out + 1] = { kind = kind, text = text, farm = true }
+    else
+        local d = drops(id)
+        if #d > 0 then out[#out + 1] = { kind = "drop", text = string.format(L.WISH_SRC_DROP, table.concat(d, ", ")) } end
+    end
     if #out == 0 then out[1] = { kind = "unknown", text = L.WISH_SRC_UNKNOWN } end
     return out
 end
@@ -256,6 +263,20 @@ function Wish.ToCraftline(name, items, open)
     if not listId then return nil, "nocraftline" end
     if open then ns.Call(a.ShowList, listId) end
     return #items
+end
+
+-- my missing items that can be bought or farmed: { { id, count } }
+function Wish.Farmable()
+    local out = {}
+    for _, id in ipairs(Wish.List()) do
+        local h = Wish.Have(id)
+        if not h.done then
+            for _, s in ipairs(Wish.Sources(id)) do
+                if s.farm then out[#out + 1] = { id = id, count = h.short }; break end
+            end
+        end
+    end
+    return out
 end
 
 -- my missing wish items to Craftline

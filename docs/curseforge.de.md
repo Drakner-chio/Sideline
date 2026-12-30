@@ -60,7 +60,8 @@
 ### Merkliste
 
 - Setz die Teile, die du willst, auf eine **Merkliste** – ausgesucht auf einer BiS-Liste oder im Spiel: Name oder ID tippen oder Gegenstand mit Umschalt-Klick einfügen
-- Zu jedem Teil: hast du es (Taschen, Bank, angelegt), und **woher es kommt** – eine Quest (Sideline baut den Guide), jemand in der Gruppe, der es herstellen kann (mit **Craftline**), oder ein Drop
+- Zu jedem Teil: hast du es (Taschen, Bank, angelegt), und **woher es kommt** – eine Quest (Sideline baut den Guide), jemand in der Gruppe, der es herstellen kann (mit **Craftline**), ein Händler oder ein Drop
+- **Farm-Guide:** ein Klick baut einen Guide für die fehlenden Teile, die man kaufen oder farmen kann – Händler und Mobs mit Pfeil auf dem kürzesten Weg, Dungeon-Bosse, Truhen und Weltdrops als Hinweis; jeder Schritt hakt sich ab, sobald das Teil in der Tasche ist. Auch „Rezepte finden“ in Craftline nutzt ihn
 - Mit Syncline siehst du, was deine Gruppe noch braucht, und der **Gegenstands-Tooltip** zeigt, wer das Teil sucht – praktisch, wenn es droppt
 - **Nach Craftline:** deine fehlenden Teile – oder was ein Guide zum Mitbringen will – landen auf einer Craftline-Sammelliste, damit die Gruppe sie sammeln oder herstellen kann
 
