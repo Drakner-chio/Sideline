@@ -478,7 +478,7 @@ local function scarletBanner()
         { "    >>1. " .. swamp .. t(" am Krieger (Blake Godwyn)", " at the warrior (Blake Godwyn)"), tick(t("Krieger", "Warrior")) },
         { "    >>2. " .. arathi .. t(" am Magier (Primwell Skye)", " at the mage (Primwell Skye)"), tick(t("Magier", "Mage")) },
         { "    >>3. " .. theramore .. t(" am Paladin (Janet Kaitway)", " at the paladin (Janet Kaitway)"), tick(t("Paladin", "Paladin")) },
-        { "    >>4. " .. grave .. t(" am Priester (William Powell)", " at the priest (William Powell)"), tick(t("Priester", "Priest")) },
+        { "    >>4. " .. grave .. t(" am Priester (William Powell – manche schreiben Bruder Paxwell)", " at the priest (William Powell – some say Brother Paxwell)"), tick(t("Priester", "Priest")) },
         {
             "    .collect 278030,1 >>" .. t("In der Mitte des Raums erscheint ein leuchtendes Objekt – plündern für das ", "A glowing object appears in the middle of the room – loot it for the ")
                 .. loot(t("Scharlachrote Banner", "Scarlet Banner")),
