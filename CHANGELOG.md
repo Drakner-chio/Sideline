@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.20 – 2026-12-30
+
+- **New guide: Scarlet Banner** (Guides tab, dungeon) – the secret campsite decoration: four Echoes from graves (Arathi, Dustwallow, Swamp of Sorrows, the Monastery graveyard) with arrows, then the four busts in the Scarlet Monastery Library in the right order. "Bring along" shows which Echoes you already have.
+
 ## 0.4.19 – 2026-12-27
 
 - **"Travel to …" steps tick off when you arrive:** RestedXP only counted the exact map, so the step stayed open when you arrived in a cave, a building or a town with its own map. Travel steps now aim at the zone, and anywhere inside it counts. No more extra travel step for a quest giver in a cave of the zone you're already in. In a group everyone needs this version.

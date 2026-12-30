@@ -434,6 +434,65 @@ local function quelShalla()
     return steps
 end
 
+---------------------------------------------------------------------------
+-- Scarlet Banner (Forever secret): four Echoes from graves, then the four
+-- archivist busts in the Scarlet Monastery Library in a fixed order.
+-- Sources: wowhead, mmo-champion, wowhandbook (Nov/Dec 2026).
+---------------------------------------------------------------------------
+local function scarletBanner()
+    local function echo(id, de, en) return loot(t(de, en)) end
+    local swamp = echo(215425, "Echo des Sumpfes", "Swamp Echo")
+    local grave = echo(215426, "Echo des Friedhofs", "Graveyard Echo")
+    local arathi = echo(215427, "Echo von Arathi", "Arathi Echo")
+    local theramore = echo(215428, "Echo von Theramore", "Theramore Echo")
+    return {
+        {
+            "    >>" .. t("Geheimes Lagerfeuer-Deko: das ", "Secret campsite decoration: the ") .. loot(t("Scharlachrote Banner", "Scarlet Banner"))
+                .. t(". Vier Echos von Gräbern holen (Reihenfolge egal), dann in der Bibliothek des Scharlachroten Klosters an vier Büsten – dort zählt die Reihenfolge!",
+                     ". Get four Echoes from graves (any order), then use them at four busts in the Scarlet Monastery Library – there the order matters!"),
+            tick(t("Los geht's", "Let's go")),
+        },
+        {
+            "    .goto 1417,62.2,54.4",
+            "    .collect 215427,1 >>" .. t("Plündert das Grab hinter der Scheune von Go'sheks Hof für ", "Loot the grave behind the barn at Go'shek Farm for ") .. arathi,
+        },
+        {
+            "    .goto 1445,63.7,42.4",
+            "    .collect 215428,1 >>" .. t("Plündert das Grab für ", "Loot the grave for ") .. theramore,
+        },
+        {
+            "    .goto 1435,16.8,53.8",
+            "    .collect 215425,1 >>" .. t("Plündert das Grab für ", "Loot the grave for ") .. swamp,
+        },
+        {
+            "    .goto 1420,85.1,31.4 >>" .. t("Scharlachrotes Kloster, Flügel Friedhof: das Grab im eingezäunten Bereich links, etwa auf halber Strecke (eine Quelle sagt: am Ende) – für ",
+                                              "Scarlet Monastery, Graveyard wing: the grave in the fenced plot on the left, about halfway down (one source says: at the end) – for ") .. grave,
+            "    .collect 215426,1",
+        },
+        {
+            "    >>" .. t("Bibliothek: nach Hundemeister Loksey der Raum mit den vier Büsten. Gleich rechts der Krieger, dann der Priester, auf halber Strecke rechts der Magier, ganz hinten der Paladin",
+                         "Library: after Houndmaster Loksey, the room with the four busts. Right at the entrance the warrior, then the priest, halfway down on the right the mage, at the far end the paladin"),
+            "    >>" .. warn(t("Falsche Reihenfolge = Instanz zurücksetzen", "Wrong order = reset the instance")),
+            tick(t("Im Raum mit den Büsten", "In the room with the busts")),
+        },
+        { "    >>1. " .. swamp .. t(" am Krieger (Blake Godwyn)", " at the warrior (Blake Godwyn)"), tick(t("Krieger", "Warrior")) },
+        { "    >>2. " .. arathi .. t(" am Magier (Primwell Skye)", " at the mage (Primwell Skye)"), tick(t("Magier", "Mage")) },
+        { "    >>3. " .. theramore .. t(" am Paladin (Janet Kaitway)", " at the paladin (Janet Kaitway)"), tick(t("Paladin", "Paladin")) },
+        { "    >>4. " .. grave .. t(" am Priester (William Powell)", " at the priest (William Powell)"), tick(t("Priester", "Priest")) },
+        {
+            "    .collect 278030,1 >>" .. t("In der Mitte des Raums erscheint ein leuchtendes Objekt – plündern für das ", "A glowing object appears in the middle of the room – loot it for the ")
+                .. loot(t("Scharlachrote Banner", "Scarlet Banner")),
+        },
+    }
+end
+
+local BANNER_BRING = {
+    { item = 215427, count = 1, one = true },   -- Arathi Echo
+    { item = 215428, count = 1, one = true },   -- Theramore Echo
+    { item = 215425, count = 1, one = true },   -- Swamp Echo
+    { item = 215426, count = 1, one = true },   -- Graveyard Echo
+}
+
 local QUEL_BRING = {
     { item = 18249, count = 1, one = true },       -- Crescent Key (Dire Maul library door)
 }
@@ -512,6 +571,17 @@ Dungeons.LIST = {
         steps = quelShalla,
         bring = QUEL_BRING,
         kind = "gear",
+    },
+    {
+        key = "scarlet-banner",
+        name = "Scarlet Banner - Scarlet Monastery",
+        title = function() return t("Scharlachrotes Banner (Kloster)", "Scarlet Banner (Monastery)") end,
+        about = function() return t("Geheimes Lagerfeuer-Deko: vier Echos von Gräbern (Arathi, bei Theramore, im Sumpf, auf dem Klosterfriedhof), dann die vier Büsten in der Bibliothek – in der richtigen Reihenfolge.",
+                                    "Secret campsite decoration: four Echoes from Arathi, Dustwallow Marsh, Swamp of Sorrows and the Monastery graveyard, then the four busts in the Library – in the right order.") end,
+        level = "28+",
+        steps = scarletBanner,
+        bring = BANNER_BRING,
+        kind = "dungeon",
     },
 }
 

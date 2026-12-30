@@ -1,6 +1,6 @@
 # Sideline – Testcheckliste (im Spiel)
 
-Vorher: RestedXP und QuestieDB aktiv, Sideline 0.4.19 installiert. Einmal mit und einmal ohne Questie testen. Für die Gruppe: Syncline 0.22 bei allen. Fehleranzeige an (`/console scriptErrors 1` oder BugSack).
+Vorher: RestedXP und QuestieDB aktiv, Sideline 0.4.20 installiert. Einmal mit und einmal ohne Questie testen. Für die Gruppe: Syncline 0.22 bei allen. Fehleranzeige an (`/console scriptErrors 1` oder BugSack).
 
 ## 0. Look, Minimap, Einstellungen
 - [ ] Mit EllesmereUI: Fenster schwarz-transparent, Expressway-Schrift mit Kontur, Akzent in EUI-Grün (wie Syncline-Leiste).
@@ -48,6 +48,7 @@ Vorher: RestedXP und QuestieDB aktiv, Sideline 0.4.19 installiert. Einmal mit un
 - [ ] Suche → Quest anklicken → Kette: „Guide bis zu dieser Quest“ baut den Guide (alle fehlenden Vorquests); Umschalt-Klick auf einen offenen Kasten baut den Guide bis dahin.
 - [ ] „Reist nach …“ hakt sich ab, sobald man in der Zone ist – auch in einer Höhle, einem Gebäude oder einem Ort mit eigener Karte; kein Reise-Schritt für eine Höhle in der Zone, in der man schon ist.
 - [ ] Quest mit zwei Zielen an verschiedenen Orten (z. B. „Die Fragmente der Pylonen“): zwei Schritte, jeder mit eigenem Pfeil.
+- [ ] Guides-Tab: „Scharlachrotes Banner“ – Pfeile zu den drei Gräbern, Echos haken sich beim Plündern ab; Mitbringen zeigt die vier Echos; Büsten-Reihenfolge Krieger → Magier → Paladin → Priester.
 - [ ] Guides-Tab: „Quel'Shalla“ – Pfeil zu Maerion (Hyjal), Mitbringen zeigt den Mondsichelschlüssel; Schritte abhakbar.
 - [ ] Merkliste-Tab: Name tippen → „+ Merken“; Umschalt-Klick auf einen Gegenstand ins Suchfeld fügt den Link ein; `/sdl merk <Link>`.
 - [ ] Merkliste: „habe“/„Bank“/„angelegt“/„fehlt“ stimmt; Quelle Quest (Klick → Details → Guide bauen), Craften (mit Craftline), Drop.

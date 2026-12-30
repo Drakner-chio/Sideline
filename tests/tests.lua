@@ -1664,6 +1664,11 @@ test("scripted guide: order by hand, quest givers and objectives from QuestieDB"
     has(qs, "#name Quel'Shalla - The Darkened Glaive\n")
     has(qs, ".goto 2482,63.41,26.10 >>")
     has(qs, "Umbrinoth")
+    local sb = ns.Dungeons.Text(ns.Dungeons.Get("scarlet-banner"))
+    has(sb, ".goto 1417,62.2,54.4\n    .collect 215427,1 >>")
+    has(sb, ".goto 1435,16.8,53.8\n    .collect 215425,1 >>")
+    if not (sb:find("Krieger", 1, true) < sb:find("am Magier", 1, true) and sb:find("am Magier", 1, true) < sb:find("am Paladin", 1, true)
+            and sb:find("am Paladin", 1, true) < sb:find("am Priester", 1, true)) then error("bust order") end
     eq(ns.Dungeons.Start("hyjal-staff"), true)
     local _, loaded = result()
     eq(loaded.group, "Sideline Guides")
